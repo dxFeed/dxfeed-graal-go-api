@@ -27,9 +27,9 @@ func (MessageMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 	return unsafe.Pointer(n)
 }
 
-func (MessageMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (MessageMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_message_t)(native)
-	e := misc.NewMessage(C.GoString(n.event_symbol))
+	e := newEvent(b, &messageTemplate, n.event_symbol)
 	e.SetEventTime(int64(n.event_time))
 	e.SetAttachment(convertString((*C.char)(n.attachment)))
 	return e
@@ -57,9 +57,9 @@ func (TextMessageMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer 
 	return unsafe.Pointer(n)
 }
 
-func (TextMessageMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (TextMessageMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_text_message_t)(native)
-	e := misc.NewTextMessage(C.GoString(n.event_symbol))
+	e := newEvent(b, &textMessageTemplate, n.event_symbol)
 	e.SetEventTime(int64(n.event_time))
 	e.SetTimeSequence(int64(n.time_sequence))
 	e.SetText(convertString(n.text))
@@ -88,9 +88,9 @@ func (ConfigurationMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointe
 	return unsafe.Pointer(n)
 }
 
-func (ConfigurationMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (ConfigurationMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_configuration_t)(native)
-	e := misc.NewConfiguration(C.GoString(n.event_symbol))
+	e := newEvent(b, &configurationTemplate, n.event_symbol)
 	e.SetEventTime(int64(n.event_time))
 	e.SetVersion(int32(n.version))
 	e.SetAttachment(convertString((*C.char)(n.attachment)))
@@ -120,9 +120,9 @@ func (TextConfigurationMapper) CEvent(a *Allocator, event interface{}) unsafe.Po
 	return unsafe.Pointer(n)
 }
 
-func (TextConfigurationMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (TextConfigurationMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_text_configuration_t)(native)
-	e := misc.NewTextConfiguration(C.GoString(n.event_symbol))
+	e := newEvent(b, &textConfigurationTemplate, n.event_symbol)
 	e.SetEventTime(int64(n.event_time))
 	e.SetTimeSequence(int64(n.time_sequence))
 	e.SetVersion(int32(n.version))

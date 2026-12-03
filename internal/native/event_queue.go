@@ -30,6 +30,9 @@ var errEventQueueFreed = errors.New("native: the event queue is freed")
 // EventQueueHandle holds a Java event queue of the SDK (dxfg_v4_event_queue.h).
 type EventQueueHandle struct {
 	self Handler
+	// mapper converts the polled events with the symbol cache of the queue; concurrent polls take its lock in turn,
+	// while converting only.
+	mapper eventMapper
 }
 
 // NewBoundEventQueue creates a queue bound to the subscription: it receives the events of the subscription only and
@@ -42,7 +45,7 @@ func NewBoundEventQueue(sub DXFeedSubscription) (*EventQueueHandle, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &EventQueueHandle{self: NewJavaHandle(unsafe.Pointer(ptr))}, nil
+	return &EventQueueHandle{self: NewJavaHandle(unsafe.Pointer(ptr)), mapper: newCachingEventMapper()}, nil
 }
 
 // NewSharedEventQueue creates a queue that subscriptions are attached to with a tag each.
@@ -54,7 +57,7 @@ func NewSharedEventQueue() (*EventQueueHandle, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &EventQueueHandle{self: NewJavaHandle(unsafe.Pointer(ptr))}, nil
+	return &EventQueueHandle{self: NewJavaHandle(unsafe.Pointer(ptr)), mapper: newCachingEventMapper()}, nil
 }
 
 // Attach attaches the subscription to a shared queue with the tag.
@@ -112,7 +115,7 @@ func (q *EventQueueHandle) Poll(timeoutMs int64, limit int32) ([]any, PollStatus
 		if err != nil || status != PollEvents || list == nil {
 			return err
 		}
-		events = newEventMapper().goEvents(list)
+		events = q.mapper.goEvents(list)
 		return checkStatus(thread, C.dxfg_v4_event_type_list_release(thread.ptr, list))
 	})
 	return events, status, err
@@ -140,7 +143,7 @@ func (q *EventQueueHandle) PollTagged(timeoutMs int64, limit int32) ([]TaggedEve
 		if err != nil || status != PollEvents || list == nil {
 			return err
 		}
-		events = newEventMapper().goTaggedEvents(list)
+		events = q.mapper.goTaggedEvents(list)
 		return checkStatus(thread, C.dxfg_v4_tagged_event_list_release(thread.ptr, list))
 	})
 	return events, status, err

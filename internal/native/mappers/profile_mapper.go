@@ -46,10 +46,10 @@ func (m ProfileMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 	return unsafe.Pointer(p)
 }
 
-func (pr ProfileMapper) GoEvent(nativeEvent unsafe.Pointer) interface{} {
+func (pr ProfileMapper) GoEvent(nativeEvent unsafe.Pointer, b *Batch) interface{} {
 	native := (*C.dxfg_v4_profile_t)(nativeEvent)
 
-	p := profile.NewProfile(C.GoString(native.market_event.event_symbol))
+	p := newEvent(b, &profileTemplate, native.market_event.event_symbol)
 	p.SetEventTime(int64(native.market_event.event_time))
 	p.SetDescription(convertString(native.description))
 	p.SetStatusReason(convertString(native.status_reason))

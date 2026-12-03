@@ -20,7 +20,7 @@ func newEventList(events []interface{}) eventList {
 }
 
 // goEvents converts the list as a listener call does.
-func (e eventList) goEvents(m *eventMapper) []interface{} {
+func (e eventList) goEvents(m eventMapper) []interface{} {
 	return m.goEvents((*C.dxfg_v4_event_type_list)(e.l.Ptr()))
 }
 

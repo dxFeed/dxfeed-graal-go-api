@@ -9,7 +9,8 @@ import (
 )
 
 type MapperInterface interface {
-	GoEvent(native unsafe.Pointer) interface{}
+	// GoEvent maps the native event to a new Go event taken from the batch; a nil batch allocates it on its own.
+	GoEvent(native unsafe.Pointer, b *Batch) interface{}
 	// CEvent maps the event to C memory taken from the allocator; with a nil allocator free it with FreeCEvent,
 	// otherwise with Allocator.Free.
 	CEvent(a *Allocator, event interface{}) unsafe.Pointer

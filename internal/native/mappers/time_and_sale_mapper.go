@@ -31,9 +31,9 @@ func (ts TimeAndSaleMapper) CEvent(a *Allocator, event interface{}) unsafe.Point
 	return unsafe.Pointer(t)
 }
 
-func (ts TimeAndSaleMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (ts TimeAndSaleMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_time_and_sale_t)(native)
-	t := timeandsale.NewTimeAndSale(C.GoString(n.market_event.event_symbol))
+	t := newEvent(b, &timeAndSaleTemplate, n.market_event.event_symbol)
 	timeAndSaleFromC(t, n)
 	return t
 }

@@ -131,7 +131,7 @@ func TestMapperRoundTrip(t *testing.T) {
 	for _, event := range eventsWithAllStrings() {
 		mapper := available[event.Type().NativeCode()]
 		native := mapper.CEvent(nil, event)
-		got := mapper.GoEvent(native)
+		got := mapper.GoEvent(native, nil)
 		mapper.FreeCEvent(native)
 		if fmt.Sprint(got) != fmt.Sprint(event) {
 			t.Errorf("%T changed in the round trip:\n got %v\nwant %v", event, got, event)
@@ -164,7 +164,7 @@ func TestAllocatorRoundTrip(t *testing.T) {
 		}
 		for i, native := range natives {
 			event := all[i%len(all)]
-			if got := available[event.Type().NativeCode()].GoEvent(native); fmt.Sprint(got) != fmt.Sprint(event) {
+			if got := available[event.Type().NativeCode()].GoEvent(native, nil); fmt.Sprint(got) != fmt.Sprint(event) {
 				t.Fatalf("%T changed in the round trip:\n got %v\nwant %v", event, got, event)
 			}
 		}

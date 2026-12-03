@@ -48,9 +48,9 @@ func (m SpreadOrderMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointe
 	return unsafe.Pointer(q)
 }
 
-func (m SpreadOrderMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (m SpreadOrderMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	orderNative := (*C.dxfg_v4_spread_order_t)(native)
-	o := order.NewSpreadOrder(C.GoString(orderNative.order_base.market_event.event_symbol))
+	o := newEvent(b, &spreadOrderTemplate, orderNative.order_base.market_event.event_symbol)
 	o.SetEventTime(int64(orderNative.order_base.market_event.event_time))
 
 	o.SetEventFlags(int32(orderNative.order_base.event_flags))

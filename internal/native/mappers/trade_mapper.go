@@ -16,9 +16,9 @@ import (
 type TradeMapper struct {
 }
 
-func (t TradeMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (t TradeMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	tradeNative := (*C.dxfg_v4_trade_t)(native)
-	tradeEvent := trade.NewTrade(C.GoString(tradeNative.trade_base.market_event.event_symbol))
+	tradeEvent := newEvent(b, &tradeTemplate, tradeNative.trade_base.market_event.event_symbol)
 	tradeFromC(&tradeEvent.TradeBase, &tradeNative.trade_base)
 	return tradeEvent
 }

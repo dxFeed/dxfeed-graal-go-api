@@ -16,9 +16,11 @@ import (
 type CandleMapper struct {
 }
 
-func (c CandleMapper) GoEvent(nativeEvent unsafe.Pointer) interface{} {
+func (c CandleMapper) GoEvent(nativeEvent unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_candle_t)(nativeEvent)
-	e := candle.NewCandle(C.GoString(n.event_symbol))
+	// Candles are made by the constructor, not from a template: their symbol is a *CandleSymbol, parsed from the
+	// string, not a *string slot.
+	e := candle.NewCandle(b.String(n.event_symbol))
 	candleFromC(e, n)
 	return e
 }
@@ -40,9 +42,9 @@ func (CandleMapper) FreeCEvent(event unsafe.Pointer) {
 // DailyCandleMapper maps DailyCandle: the native structure wraps a candle.
 type DailyCandleMapper struct{}
 
-func (DailyCandleMapper) GoEvent(nativeEvent unsafe.Pointer) interface{} {
+func (DailyCandleMapper) GoEvent(nativeEvent unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_daily_candle_t)(nativeEvent)
-	e := candle.NewDailyCandle(C.GoString(n.candle.event_symbol))
+	e := candle.NewDailyCandle(b.String(n.candle.event_symbol))
 	candleFromC(&e.Candle, &n.candle)
 	return e
 }

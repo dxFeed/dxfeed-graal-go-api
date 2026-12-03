@@ -46,9 +46,9 @@ func (OptionSaleMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 }
 
 // GoEvent makes a Go event from the native event.
-func (OptionSaleMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (OptionSaleMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_option_sale_t)(native)
-	e := optionsale.NewOptionSale(C.GoString(n.market_event.event_symbol))
+	e := newEvent(b, &optionSaleTemplate, n.market_event.event_symbol)
 	e.SetEventTime(int64(n.market_event.event_time))
 	e.SetEventFlags(int32(n.event_flags))
 	e.SetIndex(int64(n.index))
@@ -101,9 +101,9 @@ func (MarketMakerMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer 
 }
 
 // GoEvent makes a Go event from the native event.
-func (MarketMakerMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (MarketMakerMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_market_maker_t)(native)
-	e := marketmaker.NewMarketMaker(C.GoString(n.market_event.event_symbol))
+	e := newEvent(b, &marketMakerTemplate, n.market_event.event_symbol)
 	e.SetEventTime(int64(n.market_event.event_time))
 	e.SetEventFlags(int32(n.event_flags))
 	_ = e.SetIndex(int64(n.index))
@@ -139,9 +139,9 @@ func (OtcMarketsOrderMapper) CEvent(a *Allocator, event interface{}) unsafe.Poin
 }
 
 // GoEvent makes a Go event from the native event.
-func (OtcMarketsOrderMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (OtcMarketsOrderMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_otc_markets_order_t)(native)
-	e := order.NewOtcMarketsOrder(C.GoString(n.order_base.order_base.market_event.event_symbol))
+	e := newEvent(b, &otcMarketsOrderTemplate, n.order_base.order_base.market_event.event_symbol)
 	orderFromC(&e.Order, &n.order_base)
 	e.SetQuoteAccessPayment(int32(n.quote_access_payment))
 	e.SetOtcMarketsFlags(int32(n.otc_markets_flags))
@@ -176,9 +176,9 @@ func (OrderImbalanceMapper) CEvent(a *Allocator, event interface{}) unsafe.Point
 }
 
 // GoEvent makes a Go event from the native event.
-func (OrderImbalanceMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (OrderImbalanceMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_order_imbalance_t)(native)
-	e := orderimbalance.NewOrderImbalance(C.GoString(n.market_event.event_symbol))
+	e := newEvent(b, &orderImbalanceTemplate, n.market_event.event_symbol)
 	e.SetEventTime(int64(n.market_event.event_time))
 	e.SetSourceId(int32(n.source_id))
 	e.SetTimeSequence(int64(n.time_sequence))
