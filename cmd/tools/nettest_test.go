@@ -29,6 +29,7 @@ import (
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/trade"
 )
 
@@ -256,6 +257,39 @@ func TestNetTestLoopback(t *testing.T) {
 	}
 }
 
+// TestNetTestQuotePoll runs a publisher of Quote and a consumer that polls the event queues of two instances: the
+// consumer receives every symbol with a lag from 0 to 1 s and the nanosecond time, --duration ends both with 0, and the
+// summaries name the event and the delivery.
+func TestNetTestQuotePoll(t *testing.T) {
+	port, dir := freePort(t), t.TempDir()
+	producerSummary, consumerSummary := filepath.Join(dir, "p.json"), filepath.Join(dir, "c.json")
+	producer := startTools(t, "nettest p :"+port+" -S 100 -r */5k -s 1s --duration 10s -c stream --event Quote "+
+		"--summary "+producerSummary)
+	time.Sleep(time.Second)
+	status, out := runTools(t, "nettest c 127.0.0.1:"+port+" -S 100 -C 2 -s 1s --duration 4s -c stream --event quote "+
+		"--delivery poll --summary "+consumerSummary)
+	if status != 0 {
+		t.Fatalf("consumer: status %d:\n%s", status, out)
+	}
+	c := readSummary(t, consumerSummary)
+	config := c["config"].(map[string]any)
+	lag := c["e2e_lag"].(map[string]any)
+	if c["status"] != "ok" || config["event"] != "Quote" || config["delivery"] != "poll" ||
+		c["symbols_seen"] != float64(100) || c["time_resolution"] != "ns" || c["records"].(float64) < 1000 ||
+		lag["p50_ns"].(float64) <= 0 || lag["p50_ns"].(float64) >= 1e9 {
+		t.Errorf("consumer summary: status %v, config %v, symbols_seen %v, time_resolution %v, records %v, e2e_lag %v",
+			c["status"], config, c["symbols_seen"], c["time_resolution"], c["records"], lag)
+	}
+	if status, out := producer(); status != 0 {
+		t.Errorf("producer: status %d:\n%s", status, out)
+	}
+	p := readSummary(t, producerSummary)
+	if config := p["config"].(map[string]any); p["status"] != "ok" || config["event"] != "Quote" ||
+		config["delivery"] != nil {
+		t.Errorf("producer summary: status %v, config %v", p["status"], config)
+	}
+}
+
 // scrapeMetrics returns a scrape of the metrics and checks its content type.
 func scrapeMetrics(t *testing.T, url string) string {
 	t.Helper()
@@ -469,6 +503,70 @@ func TestPoolTrade(t *testing.T) {
 		"dayVolume": p.DayVolume(), "dayTurnover": p.DayTurnover()} {
 		if !math.IsNaN(value) {
 			t.Errorf("%s is %v, want NaN", name, value)
+		}
+	}
+}
+
+// TestPoolQuote checks the pool quote (NaN in the bid and the ask) and its stamp against the Quote times of the kit:
+// the fields of the publisher and the time the consumer takes from them.
+func TestPoolQuote(t *testing.T) {
+	p := quote.NewQuote("A")
+	for name, value := range map[string]float64{"bidPrice": p.BidPrice(), "bidSize": p.BidSize(),
+		"askPrice": p.AskPrice(), "askSize": p.AskSize()} {
+		if !math.IsNaN(value) {
+			t.Errorf("%s is %v, want NaN", name, value)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join("..", "..", "internal", "nettest", "testdata", "pool-vectors.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kit struct {
+		QuoteTime []struct {
+			EpochNs            int64  `json:"epoch_ns"`
+			Sequence           int    `json:"sequence"`
+			TimeMs             int64  `json:"time_ms"`
+			NanoPart           int32  `json:"nano_part"`
+			BidTime            int64  `json:"bid_time"`
+			AskTime            int64  `json:"ask_time"`
+			TimeMillisSequence string `json:"time_millis_sequence"`
+			ReceivedBidTime    int64  `json:"received_bid_time"`
+			ReceivedAskTime    int64  `json:"received_ask_time"`
+			ReceivedTimeMs     int64  `json:"received_time_ms"`
+		} `json:"quote_time"`
+	}
+	if err := json.Unmarshal(data, &kit); err != nil {
+		t.Fatal(err)
+	}
+	if len(kit.QuoteTime) == 0 {
+		t.Fatal("no quote_time in the kit")
+	}
+	bid, ask := nettest.Row{Price: 1.5, Size: 2}, nettest.Row{Price: 3.25, Size: 4}
+	for _, v := range kit.QuoteTime {
+		timeMs, nano := nettest.SplitTime(v.EpochNs)
+		q := quote.NewQuote("A")
+		q.SetSequence(nettest.SequenceMask) // a stamp of a reused pool quote overwrites the earlier one
+		stampQuote(q, timeMs, nano, v.Sequence, bid, ask)
+		want, err := strconv.ParseUint(strings.TrimPrefix(v.TimeMillisSequence, "0x"), 16, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if timeMs != v.TimeMs || q.TimeNanoPart() != v.NanoPart || q.BidTime() != v.BidTime ||
+			q.AskTime() != v.AskTime || uint32(q.TimeMillisSequence()) != uint32(want) || q.Time() != v.TimeMs {
+			t.Errorf("%d: time %d nano %d bid %d ask %d tms %#x, want %+v", v.EpochNs, timeMs, q.TimeNanoPart(),
+				q.BidTime(), q.AskTime(), uint32(q.TimeMillisSequence()), v)
+		}
+		if q.BidPrice() != bid.Price || q.BidSize() != bid.Size || q.AskPrice() != ask.Price ||
+			q.AskSize() != ask.Size {
+			t.Errorf("%d: bid %v %v ask %v %v", v.EpochNs, q.BidPrice(), q.BidSize(), q.AskPrice(), q.AskSize())
+		}
+		// The wire carries the bid and the ask times in seconds; the consumer takes the time from them and the
+		// milliseconds of the time-and-sequence.
+		q.SetBidTime(v.ReceivedBidTime)
+		q.SetAskTime(v.ReceivedAskTime)
+		q.SetTimeMillisSequence(int32(uint32(want)))
+		if q.Time() != v.ReceivedTimeMs {
+			t.Errorf("%d: the received time is %d, want %d", v.EpochNs, q.Time(), v.ReceivedTimeMs)
 		}
 	}
 }

@@ -28,7 +28,7 @@ func readKit(t *testing.T, name string, v any) {
 }
 
 // features are the optional features of the specification that the tool has.
-var features = map[string]bool{"isolate": false, "legacy": false}
+var features = map[string]bool{"isolate": false, "legacy": false, "quote": true, "delivery": true}
 
 func TestCLIVectors(t *testing.T) {
 	var kit struct {
@@ -221,6 +221,16 @@ func TestPools(t *testing.T) {
 					Price       float64 `json:"price"`
 					Size        float64 `json:"size"`
 				} `json:"first_events"`
+				FirstQuotes []struct {
+					Draw        string  `json:"draw"`
+					SymbolIndex int     `json:"symbol_index"`
+					Row         int     `json:"row"`
+					AskRow      int     `json:"ask_row"`
+					BidPrice    float64 `json:"bid_price"`
+					BidSize     float64 `json:"bid_size"`
+					AskPrice    float64 `json:"ask_price"`
+					AskSize     float64 `json:"ask_size"`
+				} `json:"first_quotes"`
 			} `json:"events"`
 		} `json:"instances"`
 		PackTimeSequence []struct {
@@ -259,6 +269,22 @@ func TestPools(t *testing.T) {
 				table[row] != (Row{e.Price, e.Size}) {
 				t.Errorf("instance %d: event %d is %#x %d %d %v, want %+v", i.Instance, k, draw, symbol, row,
 					table[row], e)
+			}
+		}
+		// A Quote takes one draw too: the bid from the row, the ask from the next row.
+		r = NewRandom(i.Instance)
+		table = NewTable(r)
+		if len(i.Events.FirstQuotes) == 0 {
+			t.Errorf("instance %d: no first_quotes in the kit", i.Instance)
+		}
+		for k, q := range i.Events.FirstQuotes {
+			draw := r.Next()
+			symbol, row := Choose(draw, i.Events.PoolSize)
+			ask := AskRow(row)
+			if draw != hex64(t, q.Draw) || symbol != q.SymbolIndex || row != q.Row || ask != q.AskRow ||
+				table[row] != (Row{q.BidPrice, q.BidSize}) || table[ask] != (Row{q.AskPrice, q.AskSize}) {
+				t.Errorf("instance %d: quote %d is %#x %d %d %d %v %v, want %+v", i.Instance, k, draw, symbol, row,
+					ask, table[row], table[ask], q)
 			}
 		}
 	}

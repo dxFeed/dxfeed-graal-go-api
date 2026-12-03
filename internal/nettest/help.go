@@ -4,9 +4,9 @@
 package nettest
 
 // HelpText is the help of the NetTest tool.
-const HelpText = `NetTest: publishes (mode p) or receives (mode c) generated Trade or TimeAndSale events at a controlled rate and
-prints every period the rate and the lag, as the NetTest specification nettest/1 of the dxFeed Graal Native SDK
-defines them (docs/wrapper-guide/nettest.md of its sources).
+const HelpText = `NetTest: publishes (mode p) or receives (mode c) generated Trade, TimeAndSale or Quote events at a controlled
+rate and prints every period the rate and the lag, as the NetTest specification nettest/1 of the dxFeed Graal Native
+SDK defines them (docs/wrapper-guide/nettest.md of its sources).
 spec_version nettest/1
 
 Usage:
@@ -27,8 +27,11 @@ Options:
   -n, --name <name>       The name in the output lines; the endpoints are named <name>.<i>. NetTest by default.
   -c, --collector stream|ticker
                           The contract of the consumer, which selects the roles of the endpoints.
-  --event Trade|TimeAndSale
+  --event Trade|TimeAndSale|Quote
                           The event type, Trade by default.
+  --delivery listener|poll
+                          c only: how the events are taken, by a listener of the subscription or by polling its
+                          event queue (one thread per instance); listener by default.
   --batch <n>             p only: the events per publishing call, from 1 to 4194304; 100 by default.
   --reuse                 p only: republish the events of the pool instead of new events per batch.
   --role <role>           The role: PUBLISHER or STREAM_PUBLISHER on p, FEED or STREAM_FEED on c; by default from
@@ -58,4 +61,5 @@ and without arguments.
 Samples:
   tools nettest p :7001 -S 1000 -r */100k -c stream
   tools nettest c 127.0.0.1:7001 -S 1000 -C 4 -c stream --duration 1m
+  tools nettest c 127.0.0.1:7001 -S 1000 --event Quote --delivery poll
 `

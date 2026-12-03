@@ -340,11 +340,12 @@ the feed. Each release has them built as archives on the
 * [latencytest](cmd/tools/latencytest.go)
   connects to the address and calculates the latency of the TimeAndSale events
 * [nettest](cmd/tools/nettest.go)
-  publishes (`p`) or receives (`c`) generated Trade or TimeAndSale events at a controlled rate and prints the rate and
-  the lag, as the
+  publishes (`p`) or receives (`c`) generated Trade, TimeAndSale or Quote events at a controlled rate and prints the
+  rate and the lag, as the
   [NetTest specification](https://github.com/dxFeed/dxfeed-graal-native-sdk/blob/v3.20.0/docs/wrapper-guide/nettest.md)
   `nettest/1` of the SDK defines them, so that its output compares with the NetTest of the other APIs, such as
   `tools nettest p :7001 -S 1000 -r */100k -c stream` and `tools nettest c 127.0.0.1:7001 -S 1000 -c stream`;
+  `c --delivery poll` takes the events from an event queue of each instance instead of a listener;
   `--summary <file>` writes a JSON summary of the run and `--metrics-port [<host>:]<port>` serves the metrics in the
   Prometheus text format. Differences from the specification:
   * the optional `-X<option>`, `-XX:<option>` and `--legacy` are not supported and exit with the status 2;

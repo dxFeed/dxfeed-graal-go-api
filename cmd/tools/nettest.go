@@ -23,6 +23,7 @@ import (
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/trade"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf"
@@ -78,9 +79,11 @@ func (e *netTestStatusError) Unwrap() error { return e.err }
 // the start.
 type netTestInstance struct {
 	endpoint *api.DXEndpoint
-	records  atomic.Int64
-	lagSum   atomic.Int64
-	total    atomic.Int64
+	// queue is the event queue of the subscription of a consumer with --delivery poll, nil otherwise.
+	queue   *api.EventQueue
+	records atomic.Int64
+	lagSum  atomic.Int64
+	total   atomic.Int64
 }
 
 // netTestSnapshot holds what the tool reads from the native runtime once per interval, for the metrics and the
@@ -110,7 +113,7 @@ type netTestRun struct {
 	stopOnce sync.Once
 	failure  error
 	signaled atomic.Bool
-	// workers are the goroutines that use the endpoints: the publishers and the watchdog of the consumer.
+	// workers are the goroutines that use the endpoints: the publishers, the polls and the watchdog of the consumer.
 	workers sync.WaitGroup
 	// The consumer: the events received, those with a nanosecond part, the time of the last record and the lags.
 	received     atomic.Int64
@@ -327,6 +330,10 @@ func (r *netTestRun) close() {
 		r.metrics.Close()
 	}
 	for _, instance := range r.instances {
+		// An open queue with events that were not polled holds the close of its endpoint.
+		if instance.queue != nil {
+			_ = instance.queue.Close()
+		}
 		_ = instance.endpoint.CloseAndAwaitTermination(context.Background())
 	}
 }
@@ -378,8 +385,11 @@ func netTestSymbols(config *nettest.Config) ([]string, error) {
 }
 
 func (r *netTestRun) eventCode() eventcodes.EventCode {
-	if r.config.Event == nettest.EventTimeAndSale {
+	switch r.config.Event {
+	case nettest.EventTimeAndSale:
 		return eventcodes.TimeAndSale
+	case nettest.EventQuote:
+		return eventcodes.Quote
 	}
 	return eventcodes.Trade
 }
@@ -401,7 +411,15 @@ func (r *netTestRun) startConsumers(symbols []string) error {
 		if err != nil {
 			return err
 		}
-		if err := subscription.AddListener(&netTestListener{run: r, instance: instance}); err != nil {
+		listener := &netTestListener{run: r, instance: instance}
+		if r.config.Delivery == nettest.DeliveryPoll {
+			// The queue before the symbols, as the listener; close closes it, also after an error of the start.
+			if instance.queue, err = api.NewEventQueue(subscription); err != nil {
+				return err
+			}
+			r.workers.Add(1)
+			go r.poll(listener, instance.queue)
+		} else if err := subscription.AddListener(listener); err != nil {
 			return err
 		}
 		slice := nettest.Slice(symbols, i+1, len(r.instances))
@@ -421,6 +439,28 @@ func (r *netTestRun) startConsumers(symbols []string) error {
 	r.workers.Add(1)
 	go r.watchConsumer()
 	return nil
+}
+
+// The poll of --delivery poll: the timeout of a call, which also bounds the time to see the stop, and its limit.
+const (
+	pollTimeout = 100 * time.Millisecond
+	pollLimit   = 4096
+)
+
+// poll takes the events of an instance from its queue until the run stops; a call that returns events counts as a
+// call of the listener. An error of the poll fails the run: the queue is closed only after the stop.
+func (r *netTestRun) poll(listener *netTestListener, queue *api.EventQueue) {
+	defer r.workers.Done()
+	for !r.stopped() {
+		events, err := queue.Poll(pollTimeout, pollLimit)
+		if err != nil {
+			r.fail(fmt.Errorf("the poll of the event queue: %w", err))
+			return
+		}
+		if len(events) > 0 {
+			listener.Update(events)
+		}
+	}
 }
 
 // listenerBuffer is the number of the events of a listener call whose lags and symbols need no allocation.
@@ -450,6 +490,8 @@ func (l *netTestListener) Update(events []any) {
 		case *trade.Trade:
 			timeMillis, nano, symbol = e.Time(), e.TimeNanoPart(), e.EventSymbol()
 		case *timeandsale.TimeAndSale:
+			timeMillis, nano, symbol = e.Time(), e.TimeNanoPart(), e.EventSymbol()
+		case *quote.Quote:
 			timeMillis, nano, symbol = e.Time(), e.TimeNanoPart(), e.EventSymbol()
 		}
 		if nano != 0 {
@@ -613,13 +655,16 @@ func (r *netTestRun) publish(number int, instance *netTestInstance, publisher *a
 	defer r.workers.Done()
 	random := nettest.NewRandom(number)
 	table := nettest.NewTable(random)
-	timeAndSale := r.config.Event == nettest.EventTimeAndSale
 	var trades []*trade.Trade
 	var sales []*timeandsale.TimeAndSale
+	var quotes []*quote.Quote
 	for _, symbol := range symbols {
-		if timeAndSale {
+		switch r.config.Event {
+		case nettest.EventTimeAndSale:
 			sales = append(sales, timeandsale.NewTimeAndSale(symbol))
-		} else {
+		case nettest.EventQuote:
+			quotes = append(quotes, quote.NewQuote(symbol))
+		default:
 			trades = append(trades, newPoolTrade(symbol))
 		}
 	}
@@ -660,31 +705,39 @@ func (r *netTestRun) publish(number int, instance *netTestInstance, publisher *a
 		timeMillis, nano := nettest.SplitTime(wall)
 		for j := range batch {
 			index, row := nettest.Choose(random.Next(), len(symbols))
-			packed := nettest.PackTimeSequence(timeMillis, sequence)
-			sequence = (sequence + 1) & nettest.SequenceMask
-			if timeAndSale {
+			switch {
+			case sales != nil:
 				event := sales[index]
 				if !r.config.Reuse {
 					copied := *event
 					event = &copied
 				}
-				event.SetIndex(packed)
+				event.SetIndex(nettest.PackTimeSequence(timeMillis, sequence))
 				event.SetTimeNanoPart(nano)
 				event.SetPrice(table[row].Price)
 				event.SetSize(table[row].Size)
 				batch[j] = event
-			} else {
+			case quotes != nil:
+				event := quotes[index]
+				if !r.config.Reuse {
+					copied := *event
+					event = &copied
+				}
+				stampQuote(event, timeMillis, nano, sequence, table[row], table[nettest.AskRow(row)])
+				batch[j] = event
+			default:
 				event := trades[index]
 				if !r.config.Reuse {
 					copied := *event
 					event = &copied
 				}
-				event.SetTimeSequence(packed)
+				event.SetTimeSequence(nettest.PackTimeSequence(timeMillis, sequence))
 				event.SetTimeNanoPart(nano)
 				event.SetPrice(table[row].Price)
 				event.SetSize(table[row].Size)
 				batch[j] = event
 			}
+			sequence = (sequence + 1) & nettest.SequenceMask
 		}
 		if err := publisher.Publish(batch); err != nil {
 			r.fail(fmt.Errorf("publish: %w", err))
@@ -711,6 +764,20 @@ func newPoolTrade(symbol string) *trade.Trade {
 	t.SetDayVolume(math.NaN())
 	t.SetDayTurnover(math.NaN())
 	return t
+}
+
+// stampQuote stamps a pool quote as the specification says: the bid time and the ask time in milliseconds, then the
+// 22-bit sequence, which keeps the milliseconds within the second in bits 22 to 31 of the time-and-sequence; the
+// nanosecond part; the bid from its row and the ask from the next row.
+func stampQuote(q *quote.Quote, timeMillis int64, nano int32, sequence int, bid, ask nettest.Row) {
+	q.SetBidTime(timeMillis)
+	q.SetAskTime(timeMillis)
+	q.SetSequence(int32(sequence & nettest.SequenceMask))
+	q.SetTimeNanoPart(nano)
+	q.SetBidPrice(bid.Price)
+	q.SetBidSize(bid.Size)
+	q.SetAskPrice(ask.Price)
+	q.SetAskSize(ask.Size)
 }
 
 // readConnectors reads the connectors of all instances: the open connections of each instance, each connector with
