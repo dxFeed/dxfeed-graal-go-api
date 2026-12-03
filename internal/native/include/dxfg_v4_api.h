@@ -34,5 +34,6 @@
 #include "dxfg_v4_subscription.h"
 #include "dxfg_v4_subscription_controller.h"
 #include "dxfg_v4_system.h"
+#include "dxfg_v4_tape.h"
 
 #endif // DXFG_V4_API_H

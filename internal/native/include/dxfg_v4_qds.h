@@ -56,6 +56,15 @@ int32_t dxfg_v4_Tools_parseSymbols(graal_isolatethread_t *thread, const char* sy
  * the isolate, is terminated with the exit code 0 if the tools succeeded and 1 if they failed, so the function does
  * not return to the caller. Use it only from a process that is a launcher of a tool.
  *
+ * Limit of the `connect` tool with a tape (`-t <file>`) and the stream or history contract (`-c stream`, `-c history`):
+ * when the tape falls behind the incoming data, `connect` drops the oldest records it has not written yet and goes on.
+ * QDS gives that tool no way to wait for the tape instead. The drops show up only in the log, as "Stream buffer
+ * overflow - N records skipped" and as a non-zero `Dropped:` in the statistics of `-s`; the tool does not fail. The
+ * default ticker contract has no such buffer: it keeps the latest value of each record by design. A text tape
+ * (`[format=text]`) is formatted several times slower in the library than on the JVM, so it falls behind at a much
+ * lower feed rate than the Java QDS tools. To record a fast feed, use a binary tape, which is faster, or the Java QDS
+ * tools, and check the log for skipped records.
+ *
  * Java: `Tools.main(String[])`.
  *
  * @param[in] thread The current GraalVM Isolate's thread.

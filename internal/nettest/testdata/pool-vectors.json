@@ -1,6 +1,6 @@
 {
   "spec_version": "nettest/1",
-  "about": "The event pool of the NetTest specification (section 'Events and pools'). 64-bit values are hex strings. first_draws are the first draws of the instance, which build table rows 0 to 3; the table takes 2048 draws, then each event takes one: first_events are the events of the first batch.",
+  "about": "The event pool of the NetTest specification (section 'Events and pools'). 64-bit values are hex strings. first_draws are the first draws of the instance, which build table rows 0 to 3; the table takes 2048 draws, then each event takes one: first_events are the events of the first batch. first_quotes are the same events as Quote: bid from the row, ask from the next row. quote_time: the fields of a Quote stamped with the time and the sequence, as published (32-bit time_millis_sequence in hex) and as received with the bid and ask times in seconds, and the consumer's time of the Quote.",
   "instances": [
     {
       "instance": 1,
@@ -120,6 +120,108 @@
             "row": 734,
             "price": 968.56,
             "size": 248.0
+          }
+        ],
+        "first_quotes": [
+          {
+            "draw": "0x1854E2CAD09F1E8C",
+            "symbol_index": 66,
+            "row": 798,
+            "ask_row": 799,
+            "bid_price": 638.23,
+            "bid_size": 749.0,
+            "ask_price": 776.45,
+            "ask_size": 912.0
+          },
+          {
+            "draw": "0x22CAA8BA4F1C3631",
+            "symbol_index": 10,
+            "row": 54,
+            "ask_row": 55,
+            "bid_price": 359.72,
+            "bid_size": 959.0,
+            "ask_price": 78.26,
+            "ask_size": 971.0
+          },
+          {
+            "draw": "0x44F3FAFF8BFAFE7E",
+            "symbol_index": 91,
+            "row": 766,
+            "ask_row": 767,
+            "bid_price": 393.07,
+            "bid_size": 78.0,
+            "ask_price": 271.21,
+            "ask_size": 176.0
+          },
+          {
+            "draw": "0xE37CBDC97B893B68",
+            "symbol_index": 81,
+            "row": 315,
+            "ask_row": 316,
+            "bid_price": 411.73,
+            "bid_size": 906.0,
+            "ask_price": 898.51,
+            "ask_size": 775.0
+          },
+          {
+            "draw": "0x940A6AD2025E6E97",
+            "symbol_index": 74,
+            "row": 622,
+            "ask_row": 623,
+            "bid_price": 836.05,
+            "bid_size": 689.0,
+            "ask_price": 397.45,
+            "ask_size": 821.0
+          },
+          {
+            "draw": "0x4DDE025CEDA5574C",
+            "symbol_index": 28,
+            "row": 343,
+            "ask_row": 344,
+            "bid_price": 417.72,
+            "bid_size": 485.0,
+            "ask_price": 250.63,
+            "ask_size": 369.0
+          },
+          {
+            "draw": "0x07729CE9D08543FA",
+            "symbol_index": 85,
+            "row": 323,
+            "ask_row": 324,
+            "bid_price": 772.77,
+            "bid_size": 532.0,
+            "ask_price": 774.99,
+            "ask_size": 552.0
+          },
+          {
+            "draw": "0x69C2C84956ACF3D5",
+            "symbol_index": 37,
+            "row": 243,
+            "ask_row": 244,
+            "bid_price": 115.11,
+            "bid_size": 471.0,
+            "ask_price": 573.21,
+            "ask_size": 837.0
+          },
+          {
+            "draw": "0x58A0BBFA2167EDA6",
+            "symbol_index": 90,
+            "row": 1005,
+            "ask_row": 1006,
+            "bid_price": 654.92,
+            "bid_size": 964.0,
+            "ask_price": 290.61,
+            "ask_size": 960.0
+          },
+          {
+            "draw": "0x92375D58AD66DEFC",
+            "symbol_index": 12,
+            "row": 734,
+            "ask_row": 735,
+            "bid_price": 968.56,
+            "bid_size": 248.0,
+            "ask_price": 701.28,
+            "ask_size": 907.0
           }
         ]
       }
@@ -243,6 +345,108 @@
             "price": 667.48,
             "size": 374.0
           }
+        ],
+        "first_quotes": [
+          {
+            "draw": "0xF5099B60F1B5ECD0",
+            "symbol_index": 20,
+            "row": 492,
+            "ask_row": 493,
+            "bid_price": 27.87,
+            "bid_size": 982.0,
+            "ask_price": 814.23,
+            "ask_size": 860.0
+          },
+          {
+            "draw": "0xBAC9C627E5A8DD07",
+            "symbol_index": 39,
+            "row": 221,
+            "ask_row": 222,
+            "bid_price": 580.83,
+            "bid_size": 739.0,
+            "ask_price": 741.23,
+            "ask_size": 161.0
+          },
+          {
+            "draw": "0xA4776E4035EB47C4",
+            "symbol_index": 32,
+            "row": 839,
+            "ask_row": 840,
+            "bid_price": 429.04,
+            "bid_size": 593.0,
+            "ask_price": 525.18,
+            "ask_size": 559.0
+          },
+          {
+            "draw": "0xEBC8E53E7180E80F",
+            "symbol_index": 46,
+            "row": 232,
+            "ask_row": 233,
+            "bid_price": 47.86,
+            "bid_size": 470.0,
+            "ask_price": 177.95,
+            "ask_size": 341.0
+          },
+          {
+            "draw": "0x628C1217A6043530",
+            "symbol_index": 39,
+            "row": 53,
+            "ask_row": 54,
+            "bid_price": 953.68,
+            "bid_size": 151.0,
+            "ask_price": 884.57,
+            "ask_size": 236.0
+          },
+          {
+            "draw": "0x2D5AFB2A43392845",
+            "symbol_index": 58,
+            "row": 296,
+            "ask_row": 297,
+            "bid_price": 302.91,
+            "bid_size": 653.0,
+            "ask_price": 7.77,
+            "ask_size": 804.0
+          },
+          {
+            "draw": "0x6D4D4FD713A3DECF",
+            "symbol_index": 55,
+            "row": 990,
+            "ask_row": 991,
+            "bid_price": 906.1,
+            "bid_size": 968.0,
+            "ask_price": 445.91,
+            "ask_size": 757.0
+          },
+          {
+            "draw": "0xDD431253F98DD516",
+            "symbol_index": 39,
+            "row": 469,
+            "ask_row": 470,
+            "bid_price": 573.99,
+            "bid_size": 501.0,
+            "ask_price": 340.41,
+            "ask_size": 553.0
+          },
+          {
+            "draw": "0x45CFF20982F3814F",
+            "symbol_index": 17,
+            "row": 897,
+            "ask_row": 898,
+            "bid_price": 592.95,
+            "bid_size": 391.0,
+            "ask_price": 842.39,
+            "ask_size": 519.0
+          },
+          {
+            "draw": "0xF3D535FB42C73B79",
+            "symbol_index": 75,
+            "row": 827,
+            "ask_row": 828,
+            "bid_price": 667.48,
+            "bid_size": 374.0,
+            "ask_price": 46.0,
+            "ask_size": 10.0
+          }
         ]
       }
     }
@@ -275,6 +479,56 @@
       "time_ms": 1700000000000,
       "nano_part": 0,
       "packed": "0x6553F10000003039"
+    }
+  ],
+  "quote_time": [
+    {
+      "epoch_ns": 1763380800123456789,
+      "sequence": 0,
+      "time_ms": 1763380800123,
+      "nano_part": 456789,
+      "bid_time": 1763380800123,
+      "ask_time": 1763380800123,
+      "time_millis_sequence": "0x1EC00000",
+      "received_bid_time": 1763380800000,
+      "received_ask_time": 1763380800000,
+      "received_time_ms": 1763380800123
+    },
+    {
+      "epoch_ns": 1763380800999999999,
+      "sequence": 4194303,
+      "time_ms": 1763380800999,
+      "nano_part": 999999,
+      "bid_time": 1763380800999,
+      "ask_time": 1763380800999,
+      "time_millis_sequence": "0xF9FFFFFF",
+      "received_bid_time": 1763380800000,
+      "received_ask_time": 1763380800000,
+      "received_time_ms": 1763380800999
+    },
+    {
+      "epoch_ns": 1763380801000000000,
+      "sequence": 4194304,
+      "time_ms": 1763380801000,
+      "nano_part": 0,
+      "bid_time": 1763380801000,
+      "ask_time": 1763380801000,
+      "time_millis_sequence": "0x00000000",
+      "received_bid_time": 1763380801000,
+      "received_ask_time": 1763380801000,
+      "received_time_ms": 1763380801000
+    },
+    {
+      "epoch_ns": 1700000000000000000,
+      "sequence": 12345,
+      "time_ms": 1700000000000,
+      "nano_part": 0,
+      "bid_time": 1700000000000,
+      "ask_time": 1700000000000,
+      "time_millis_sequence": "0x00003039",
+      "received_bid_time": 1700000000000,
+      "received_ask_time": 1700000000000,
+      "received_time_ms": 1700000000000
     }
   ]
 }

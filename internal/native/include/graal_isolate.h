@@ -101,6 +101,13 @@ enum { __graal_create_isolate_params_version = 5 };
  * An unknown `-XX:` option or a wrong value (`-Xmx64q`) fails graal_create_isolate() and prints the reason to stderr,
  * unless `ignore_unrecognized_args` is 1. The other arguments are not checked.
  *
+ * In the `oracle-g1` build variant, graal_create_isolate() does not return for a wrong value of an option that the
+ * G1 GC reads at the creation (`-Xmx`, `-Xms`, `-Xmn`, `-XX:MaxHeapSize`, `-XX:MinHeapSize`, `-XX:MaxNewSize`,
+ * `-XX:MaxRAM`, `-XX:MaxRAMPercentage`, `-XX:ReservedAddressSpaceSize`, `-XX:ParallelGCThreads`, `-XX:ConcGCThreads`,
+ * `-XX:MaxGCPauseMillis`) or a maximum heap size larger than the address space: Oracle GraalVM prints one line to
+ * stderr (`Error while parsing '-Xmx64q'`) and ends the process with the exit code 1, also when
+ * `ignore_unrecognized_args` is 1. Check these values before the call.
+ *
  * @code{.c}
  * char *argv[] = {"app", "-Dlog.level=OFF", "-XX:TearDownWarningSeconds=10"};
  * graal_create_isolate_params_t params;
