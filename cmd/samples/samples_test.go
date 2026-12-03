@@ -176,6 +176,20 @@ func TestPublishAndRequestProfile(t *testing.T) {
 	}
 }
 
+// TestLoginHandlerSample runs login-handler with its local publisher: the function of the handler answers the first
+// login request, and the quotes come.
+func TestLoginHandlerSample(t *testing.T) {
+	dir := t.TempDir()
+	program := build(t, dir, "login-handler")
+	out := run(t, dir, program, "-duration", "5s")
+	if requests := lines(out, "Login request: LOGIN"); len(requests) != 1 {
+		t.Errorf("login requests %q; want one\n%s", requests, out)
+	}
+	if len(lines(out, "Quote{LOGIN-SAMPLE")) == 0 {
+		t.Errorf("no quotes of LOGIN-SAMPLE\n%s", out)
+	}
+}
+
 // TestPublisherSurvivesDisconnects connects to a publisher and disconnects at once, so that the SDK writes to a closed
 // connection. On Linux, the resulting SIGPIPE ended the process unless the API handled it.
 func TestPublisherSurvivesDisconnects(t *testing.T) {

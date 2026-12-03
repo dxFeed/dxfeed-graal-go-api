@@ -29,6 +29,7 @@ and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) 
 - [Usage](#usage)
     * [How to connect to QD endpoint](#how-to-connect-to-qd-endpoint)
     * [How to connect to dxLink](#how-to-connect-to-dxlink)
+    * [How to answer login requests](#how-to-answer-login-requests)
 - [Tools](#tools)
 - [Samples](#samples)
 - [Current State](#current-state)
@@ -321,6 +322,37 @@ Quote{AAPL, eventTime=0, time=..., timeNanoPart=..., sequence=..., bidTime=..., 
 
 To familiarize with the dxLink protocol, please click [here](https://demo.dxfeed.com/market-data/dxlink-ws/debug/#/protocol).
 
+### How to answer login requests
+
+A token in the address (`[login=entitle:token]`) stays the same until the next `Connect`. A login handler supplies
+the token from Go code instead: it keeps a current token that `SetToken` renews without a reconnect, and its function
+gets a request when the server asks for a token that the handler does not have or rejected the one it sent. The
+function runs on a goroutine of its own, so it may fetch a token over the network; it answers with `Complete` or
+`Fail`. The login handler is experimental in the Graal Native SDK and here.
+
+```go
+handler, err := api.NewLoginHandler(nil, func(request *api.LoginRequest) {
+	token, err := auth.NewBearer(fetchToken()) // a token from your authorization service
+	if err != nil {
+		_ = request.Fail("no token")
+		return
+	}
+	_ = request.Complete(token)
+})
+if err != nil {
+	panic(err)
+}
+defer handler.Close()
+address, err := handler.Address("demo.dxfeed.com:7300") // demo.dxfeed.com:7300[login=callback:<name>]
+if err != nil {
+	panic(err)
+}
+err = endpoint.Connect(address)
+```
+
+The [login-handler](cmd/samples/login-handler/main.go) sample runs offline with a local publisher that requires a
+login.
+
 ## Tools
 
 [cmd/tools](cmd/tools) holds command-line tools that subscribe to market events of the specified symbols and measure
@@ -392,6 +424,8 @@ The C++ samples and their Go ports:
   is a simple demonstration of how to watch the connectors and the connection errors of an endpoint and to reconnect it
 - [x] [Auth](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/auth/main.go)
   is a simple demonstration of how to connect with an authorization token and renew it periodically
+- [x] [LoginHandler](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/login-handler/main.go)
+  is a simple demonstration of how to answer the login requests of a server from Go code with a login handler
 - [x] [PrintCandles](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/print-candles/main.go)
   is a simple demonstration of how to subscribe to the candles of a `CandleSymbol` from a time
 - [x] [OnDemandReplay](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ondemand-replay/main.go)

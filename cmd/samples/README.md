@@ -21,6 +21,7 @@ Ctrl+C close their endpoint on it and exit with status 0.
 | [print-last-events](print-last-events/main.go) | the last events and a time series with promises                           |
 | [last-event-console](last-event-console/main.go) | the last events of the symbols typed in the console                     |
 | [auth](auth/main.go)                           | an authorization token renewed periodically                               |
+| [login-handler](login-handler/main.go)         | *offline*: a login handler that answers the login requests of a server    |
 | [endpoint-reconnect](endpoint-reconnect/main.go) | the connectors and the connection errors of an endpoint; reconnecting   |
 
 ## Order books
