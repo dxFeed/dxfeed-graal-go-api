@@ -44,6 +44,13 @@ const (
 const (
 	EventTrade       = "Trade"
 	EventTimeAndSale = "TimeAndSale"
+	EventQuote       = "Quote"
+)
+
+// The deliveries of the consumer: a listener of the subscription or the poll of its event queue.
+const (
+	DeliveryListener = "listener"
+	DeliveryPoll     = "poll"
 )
 
 // Property is a system property of the command line, -D<key>=<value>.
@@ -65,6 +72,8 @@ type Config struct {
 	Rate  float64
 	Batch int
 	Event string
+	// Delivery is DeliveryListener or DeliveryPoll on c, empty on p.
+	Delivery string
 	// Collector is "stream", "ticker" or empty.
 	Collector string
 	Role      string
@@ -82,9 +91,14 @@ type Config struct {
 	MetricsAddress string
 }
 
-// Conflated tells whether the consumer receives conflated events: a FEED role with Trade.
+// Conflated tells whether the consumer receives conflated events: a FEED role with Trade or Quote.
 func (c *Config) Conflated() bool {
-	return c.Mode == Consumer && c.Role == RoleFeed && c.Event == EventTrade
+	return c.Mode == Consumer && c.Role == RoleFeed && c.ticker()
+}
+
+// ticker tells whether the event has the ticker contract: Trade and Quote do, TimeAndSale does not.
+func (c *Config) ticker() bool {
+	return c.Event == EventTrade || c.Event == EventQuote
 }
 
 // Tape tells whether the address has a tape connector, alone ("tape:file") or in a multiple address
@@ -137,6 +151,7 @@ func (c *Config) Settings() map[string]any {
 		"rate_limit":     null(producer && c.Rate > 0, c.Rate),
 		"batch":          null(producer, c.Batch),
 		"event":          c.Event,
+		"delivery":       null(!producer, c.Delivery),
 		"collector":      null(c.Collector != "", c.Collector),
 		"role":           c.Role,
 		"conflated":      c.Conflated(),
@@ -190,11 +205,14 @@ var valueOptions = map[string]string{
 	"-c": "-c", "--collector": "-c",
 	"--event": "--event", "--batch": "--batch", "--role": "--role",
 	"--duration": "--duration", "--warmup": "--warmup",
-	"--summary": "--summary", "--metrics-port": "--metrics-port",
+	"--summary": "--summary", "--metrics-port": "--metrics-port", "--delivery": "--delivery",
 }
 
 // producerOptions are the options of the mode p only, by their canonical names.
 var producerOptions = map[string]bool{"-r": true, "--batch": true, "--reuse": true}
+
+// consumerOptions are the options of the mode c only, by their canonical names.
+var consumerOptions = map[string]bool{"--delivery": true}
 
 var (
 	timePattern = regexp.MustCompile(`^([0-9]+)(ms|s|m)$`)
@@ -219,6 +237,9 @@ func wantsHelp(args []string) bool {
 // wins.
 func Parse(args []string) (Config, error) {
 	c := Config{Instances: 1, Batch: 100, Event: EventTrade, Period: 10 * time.Second, Name: "NetTest"}
+	if len(args) > 0 && args[0] == Consumer {
+		c.Delivery = DeliveryListener
+	}
 	if len(args) == 0 {
 		return c, ErrNoArguments
 	}
@@ -274,6 +295,9 @@ func Parse(args []string) (Config, error) {
 		if producerOptions[canonical] && c.Mode != Producer {
 			return c, usage("%s is an option of the mode p", name)
 		}
+		if consumerOptions[canonical] && c.Mode != Consumer {
+			return c, usage("%s is an option of the mode c", name)
+		}
 		if !inline {
 			if i+1 >= len(args) {
 				return c, usage("missing value of %s", name)
@@ -312,8 +336,17 @@ func Parse(args []string) (Config, error) {
 				c.Event = EventTrade
 			case strings.EqualFold(value, EventTimeAndSale):
 				c.Event = EventTimeAndSale
+			case strings.EqualFold(value, EventQuote):
+				c.Event = EventQuote
 			default:
-				err = usage("%s is Trade or TimeAndSale: '%s'", name, value)
+				err = usage("%s is Trade, TimeAndSale or Quote: '%s'", name, value)
+			}
+		case "--delivery":
+			switch value {
+			case DeliveryListener, DeliveryPoll:
+				c.Delivery = value
+			default:
+				err = usage("%s is listener or poll: '%s'", name, value)
 			}
 		case "--batch":
 			c.Batch, err = parseNumber(name, value, MaxBatch)
@@ -353,8 +386,8 @@ func Parse(args []string) (Config, error) {
 // selectRole sets the role from -c and --role and checks that the consumer still receives the contract of -c.
 func (c *Config) selectRole(role string) error {
 	producer := c.Mode == Producer
-	if c.Collector == "ticker" && c.Event != EventTrade {
-		return usage("-c ticker needs --event Trade: TimeAndSale has no ticker contract")
+	if c.Collector == "ticker" && !c.ticker() {
+		return usage("-c ticker needs --event Trade or Quote: TimeAndSale has no ticker contract")
 	}
 	switch {
 	case role != "":
@@ -371,12 +404,12 @@ func (c *Config) selectRole(role string) error {
 	conflict := false
 	switch c.Collector {
 	case "stream":
-		conflict = c.Role == RoleFeed && c.Event == EventTrade
+		conflict = c.Role == RoleFeed && c.ticker()
 	case "ticker":
 		conflict = c.Role == RoleStreamPublisher || c.Role == RoleStreamFeed
 	}
 	if conflict {
-		return usage("--role %s conflicts with -c %s for Trade", c.Role, c.Collector)
+		return usage("--role %s conflicts with -c %s for %s", c.Role, c.Collector, c.Event)
 	}
 	return nil
 }

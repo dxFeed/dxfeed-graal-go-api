@@ -63,6 +63,11 @@ func Choose(draw uint64, poolSize int) (symbol, row int) {
 	return int((draw >> 32) % uint64(poolSize)), int((draw >> 8) % TableRows)
 }
 
+// AskRow returns the row of the ask of a Quote: the row after the row of its bid, with no further draw.
+func AskRow(row int) int {
+	return (row + 1) % TableRows
+}
+
 // PackTimeSequence packs a time in milliseconds and a sequence as the time-and-sequence of Trade and the index of
 // TimeAndSale: the seconds in bits 32 to 63, the milliseconds in bits 22 to 31 and the sequence in bits 0 to 21.
 func PackTimeSequence(timeMillis int64, sequence int) int64 {

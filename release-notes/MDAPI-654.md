@@ -5,3 +5,6 @@
   * `api.SharedEventQueue` (`api.NewSharedEventQueue`) serves several subscriptions attached with a tag each and
     returns each event with its tag; its executor (`Executor`) runs the listeners of models, endpoints and
     subscriptions in the polls.
+  * `tools nettest` takes `--event Quote` and, on `c`, `--delivery poll`, which receives the events by polling an
+    event queue per instance instead of a listener (the optional features `quote` and `delivery` of the NetTest
+    specification).
