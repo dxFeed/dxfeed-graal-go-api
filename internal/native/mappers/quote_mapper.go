@@ -36,9 +36,9 @@ func (m QuoteMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 	return unsafe.Pointer(q)
 }
 
-func (m QuoteMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (m QuoteMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	quoteNative := (*C.dxfg_v4_quote_t)(native)
-	q := quote.NewQuote(C.GoString(quoteNative.market_event.event_symbol))
+	q := newEvent(b, &quoteTemplate, quoteNative.market_event.event_symbol)
 	q.SetEventTime(int64(quoteNative.market_event.event_time))
 	q.SetTimeMillisSequence(int32(quoteNative.time_millis_sequence))
 	q.SetTimeNanoPart(int32(quoteNative.time_nano_part))

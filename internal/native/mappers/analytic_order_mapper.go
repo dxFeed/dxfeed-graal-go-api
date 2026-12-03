@@ -16,9 +16,9 @@ import (
 type AnalyticOrderMapper struct {
 }
 
-func (m AnalyticOrderMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (m AnalyticOrderMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	orderNative := (*C.dxfg_v4_analytic_order_t)(native)
-	o := order.NewAnalyticOrder(C.GoString(orderNative.order_base.order_base.market_event.event_symbol))
+	o := newEvent(b, &analyticOrderTemplate, orderNative.order_base.order_base.market_event.event_symbol)
 	o.SetEventTime(int64(orderNative.order_base.order_base.market_event.event_time))
 
 	o.SetEventFlags(int32(orderNative.order_base.order_base.event_flags))

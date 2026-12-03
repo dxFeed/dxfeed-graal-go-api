@@ -36,10 +36,10 @@ func (m SummaryMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 	return unsafe.Pointer(n)
 }
 
-func (m SummaryMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (m SummaryMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_summary_t)(native)
 
-	s := summary.NewSummary(C.GoString(n.market_event.event_symbol))
+	s := newEvent(b, &summaryTemplate, n.market_event.event_symbol)
 	s.SetEventTime(int64(n.market_event.event_time))
 	s.SetDayId(int32(n.day_id))
 	s.SetDayOpenPrice(float64(n.day_open_price))

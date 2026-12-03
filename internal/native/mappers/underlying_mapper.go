@@ -32,9 +32,9 @@ func (m UnderlyingMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer
 	return unsafe.Pointer(n)
 }
 
-func (m UnderlyingMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (m UnderlyingMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_underlying_t)(native)
-	u := underlying.NewUnderlying(C.GoString(n.market_event.event_symbol))
+	u := newEvent(b, &underlyingTemplate, n.market_event.event_symbol)
 	u.SetEventTime(int64(n.market_event.event_time))
 	u.SetEventFlags(int32(n.event_flags))
 	u.SetIndex(int64(n.index))

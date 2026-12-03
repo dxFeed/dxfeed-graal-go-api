@@ -22,9 +22,9 @@ func (m OrderMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 	return unsafe.Pointer(q)
 }
 
-func (m OrderMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (m OrderMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	orderNative := (*C.dxfg_v4_order_t)(native)
-	o := order.NewOrder(C.GoString(orderNative.order_base.market_event.event_symbol))
+	o := newEvent(b, &orderTemplate, orderNative.order_base.market_event.event_symbol)
 	orderFromC(o, orderNative)
 	return o
 }

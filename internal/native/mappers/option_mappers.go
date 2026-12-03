@@ -38,9 +38,9 @@ func (SeriesMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 	return unsafe.Pointer(n)
 }
 
-func (SeriesMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (SeriesMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_series_t)(native)
-	e := series.NewSeries(C.GoString(n.market_event.event_symbol))
+	e := newEvent(b, &seriesTemplate, n.market_event.event_symbol)
 	e.SetEventTime(int64(n.market_event.event_time))
 	e.SetEventFlags(int32(n.event_flags))
 	e.SetIndex(int64(n.index))
@@ -83,9 +83,9 @@ func (TheoPriceMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 	return unsafe.Pointer(n)
 }
 
-func (TheoPriceMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (TheoPriceMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_theo_price_t)(native)
-	e := theoprice.NewTheoPrice(C.GoString(n.market_event.event_symbol))
+	e := newEvent(b, &theoPriceTemplate, n.market_event.event_symbol)
 	e.SetEventTime(int64(n.market_event.event_time))
 	e.SetEventFlags(int32(n.event_flags))
 	e.SetIndex(int64(n.index))

@@ -16,9 +16,9 @@ import (
 type TradeETHMapper struct {
 }
 
-func (t TradeETHMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (t TradeETHMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	tradeNative := (*C.dxfg_v4_trade_eth_t)(native)
-	tradeEvent := trade.NewTradeETH(C.GoString(tradeNative.trade_base.market_event.event_symbol))
+	tradeEvent := newEvent(b, &tradeETHTemplate, tradeNative.trade_base.market_event.event_symbol)
 	tradeEvent.SetEventTime(int64(tradeNative.trade_base.market_event.event_time))
 	tradeEvent.SetTimeSequence(int64(tradeNative.trade_base.time_sequence))
 	tradeEvent.SetTimeNanoPart(int32(tradeNative.trade_base.time_nano_part))

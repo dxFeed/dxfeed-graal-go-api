@@ -19,7 +19,7 @@ func TestNullAttachment(t *testing.T) {
 		mapper := available[event.Type().NativeCode()]
 		// An event without an attachment gives a native event whose attachment is NULL.
 		native := mapper.CEvent(nil, event)
-		back := mapper.GoEvent(native)
+		back := mapper.GoEvent(native, nil)
 		mapper.FreeCEvent(native)
 		var attachment *string
 		switch e := back.(type) {

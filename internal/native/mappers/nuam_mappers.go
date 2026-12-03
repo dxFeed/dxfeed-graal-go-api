@@ -46,9 +46,9 @@ func (NuamOrderMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 }
 
 // GoEvent makes a Go event from the native event.
-func (NuamOrderMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (NuamOrderMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_nuam_order_t)(native)
-	e := order.NewNuamOrder(C.GoString(n.order_base.order_base.market_event.event_symbol))
+	e := newEvent(b, &nuamOrderTemplate, n.order_base.order_base.market_event.event_symbol)
 	orderFromC(&e.Order, &n.order_base)
 	e.SetActorId(int32(n.actor_id))
 	e.SetParticipantId(int32(n.participant_id))
@@ -95,9 +95,9 @@ func (NuamTimeAndSaleMapper) CEvent(a *Allocator, event interface{}) unsafe.Poin
 }
 
 // GoEvent makes a Go event from the native event.
-func (NuamTimeAndSaleMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (NuamTimeAndSaleMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_nuam_time_and_sale_t)(native)
-	e := timeandsale.NewNuamTimeAndSale(C.GoString(n.time_and_sale_base.market_event.event_symbol))
+	e := newEvent(b, &nuamTimeAndSaleTemplate, n.time_and_sale_base.market_event.event_symbol)
 	timeAndSaleFromC(&e.TimeAndSale, &n.time_and_sale_base)
 	e.SetMatchId(int64(n.match_id))
 	return e
@@ -126,9 +126,9 @@ func (NuamTradeMapper) CEvent(a *Allocator, event interface{}) unsafe.Pointer {
 }
 
 // GoEvent makes a Go event from the native event.
-func (NuamTradeMapper) GoEvent(native unsafe.Pointer) interface{} {
+func (NuamTradeMapper) GoEvent(native unsafe.Pointer, b *Batch) interface{} {
 	n := (*C.dxfg_v4_nuam_trade_t)(native)
-	e := trade.NewNuamTrade(C.GoString(n.trade_base.trade_base.market_event.event_symbol))
+	e := newEvent(b, &nuamTradeTemplate, n.trade_base.trade_base.market_event.event_symbol)
 	tradeFromC(&e.TradeBase, &n.trade_base.trade_base)
 	e.SetTradeStatTime(int64(n.trade_stat_time))
 	e.SetLastSignificantPrice(float64(n.last_significant_price))

@@ -33,15 +33,22 @@ func ConvertString(value *C.char) *string {
 //export OnEventReceived
 func OnEventReceived(thread *C.graal_isolatethread_t, eventsList *C.dxfg_v4_event_type_list, userData unsafe.Pointer) {
 	defer recoverCallback("event listener")
-	listener, ok := Restore(userData).(common.EventListener)
+	r, ok := Restore(userData).(*eventReceiver)
 	if !ok {
 		return
 	}
-	events := newEventMapper().goEvents(eventsList)
+	events := r.mapper.goEvents(eventsList)
 	if len(events) == 0 {
 		return
 	}
-	listener.Update(events)
+	r.listener.Update(events)
+}
+
+// eventReceiver is the user data of a native listener: the Go listener and the mapper with the symbol cache of its
+// events.
+type eventReceiver struct {
+	listener common.EventListener
+	mapper   eventMapper
 }
 
 // EventListener is a native listener attached to a subscription with AttachListener.
@@ -51,7 +58,7 @@ type EventListener struct {
 
 // AttachListener creates a native listener that passes the events to listener and adds it to the subscription.
 func (s DXFeedSubscription) AttachListener(listener common.EventListener) (*EventListener, error) {
-	userData := Save(listener)
+	userData := Save(&eventReceiver{listener: listener, mapper: newCachingEventMapper()})
 	var l *C.dxfg_v4_feed_event_listener_t
 	err := executeInIsolateThread(func(thread *isolateThread) error {
 		status := C.dxfg_v4_DXFeedEventListener_new(thread.ptr, (*[0]byte)(C.OnEventReceived), userData, &l)

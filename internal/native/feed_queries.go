@@ -54,7 +54,7 @@ func takeEvent(thread *isolateThread, event *C.dxfg_v4_event_type_t) (interface{
 	if event == nil {
 		return nil, nil
 	}
-	result := newEventMapper().goEvent(event)
+	result := newEventMapper().goEvent(event, nil)
 	return result, checkStatus(thread, C.dxfg_v4_EventType_release(thread.ptr, event))
 }
 
