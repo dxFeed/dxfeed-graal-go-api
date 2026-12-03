@@ -18,6 +18,11 @@ func recoverCallback(name string) {
 	}
 }
 
+// LogPanic reports a recovered panic of user code that runs on a goroutine of the Go API, with its stack.
+func LogPanic(name string, r any) {
+	logGo(LogLevelError, "%s panicked: %v\n%s", name, r, debug.Stack())
+}
+
 // reportedClazzes holds the event classes without a Go mapper that were already reported.
 var reportedClazzes sync.Map
 
