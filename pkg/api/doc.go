@@ -100,6 +100,11 @@
 // listeners or closing the endpoint, may be called. A panic in a listener is written to the log (package logging) and
 // does not end the process.
 //
+// An [EventQueue] receives the events of a subscription without listeners: the application polls it on a goroutine
+// of its own with [EventQueue.Poll], which waits for the events and returns them. A [SharedEventQueue] serves several
+// subscriptions with a tag each, and its executor ([SharedEventQueue.Executor]) runs the listeners of models and
+// endpoints in the polls too.
+//
 // # Errors
 //
 // Calls report failures as error values. A Java exception thrown in the SDK is a [common.JavaError]; read it with

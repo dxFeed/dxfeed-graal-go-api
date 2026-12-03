@@ -564,6 +564,10 @@ The C++ samples and their Go ports:
   extends `DXFeedSubscription` to conveniently subscribe to time series events for a set of symbols and event types
   (create it with `DXFeed.CreateTimeSeriesSubscription`)
 
+- [x] `EventQueue` and `SharedEventQueue` receive the events of subscriptions by polling on a goroutine of the
+  application, without listeners; a shared queue serves several subscriptions with a tag each, and its executor runs
+  the listeners of models in the polls (an extension of the Graal Native SDK, not in the Java API)
+
 - [x] [ObservableSubscription](https://github.com/devexperts/QD/blob/master/dxfeed-api/src/main/java/com/dxfeed/api/osub/ObservableSubscription.java)
   is an observable set of subscription symbols for the specific event type
   (get it with `DXPublisher.Subscription`; [sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/publish-profiles/main.go))

@@ -38,6 +38,23 @@ func (m *eventMapper) goEvents(eventsList *C.dxfg_v4_event_type_list) []interfac
 	return list
 }
 
+// goTaggedEvents converts a tagged list of an event queue; an event without a mapper is skipped with its tag.
+func (m *eventMapper) goTaggedEvents(eventsList *C.dxfg_v4_tagged_event_list) []TaggedEvent {
+	if eventsList == nil || eventsList.elements == nil || eventsList.tags == nil || int(eventsList.size) == 0 {
+		return nil
+	}
+	size := int(eventsList.size)
+	list := make([]TaggedEvent, 0, size)
+	elements := unsafe.Slice(eventsList.elements, size)
+	tags := unsafe.Slice(eventsList.tags, size)
+	for i, event := range elements {
+		if goEvent := m.goEvent(event); goEvent != nil {
+			list = append(list, TaggedEvent{Tag: int64(tags[i]), Event: goEvent})
+		}
+	}
+	return list
+}
+
 // goEvent returns nil for an event class that has no Go mapper yet; such events are skipped and their class is
 // reported once.
 func (m *eventMapper) goEvent(event *C.dxfg_v4_event_type_t) interface{} {
