@@ -48,7 +48,7 @@
         "instances": {"type": "integer", "minimum": 1, "maximum": 1000},
         "rate_limit": {"type": ["integer", "null"], "minimum": 1},
         "batch": {"type": ["integer", "null"], "minimum": 1, "maximum": 4194304},
-        "event": {"enum": ["Trade", "TimeAndSale"]},
+        "event": {"enum": ["Trade", "TimeAndSale", "Quote"]},
         "collector": {"enum": ["stream", "ticker", null]},
         "role": {"enum": ["PUBLISHER", "STREAM_PUBLISHER", "FEED", "STREAM_FEED"]},
         "reuse": {"type": ["boolean", "null"]},
@@ -58,7 +58,8 @@
         "warmup_ms": {"type": ["integer", "null"], "minimum": 1},
         "duration_ms": {"type": ["integer", "null"], "minimum": 1},
         "nano_time": {"type": "boolean"},
-        "isolate_arguments": {"type": "array", "items": {"type": "string"}}
+        "isolate_arguments": {"type": "array", "items": {"type": "string"}},
+        "delivery": {"enum": ["listener", "poll", null]}
       }
     },
     "start_epoch_ns": {"type": "integer", "minimum": 0},
@@ -152,7 +153,8 @@
         "heap_committed_mb": {"type": ["integer", "null"], "minimum": 0},
         "gc_count": {"type": ["integer", "null"], "minimum": 0},
         "gc_time_ms": {"type": ["integer", "null"], "minimum": 0},
-        "cpu_percent_mean": {"type": ["integer", "null"], "minimum": 0}
+        "cpu_percent_mean": {"type": ["integer", "null"], "minimum": 0},
+        "cpu_ns": {"type": ["integer", "null"], "minimum": 0}
       }
     },
     "connectors": {

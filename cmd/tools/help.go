@@ -93,6 +93,10 @@ Options:
 -h, --help and -help print this help only as the first argument; later they go to the QDS tools. The exit status is
 that of the QDS tools, 0 if they succeed and 1 if they fail; a wrong option gives 2.
 
+A tape of connect with the stream or history contract (connect -c stream ... -t <file>) drops the oldest records not
+yet written when it falls behind the incoming data, and goes on: the log has "records skipped" lines and a Dropped:
+counter. The QDS tools have no option that makes them wait for the tape.
+
 Samples:
   tools qds "connect demo.dxfeed.com:7300 Quote AAPL -stat 5s"
   tools qds "help connect"

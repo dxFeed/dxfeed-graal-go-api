@@ -101,6 +101,8 @@ type netTestRun struct {
 	nanoTime bool
 	// start is the start of the run and the base of now.
 	start time.Time
+	// endTime is the end of the run: the stop of the workers, before the wait for the endpoints.
+	endTime time.Time
 	// instances are the endpoints, built after the checks of the start.
 	instances []*netTestInstance
 	// stop ends the run; failure holds the error that ended it, if any; signaled tells that a signal ended it.
@@ -216,10 +218,25 @@ func runNetTest(config *nettest.Config, args []string) int {
 	if config.Mode == nettest.Consumer {
 		r.lag = nettest.NewLagRecorder()
 	}
+	if config.Mode == nettest.Producer && config.Role == nettest.RolePublisher && config.Tape() {
+		fmt.Fprintln(os.Stderr, tapeWarning)
+	}
 	err := r.run(nanoTime)
 	// Stop the goroutines that use the endpoints before closing them.
 	r.end()
 	r.workers.Wait()
+	r.endTime = time.Now()
+	// The summary reads the last statistics of the connectors once they have written what was published: a tape
+	// loses the records of its buffer when the endpoint closes first.
+	if config.Mode == nettest.Producer && len(r.instances) > 0 {
+		if awaitErr := r.awaitProcessed(); awaitErr != nil && err == nil {
+			err = awaitErr
+		}
+		connectors := r.readConnectors().connectors
+		r.snapshotLock.Lock()
+		r.snapshot.connectors = connectors
+		r.snapshotLock.Unlock()
+	}
 	code := 0
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error during nettest: %v\n", err)
@@ -288,6 +305,20 @@ func (r *netTestRun) run(nanoTime string) error {
 	r.startRuntime, r.startRuntimeAt = netTestRuntimeSample(), time.Now()
 	r.waitAndPrint()
 	return r.failure
+}
+
+// tapeWarning is printed at the start of a producer with the role PUBLISHER and a tape.
+const tapeWarning = "nettest: warning: the tape of the role PUBLISHER drops the oldest records when it falls behind " +
+	"the publisher; --role STREAM_PUBLISHER (or -c stream) slows the publisher down instead"
+
+// awaitProcessed waits until each endpoint has processed what was published.
+func (r *netTestRun) awaitProcessed() error {
+	for i, instance := range r.instances {
+		if err := instance.endpoint.AwaitProcessed(context.Background()); err != nil {
+			return fmt.Errorf("the endpoint %s.%d did not process what was published: %w", r.config.Name, i+1, err)
+		}
+	}
+	return nil
 }
 
 // close stops the metrics and closes the endpoints.
@@ -855,7 +886,7 @@ func (r *netTestRun) tick(now time.Time, final bool) {
 // buildSummary returns the summary of the run that ended with the error and the exit code.
 func (r *netTestRun) buildSummary(args []string, err error, code int) *nettest.Summary {
 	config := r.config
-	end := time.Now()
+	end := r.endTime
 	status := nettest.StatusOK
 	var statusErr *netTestStatusError
 	switch {

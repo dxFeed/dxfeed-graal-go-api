@@ -87,6 +87,13 @@ func (c *Config) Conflated() bool {
 	return c.Mode == Consumer && c.Role == RoleFeed && c.Event == EventTrade
 }
 
+// Tape tells whether the address has a tape connector, alone ("tape:file") or in a multiple address
+// ("(host:port)(tape:file)").
+func (c *Config) Tape() bool {
+	address := strings.ToLower(c.Address)
+	return strings.HasPrefix(address, "tape:") || strings.Contains(address, "(tape:")
+}
+
 // ServerAddress tells whether the address listens (":port") instead of connecting.
 func (c *Config) ServerAddress() bool {
 	return strings.HasPrefix(c.Address, ":")

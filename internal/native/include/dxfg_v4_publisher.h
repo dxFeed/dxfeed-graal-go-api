@@ -59,7 +59,8 @@ int32_t dxfg_v4_DXPublisher_getInstance(graal_isolatethread_t *thread, DXFG_OUT 
  * endpoints. The local feed of the endpoint always receives them. A feed receives an event only if it is subscribed
  * to its symbol (or to all symbols with a wildcard, or, for a time series event, with a time series subscription
  * for the time of the event). The published events are not stored and are lost if there is no subscription; the last
- * events of the lasting event types are kept while the subscription to their symbol exists.
+ * events of the lasting event types are kept while the subscription to their symbol exists. If the endpoint of the
+ * publisher is closed, the events are dropped silently and the function returns #DXFG_EXECUTE_SUCCESSFULLY.
  *
  * The events are serialized by the function: the list and the events are only read, the caller keeps its ownership
  * and can reuse or release them after the function returns.

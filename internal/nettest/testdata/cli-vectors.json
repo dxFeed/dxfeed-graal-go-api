@@ -1,6 +1,6 @@
 {
   "spec_version": "nettest/1",
-  "about": "Command lines of the NetTest specification (section 'Command line'): args after the tool name. exit 0 entries are checked on the parser without a run: settings are the values it must give, named as in the config of the summary file (side, address, symbols, ...; null is absent), and stdout_contains is a line of the output of --help. exit 2 entries: error is the exact text after '<tool>: ' on the first line of stderr, error_prefix its start; without either only the exit code counts. requires: optional features the entry needs (isolate, legacy) or their absence (!isolate). section: cli, roles, consumer, summary or metrics.",
+  "about": "Command lines of the NetTest specification (section 'Command line'): args after the tool name. exit 0 entries are checked on the parser without a run: settings are the values it must give, named as in the config of the summary file (side, address, symbols, ...; null is absent), and stdout_contains is a line of the output of --help. exit 2 entries: error is the exact text after '<tool>: ' on the first line of stderr, error_prefix its start; without either only the exit code counts. requires: optional features the entry needs (isolate, legacy, quote, delivery) or their absence (!isolate); a feature that a tool does not know is one it does not have. section: cli, roles, consumer, summary or metrics.",
   "vectors": [
     {
       "section": "cli",
@@ -591,7 +591,10 @@
         "Quote"
       ],
       "exit": 2,
-      "error": "--event is Trade or TimeAndSale: 'Quote'"
+      "error": "--event is Trade or TimeAndSale: 'Quote'",
+      "requires": [
+        "!quote"
+      ]
     },
     {
       "section": "cli",
@@ -923,7 +926,28 @@
         "TimeAndSale"
       ],
       "exit": 2,
-      "error": "-c ticker needs --event Trade: TimeAndSale has no ticker contract"
+      "error": "-c ticker needs --event Trade: TimeAndSale has no ticker contract",
+      "requires": [
+        "!quote"
+      ]
+    },
+    {
+      "section": "roles",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "-c",
+        "ticker",
+        "--event",
+        "TimeAndSale"
+      ],
+      "exit": 2,
+      "error": "-c ticker needs --event Trade or Quote: TimeAndSale has no ticker contract",
+      "requires": [
+        "quote"
+      ]
     },
     {
       "section": "roles",
@@ -938,7 +962,28 @@
         "TimeAndSale"
       ],
       "exit": 2,
-      "error": "-c ticker needs --event Trade: TimeAndSale has no ticker contract"
+      "error": "-c ticker needs --event Trade: TimeAndSale has no ticker contract",
+      "requires": [
+        "!quote"
+      ]
+    },
+    {
+      "section": "roles",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "-c",
+        "ticker",
+        "--event",
+        "TimeAndSale"
+      ],
+      "exit": 2,
+      "error": "-c ticker needs --event Trade or Quote: TimeAndSale has no ticker contract",
+      "requires": [
+        "quote"
+      ]
     },
     {
       "section": "roles",
@@ -1191,6 +1236,245 @@
       "error_prefix": "unsupported option: --legacy",
       "requires": [
         "!legacy"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--event",
+        "Quote"
+      ],
+      "exit": 0,
+      "settings": {
+        "event": "Quote",
+        "collector": null,
+        "role": "PUBLISHER"
+      },
+      "requires": [
+        "quote"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "--event",
+        "Quote"
+      ],
+      "exit": 0,
+      "settings": {
+        "event": "Quote",
+        "role": "STREAM_FEED",
+        "conflated": false
+      },
+      "requires": [
+        "quote"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--event",
+        "Order"
+      ],
+      "exit": 2,
+      "error": "--event is Trade, TimeAndSale or Quote: 'Order'",
+      "requires": [
+        "quote"
+      ]
+    },
+    {
+      "section": "roles",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "-c",
+        "ticker",
+        "--event",
+        "Quote"
+      ],
+      "exit": 0,
+      "settings": {
+        "event": "Quote",
+        "collector": "ticker",
+        "role": "FEED",
+        "conflated": true
+      },
+      "requires": [
+        "quote"
+      ]
+    },
+    {
+      "section": "roles",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "--role",
+        "FEED",
+        "--event",
+        "Quote"
+      ],
+      "exit": 0,
+      "settings": {
+        "event": "Quote",
+        "role": "FEED",
+        "conflated": true
+      },
+      "requires": [
+        "quote"
+      ]
+    },
+    {
+      "section": "roles",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "-c",
+        "stream",
+        "--role",
+        "FEED",
+        "--event",
+        "Quote"
+      ],
+      "exit": 2,
+      "error": "--role FEED conflicts with -c stream for Quote",
+      "requires": [
+        "quote"
+      ]
+    },
+    {
+      "section": "roles",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "-c",
+        "ticker",
+        "--role",
+        "STREAM_PUBLISHER",
+        "--event",
+        "Quote"
+      ],
+      "exit": 2,
+      "error": "--role STREAM_PUBLISHER conflicts with -c ticker for Quote",
+      "requires": [
+        "quote"
+      ]
+    },
+    {
+      "section": "consumer",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "--delivery",
+        "poll"
+      ],
+      "exit": 0,
+      "settings": {
+        "delivery": "poll"
+      },
+      "requires": [
+        "delivery"
+      ]
+    },
+    {
+      "section": "consumer",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "--delivery=listener"
+      ],
+      "exit": 0,
+      "settings": {
+        "delivery": "listener"
+      },
+      "requires": [
+        "delivery"
+      ]
+    },
+    {
+      "section": "consumer",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100"
+      ],
+      "exit": 0,
+      "settings": {
+        "delivery": "listener"
+      },
+      "requires": [
+        "delivery"
+      ]
+    },
+    {
+      "section": "consumer",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "--delivery",
+        "queue"
+      ],
+      "exit": 2,
+      "error": "--delivery is listener or poll: 'queue'",
+      "requires": [
+        "delivery"
+      ]
+    },
+    {
+      "section": "consumer",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--delivery",
+        "poll"
+      ],
+      "exit": 2,
+      "error": "--delivery is an option of the mode c",
+      "requires": [
+        "delivery"
+      ]
+    },
+    {
+      "section": "consumer",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "--delivery",
+        "poll"
+      ],
+      "exit": 2,
+      "requires": [
+        "!delivery"
       ]
     }
   ]

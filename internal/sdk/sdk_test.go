@@ -5,6 +5,8 @@ package sdk
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -65,5 +67,17 @@ func TestArchivesMatchVersion(t *testing.T) {
 		if len(a.SHA256) != 64 || strings.ToLower(a.SHA256) != a.SHA256 {
 			t.Errorf("%s: checksum %q is not 64 lower-case hex digits", platform, a.SHA256)
 		}
+	}
+}
+
+// TestReadmeBadge checks that the badge of the SDK version in the README names the pinned release.
+func TestReadmeBadge(t *testing.T) {
+	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	badge := "https://img.shields.io/badge/Graal%20Native%20SDK-v" + Version + "-yellow"
+	if !strings.Contains(string(readme), badge) {
+		t.Errorf("README.md has no badge %s", badge)
 	}
 }

@@ -10,6 +10,7 @@ which was compiled with [GraalVM Native Image](https://www.graalvm.org/latest/re
 and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) (our flagman API).
 
 ![Build](https://github.com/dxFeed/dxfeed-graal-go-api/actions/workflows/build.yml/badge.svg)
+![Graal Native SDK](https://img.shields.io/badge/Graal%20Native%20SDK-v3.20.0-yellow)
 [![Go Reference](https://img.shields.io/badge/go.dev-reference-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api)
 ![Platform](https://img.shields.io/badge/platform-win--x64%20%7C%20linux--x64%20%7C%20linux--arm64%20%7C%20osx--x64%20%7C%20osx--arm64-lightgrey)
 [![Go](https://img.shields.io/badge/go_version-1.21-blueviolet)](https://go.dev/dl/)
@@ -341,7 +342,7 @@ the feed. Each release has them built as archives on the
 * [nettest](cmd/tools/nettest.go)
   publishes (`p`) or receives (`c`) generated Trade or TimeAndSale events at a controlled rate and prints the rate and
   the lag, as the
-  [NetTest specification](https://github.com/dxFeed/dxfeed-graal-native-sdk/blob/v3.19.0/docs/wrapper-guide/nettest.md)
+  [NetTest specification](https://github.com/dxFeed/dxfeed-graal-native-sdk/blob/v3.20.0/docs/wrapper-guide/nettest.md)
   `nettest/1` of the SDK defines them, so that its output compares with the NetTest of the other APIs, such as
   `tools nettest p :7001 -S 1000 -r */100k -c stream` and `tools nettest c 127.0.0.1:7001 -S 1000 -c stream`;
   `--summary <file>` writes a JSON summary of the run and `--metrics-port [<host>:]<port>` serves the metrics in the

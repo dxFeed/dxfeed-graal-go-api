@@ -706,6 +706,168 @@ int32_t dxfg_v4_PropertyChangeListener_new(graal_isolatethread_t *thread,
                                            dxfg_v4_endpoint_state_change_listener_func user_func, void *user_data,
                                            DXFG_OUT dxfg_v4_endpoint_state_change_listener_t **listener);
 
+/**
+ * @brief The handle of a login handler (dxfg_v4_LoginHandler_new()).
+ * @experimental
+ * @since 3.20.0
+ */
+typedef struct dxfg_v4_login_handler_t {
+    /** The handle of the Java object. */
+    dxfg_java_object_handler handler;
+} dxfg_v4_login_handler_t;
+
+/**
+ * @brief The handle of a login request: a server asked a login handler for a token (dxfg_v4_login_handler_func).
+ * @experimental
+ * @since 3.20.0
+ */
+typedef struct dxfg_v4_login_request_t {
+    /** The handle of the Java object. */
+    dxfg_java_object_handler handler;
+} dxfg_v4_login_request_t;
+
+/**
+ * @brief The function of a login handler (dxfg_v4_LoginHandler_new()): a server asks for a login.
+ *
+ * It is called when a connection of an address that selects the handler has no token to send (the handler has no
+ * current token) or the server rejected the token that was sent. The function answers the request with
+ * dxfg_v4_LoginRequest_complete() or dxfg_v4_LoginRequest_fail(), during the call or later from any thread attached to
+ * the isolate. It must not block: it runs on the thread that reads the connection, which receives nothing until the
+ * function returns. A token that takes time (an HTTP request) is fetched on another thread, which then completes the
+ * request.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread (a thread of the connection).
+ * @param[in] request The new request. The function owns the handle: release it with dxfg_v4_JavaObjectHandler_release()
+ * when it is no longer needed, before or after answering the request.
+ * @param[in] reason The text of the server, a NUL-terminated UTF-8 string valid during the call only, e.g.
+ * `LOGIN Required` for the first login or `Access denied` when the server rejected the token; `UNAUTHORIZED` for a
+ * dxLink server (`dxlink:` addresses), which sends it both at the first login and after a rejected token.
+ * @param[in] user_data The user data given to dxfg_v4_LoginHandler_new().
+ * @experimental
+ * @since 3.20.0
+ */
+typedef void (*dxfg_v4_login_handler_func)(graal_isolatethread_t *thread, dxfg_v4_login_request_t *request,
+                                           const char *reason, void *user_data);
+
+/**
+ * @brief Creates a login handler: a named source of the tokens of the connections, which can renew a token without a
+ * restart.
+ *
+ * An address selects the handler by its name with the `login` property, e.g. `host:port[login=callback:<name>]`. A
+ * connect (dxfg_v4_DXEndpoint_connect()) binds the handler to the connections of the address: if no handler has that
+ * name, the connect fails with an exception that names it. A connection keeps its handler until a connect to another
+ * address (dxfg_v4_DXEndpoint_reconnect() keeps it).
+ *
+ * The handler keeps a current token: the initial token, the last one given to dxfg_v4_LoginHandler_setToken() or the
+ * token of the last completed request. Every new connection and every login request of a server sends the current
+ * token if it differs from the token sent before, without calling the function; the function is called when there is
+ * no current token or the server rejected that same token (see dxfg_v4_login_handler_func). A connection that is
+ * already authorized does not switch to a new token until it connects again: call dxfg_v4_DXEndpoint_reconnect() after
+ * dxfg_v4_LoginHandler_setToken() to switch at once.
+ *
+ * A `dxlink:` address selects the handler the same way and sends the value of its tokens as the dxLink AUTH token. A
+ * dxLink server asks for a login on every connection and gives the same reason after a rejected token, so each
+ * connector of such an address sends each current token once without calling the function: a later login request with
+ * the same current token (a new connection or a rejection) calls the function. A connect again with an unchanged token
+ * thus costs one call. The function cannot tell whether the server rejected the token it has: it answers with that
+ * token only when it is known to be still valid, otherwise it fetches a new one or fails the request. An answer with a
+ * rejected token is rejected again and calls the function again, until the function answers otherwise.
+ *
+ * Releasing the last handle of the handler with dxfg_v4_JavaObjectHandler_release() (or
+ * dxfg_v4_NativeListener_deactivate()) frees its name for a new handler and fails its pending requests; after the
+ * release returns the function is not running and is not called anymore, so the user data can be freed. The connections
+ * bound to a released handler still send its current token when they connect again, and every later login request of
+ * a server fails; clear the token with dxfg_v4_LoginHandler_setToken() before the release to stop that.
+ *
+ * Java: `com.devexperts.qd.qtp.auth.QDLoginHandler`, which the SDK selects with a `QDLoginHandlerFactory` (QTP) and a
+ * `DxLinkLoginHandlerFactory` (dxLink).
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] name The name of the handler, a NUL-terminated UTF-8 string that is not empty and has no white space and
+ * none of the characters `[](),`; the SDK copies it. The name of an existing handler is an error.
+ * @param[in] initial_token The initial current token or NULL for none; the SDK keeps the token, the handle stays the
+ * caller's.
+ * @param[in] user_func The function to call on the login requests (see dxfg_v4_login_handler_func); must not be NULL.
+ * @param[in] user_data The user data to pass to the function; the SDK does not use it. It must stay valid until the
+ * handler is deactivated.
+ * @param[out] handler The pointer to the variable that receives the handler (release its handle with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @experimental
+ * @since 3.20.0
+ */
+DXFG_EXPERIMENTAL
+int32_t dxfg_v4_LoginHandler_new(graal_isolatethread_t *thread, const char *name, dxfg_v4_auth_token_t *initial_token,
+                                 dxfg_v4_login_handler_func user_func, void *user_data,
+                                 DXFG_OUT dxfg_v4_login_handler_t **handler);
+
+/**
+ * @brief Replaces the current token of a login handler, e.g. before the token expires.
+ *
+ * Every later connection and login request of a server on the connections bound to the handler sends the new token
+ * without calling the function of the handler (see dxfg_v4_LoginHandler_new()); a connection that is already authorized
+ * keeps working and sends the token when it connects again. A NULL token clears the current token: the next connection
+ * or login request calls the function. A request made before the call does not bring back its own token afterwards.
+ *
+ * Clearing the token of a live connection is not recommended: when the server asks that connection for a login again,
+ * QDS 3.359 can fail it with an internal error before it calls the function.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] handler The login handler.
+ * @param[in] token The new current token or NULL to clear it; the SDK keeps the token, the handle stays the caller's.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @experimental
+ * @since 3.20.0
+ */
+DXFG_EXPERIMENTAL
+int32_t dxfg_v4_LoginHandler_setToken(graal_isolatethread_t *thread, dxfg_v4_login_handler_t *handler,
+                                      dxfg_v4_auth_token_t *token);
+
+/**
+ * @brief Answers a login request with a token.
+ *
+ * The connection sends the token to the server. The token also becomes the current token of the handler, unless
+ * dxfg_v4_LoginHandler_setToken() or another request changed the current token after this request was made. Only the
+ * first answer to a request goes to its connection; an answer after the connection closed or after the release of the
+ * handler goes to no connection, but still sets the current token by the same rule. Call it from any thread attached
+ * to the isolate, during the call of the function or later.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] request The request (dxfg_v4_login_handler_func).
+ * @param[in] token The token; the SDK keeps it, the handle stays the caller's. A NULL token is an error and leaves the
+ * request unanswered.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @experimental
+ * @since 3.20.0
+ */
+DXFG_EXPERIMENTAL
+int32_t dxfg_v4_LoginRequest_complete(graal_isolatethread_t *thread, dxfg_v4_login_request_t *request,
+                                      dxfg_v4_auth_token_t *token);
+
+/**
+ * @brief Fails a login request, e.g. when no token can be obtained.
+ *
+ * The SDK logs the failure with the message. QDS 3.359 neither closes nor reconnects the connection of a failed
+ * request: it stays connected without data until the server closes it (an unauthorized connection is closed after the
+ * authentication timeout of the server, 5 minutes by default) and the connection reconnects. To try again sooner, set
+ * a token with dxfg_v4_LoginHandler_setToken() or clear it, then call dxfg_v4_DXEndpoint_reconnect(). A request that is
+ * already answered is not changed.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] request The request (dxfg_v4_login_handler_func).
+ * @param[in] message The message for the log, a NUL-terminated UTF-8 string or NULL; it must not contain a secret.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @experimental
+ * @since 3.20.0
+ */
+DXFG_EXPERIMENTAL
+int32_t dxfg_v4_LoginRequest_fail(graal_isolatethread_t *thread, dxfg_v4_login_request_t *request,
+                                  const char *message);
+
 /** @} */ // end of V4_Endpoint
 
 #ifdef __cplusplus

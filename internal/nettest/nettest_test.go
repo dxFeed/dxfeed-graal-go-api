@@ -335,3 +335,19 @@ func TestRateBounds(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigTape(t *testing.T) {
+	for address, want := range map[string]bool{
+		"tape:out.qds":                         true,
+		"TAPE:out.txt[format=text]":            true,
+		"(127.0.0.1:7001)(tape:out.qds)":       true,
+		"127.0.0.1:7001":                       false,
+		":7001":                                false,
+		"(127.0.0.1:7001)(file:out.qds)":       false,
+		"127.0.0.1:7001[name=tape:not-a-tape]": false,
+	} {
+		if got := (&Config{Address: address}).Tape(); got != want {
+			t.Errorf("Tape() of %q = %v, want %v", address, got, want)
+		}
+	}
+}

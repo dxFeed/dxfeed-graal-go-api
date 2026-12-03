@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -551,5 +552,48 @@ func TestNetTestWatchdogListening(t *testing.T) {
 	if !errors.As(r.failure, &statusErr) || statusErr.status != nettest.StatusNoData ||
 		!strings.Contains(r.failure.Error(), "after the connection, with 1 open connections") {
 		t.Errorf("the failure %v, want no_data after the connection", r.failure)
+	}
+}
+
+// TestNetTestTape checks that the producer waits until a tape has written what was published before it closes the
+// endpoints, and warns about the tape of the role PUBLISHER.
+func TestNetTestTape(t *testing.T) {
+	dir := filepath.ToSlash(t.TempDir())
+	tape, summary := dir+"/tape.txt", dir+"/summary.json"
+	status, out := runTools(t, "nettest p tape:"+tape+"[format=text] -S 100 --role STREAM_PUBLISHER --reuse "+
+		"--duration 250ms --summary "+summary+" -Ddxfeed.wildcard.enable=true "+
+		"-Dcom.devexperts.qd.impl.matrix.Agent.MaxBufferSize=100000")
+	if status != 0 || strings.Contains(out, "warning: the tape") {
+		t.Fatalf("status %d, want 0 and no warning:\n%s", status, out)
+	}
+	records := int(readSummary(t, summary)["records"].(float64))
+	data, err := os.ReadFile(tape)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The Sequence column of the Trade records holds "<milliseconds>:<sequence>".
+	column, last := -1, ""
+	for _, line := range strings.Split(string(data), "\n") {
+		fields := strings.Split(strings.TrimRight(line, "\r"), "\t")
+		switch fields[0] {
+		case "=Trade":
+			column = slices.Index(fields, "Sequence")
+		case "Trade":
+			if column > 0 && column < len(fields) {
+				last = fields[column]
+			}
+		}
+	}
+	_, sequence, _ := strings.Cut(last, ":")
+	if want := strconv.Itoa((records - 1) & nettest.SequenceMask); records == 0 || sequence != want {
+		t.Errorf("the last Trade of the tape has the sequence %q, want %s of %d records", last, want, records)
+	}
+
+	status, out = runTools(t, "nettest p tape:"+dir+"/publisher.txt[format=text] -S 100 --duration 250ms "+
+		"-Ddxfeed.wildcard.enable=true")
+	if status != 0 || !strings.Contains(out, "nettest: warning: the tape of the role PUBLISHER drops the oldest "+
+		"records when it falls behind the publisher; --role STREAM_PUBLISHER (or -c stream) slows the publisher "+
+		"down instead\n") {
+		t.Errorf("PUBLISHER: status %d, want 0 and the warning:\n%s", status, out)
 	}
 }
