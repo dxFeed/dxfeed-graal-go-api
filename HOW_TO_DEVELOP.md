@@ -57,6 +57,13 @@ commit, with the tags and `origin/main` fetched (`git fetch --tags origin`):
 go run ./internal/cmd/release api
 ```
 
+Experimental items are outside this promise. A type, function, method, variable or constant whose doc comment has
+an `# Experimental` section may change or be removed in a minor release; the section says so in one sentence. Mark
+this way every item that wraps an experimental SDK function (`DXFG_EXPERIMENTAL`, `@experimental` in the header), and
+the items that exist only for it, such as its errors. gorelease still reports a change of such an item: give it a
+`[BREAKING]` release note fragment that names the item as experimental. An item stops being experimental when the SDK
+makes its functions stable; the section is removed then.
+
 The API calls only the current (`dxfg_v4`) SDK functions: a call of a deprecated one fails the build.
 
 `make build` builds the tools into `bin/` and copies the SDK library next to them, as the release archives have it
