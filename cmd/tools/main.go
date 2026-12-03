@@ -15,7 +15,10 @@ func main() {
 	if tool == nil {
 		os.Exit(status)
 	}
-	os.Exit(tool.Run(os.Args[2:]))
+	stopProfiles := startProfiles(os.Stderr)
+	status = tool.Run(os.Args[2:])
+	stopProfiles()
+	os.Exit(status)
 }
 
 // toolProperties are the system properties of the tools, as in the tools of the C++ API: the wildcard symbol "all",

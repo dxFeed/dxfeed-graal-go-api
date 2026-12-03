@@ -37,8 +37,9 @@ func NewLagRecorder() *LagRecorder {
 		symbols: map[string]struct{}{}}
 }
 
-// Record records the lags of the events of a call of the listener and their symbols.
-func (l *LagRecorder) Record(lags []int64, symbols []string) {
+// Record records the lags of the events of a call of the listener and their symbols, and returns the number of the
+// distinct symbols seen so far.
+func (l *LagRecorder) Record(lags []int64, symbols []string) (symbolsSeen int64) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	for _, lag := range lags {
@@ -69,6 +70,7 @@ func (l *LagRecorder) Record(lags []int64, symbols []string) {
 			l.symbols[symbol] = struct{}{}
 		}
 	}
+	return int64(len(l.symbols))
 }
 
 // TakeInterval returns the lags of the interval and starts a new one.

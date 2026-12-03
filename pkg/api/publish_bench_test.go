@@ -4,6 +4,7 @@
 package api
 
 import (
+	"runtime"
 	"strconv"
 	"sync/atomic"
 	"testing"
@@ -77,6 +78,8 @@ func BenchmarkReceiveTrade(b *testing.B) {
 	if err := subscription.AddSymbols(symbols...); err != nil {
 		b.Fatal(err)
 	}
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -94,7 +97,11 @@ func BenchmarkReceiveTrade(b *testing.B) {
 		}
 	}
 	b.StopTimer()
-	b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N*benchBatch), "ns/event")
+	runtime.ReadMemStats(&after)
+	events := float64(b.N * benchBatch)
+	b.ReportMetric(float64(b.Elapsed().Nanoseconds())/events, "ns/event")
+	// The allocations of both conversions, publishing and receiving.
+	b.ReportMetric(float64(after.Mallocs-before.Mallocs)/events, "allocs/event")
 }
 
 // BenchmarkPublishOneTrade publishes one trade at a time: the fixed cost of a batch.
