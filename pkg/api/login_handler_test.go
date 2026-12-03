@@ -412,9 +412,13 @@ func TestLoginHandlerAddress(t *testing.T) {
 			t.Errorf("Address(%q) = %q, %v; want %q", c.in, got, err, c.want)
 		}
 	}
-	for _, in := range []string{"", " ", "(a:1)(b:2)", "tape:x.qds", "FILE:x.qds", "host:7500[login=entitle:x]"} {
-		if got, err := handler.Address(in); err == nil {
+	for _, in := range []string{"", " ", "(a:1[login=entitle:secret])(b:2)", "tape:secret.qds", "FILE:x.qds",
+		"host:7500[login=entitle:secret]"} {
+		got, err := handler.Address(in)
+		if err == nil {
 			t.Errorf("Address(%q) = %q; want an error", in, got)
+		} else if strings.Contains(err.Error(), "secret") {
+			t.Errorf("Address(%q) = %v; the error quotes the address", in, err)
 		}
 	}
 }

@@ -130,15 +130,16 @@ func (l *LoginHandler) Address(address string) (string, error) {
 	if strings.TrimSpace(address) == "" {
 		return "", errors.New("dxfeed: the address is empty")
 	}
+	// The errors do not quote the address: it may hold a token or a password.
 	if strings.ContainsAny(address, "()") {
-		return "", fmt.Errorf("dxfeed: a login handler takes one address, not a group: %q", address)
+		return "", errors.New("dxfeed: a login handler takes one address, not a group")
 	}
 	lower := strings.ToLower(address)
 	if strings.HasPrefix(lower, "file:") || strings.HasPrefix(lower, "tape:") {
-		return "", fmt.Errorf("dxfeed: a file or tape address has no login: %q", address)
+		return "", errors.New("dxfeed: a file or tape address has no login")
 	}
 	if strings.Contains(lower, "login=") {
-		return "", fmt.Errorf("dxfeed: the address already has a login property: %q", address)
+		return "", errors.New("dxfeed: the address already has a login property")
 	}
 	property := "login=callback:" + l.name
 	// A trailing "[...]" after the host holds the properties; "[" at the start or after "/", "@" or ":" is an IPv6

@@ -53,8 +53,9 @@ func onLogin(request *api.LoginRequest) {
 	fmt.Printf("Login request: %s\n", request.Reason())
 	token, err := fetchToken()
 	if err != nil {
-		// The message is logged: it must not hold a secret.
-		_ = request.Fail("no token: " + err.Error())
+		// The SDK logs the message of Fail, so it holds no detail that may be a secret.
+		log.Println("no token:", err)
+		_ = request.Fail("no token")
 		return
 	}
 	if err := request.Complete(token); err != nil {
