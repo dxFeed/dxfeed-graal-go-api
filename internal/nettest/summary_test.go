@@ -82,8 +82,12 @@ func TestMetricsSlip(t *testing.T) {
 
 func TestLagRecorder(t *testing.T) {
 	l := NewLagRecorder()
-	l.Record([]int64{-5, 0, 50000, 60000}, []string{"A", "B", "A", "C"})
-	l.Record([]int64{2000000000}, []string{"A"})
+	if seen := l.Record([]int64{-5, 0, 50000, 60000}, []string{"A", "B", "A", "C"}); seen != 3 {
+		t.Errorf("Record returned %d symbols seen, want 3", seen)
+	}
+	if seen := l.Record([]int64{2000000000}, nil); seen != 3 {
+		t.Errorf("Record without symbols returned %d symbols seen, want 3", seen)
+	}
 	m := l.Metrics()
 	want := []int64{3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5}
 	if !reflect.DeepEqual(m.Buckets, want) || m.Count != 5 || m.Negative != 1 || m.SumNs != 2000109995 {

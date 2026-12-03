@@ -115,6 +115,11 @@ type netTestRun struct {
 	withNano     atomic.Int64
 	lastRecordNs atomic.Int64
 	lag          *nettest.LagRecorder
+	// symbolsTotal is the number of the distinct symbols subscribed to; once allSymbolsSeen, no event can bring a new
+	// symbol and the listener stops passing the symbols to the recorder, whose map lookups cost the most of it. More
+	// symbols than subscribed (none is expected) keep the symbols passed, as before.
+	symbolsTotal   int64
+	allSymbolsSeen atomic.Bool
 	// watchdog stops the consumer without data; connections returns the open connections of the instances.
 	watchdog    netTestWatchdog
 	connections func() int
@@ -351,6 +356,11 @@ func (r *netTestRun) eventCode() eventcodes.EventCode {
 // startConsumers subscribes each instance to its slice of the symbols, the listener before the symbols, and connects
 // it last.
 func (r *netTestRun) startConsumers(symbols []string) error {
+	distinct := make(map[string]struct{}, len(symbols))
+	for _, symbol := range symbols {
+		distinct[symbol] = struct{}{}
+	}
+	r.symbolsTotal = int64(len(distinct))
 	for i, instance := range r.instances {
 		feed, err := instance.endpoint.GetFeed()
 		if err != nil {
@@ -382,6 +392,9 @@ func (r *netTestRun) startConsumers(symbols []string) error {
 	return nil
 }
 
+// listenerBuffer is the number of the events of a listener call whose lags and symbols need no allocation.
+const listenerBuffer = 256
+
 // netTestListener counts the events of a consumer instance and records their e2e lags.
 type netTestListener struct {
 	run      *netTestRun
@@ -393,8 +406,11 @@ func (l *netTestListener) Update(events []any) {
 	now := wallNanos()
 	r.warmupStartNs.CompareAndSwap(0, now)
 	var lagSum, withNano int64
-	lags := make([]int64, 0, len(events))
-	symbols := make([]string, 0, len(events))
+	// The buffers stay on the stack for the usual batches of up to listenerBuffer events.
+	var lagBuffer [listenerBuffer]int64
+	var symbolBuffer [listenerBuffer]string
+	lags, symbols := lagBuffer[:0], symbolBuffer[:0]
+	collectSymbols := !r.allSymbolsSeen.Load()
 	for _, event := range events {
 		var timeMillis int64
 		var nano int32
@@ -411,11 +427,13 @@ func (l *netTestListener) Update(events []any) {
 		lag := now - (timeMillis*1000000 + int64(nano))
 		lagSum += lag
 		lags = append(lags, lag)
-		if symbol != nil {
+		if collectSymbols && symbol != nil {
 			symbols = append(symbols, *symbol)
 		}
 	}
-	r.lag.Record(lags, symbols)
+	if seen := r.lag.Record(lags, symbols); collectSymbols && seen == r.symbolsTotal {
+		r.allSymbolsSeen.Store(true)
+	}
 	l.instance.records.Add(int64(len(events)))
 	l.instance.lagSum.Add(lagSum)
 	l.instance.total.Add(int64(len(events)))

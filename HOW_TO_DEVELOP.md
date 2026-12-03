@@ -62,6 +62,33 @@ The API calls only the current (`dxfg_v4`) SDK functions: a call of a deprecated
 `make build` builds the tools into `bin/` and copies the SDK library next to them, as the release archives have it
 (on Windows it needs `make` and `cp`, for example from MSYS2 or Git Bash).
 
+## Benchmarks and profiles
+
+The receive and publish paths have benchmarks; `allocs/event` of `BenchmarkGoEventsTrade` is the Go cost of
+converting a received batch, without the SDK:
+
+```bash
+go test -run x -bench 'GoEvents|ReceiveTrade|PublishTrade' -benchmem ./internal/native/ ./pkg/api/
+```
+
+The tools write Go profiles of a whole run when these environment variables name the files:
+`DXFEED_GO_TOOLS_CPUPROFILE` (CPU) and `DXFEED_GO_TOOLS_ALLOCSPROFILE` (allocations, written at the end). They are
+complete when the tool ends by itself or at the first Ctrl+C, not at the second one or a crash. To profile
+the NetTest consumer, start a producer, preferably the NetTest of a native API's tools so that the producer is not
+the bottleneck, then the Go consumer:
+
+```bash
+tools nettest p ":7700[bindAddr=127.0.0.1]" -S 1000 -C 1 --batch 100 --duration 60s
+DXFEED_GO_TOOLS_CPUPROFILE=cpu.pprof DXFEED_GO_TOOLS_ALLOCSPROFILE=allocs.pprof \
+  bin/tools nettest c 127.0.0.1:7700 -S 1000 -C 1 --warmup 5s --duration 30s
+go tool pprof -top bin/tools cpu.pprof
+go tool pprof -top -sample_index=alloc_space bin/tools allocs.pprof
+```
+
+Pin the producer and the consumer to separate CPUs (`taskset` on Linux, the process affinity on Windows) so that
+they do not compete. Most of the consumer's time is in the SDK threads, outside Go: compare the Go part of the profile
+with the CPU time of the process.
+
 ## Windows
 
 cgo needs a GCC-compatible compiler: MinGW-w64 GCC (from [MSYS2](https://www.msys2.org/)) or Clang in MinGW mode
