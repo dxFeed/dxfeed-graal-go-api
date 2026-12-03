@@ -330,28 +330,10 @@ gets a request when the server asks for a token that the handler does not have o
 function runs on a goroutine of its own, so it may fetch a token over the network; it answers with `Complete` or
 `Fail`. The login handler is experimental in the Graal Native SDK and here.
 
-```go
-handler, err := api.NewLoginHandler(nil, func(request *api.LoginRequest) {
-	token, err := auth.NewBearer(fetchToken()) // a token from your authorization service
-	if err != nil {
-		_ = request.Fail("no token")
-		return
-	}
-	_ = request.Complete(token)
-})
-if err != nil {
-	panic(err)
-}
-defer handler.Close()
-address, err := handler.Address("demo.dxfeed.com:7300") // demo.dxfeed.com:7300[login=callback:<name>]
-if err != nil {
-	panic(err)
-}
-err = endpoint.Connect(address)
-```
-
-The [login-handler](cmd/samples/login-handler/main.go) sample runs offline with a local publisher that requires a
-login.
+The program creates the handler with `api.NewLoginHandler(initialToken, fn)`, connects the endpoint to the address that
+`handler.Address("host:port")` returns (`host:port[login=callback:<name>]`) and closes the handler after the endpoint.
+The [login-handler](cmd/samples/login-handler/main.go) sample does this; it runs offline with a local publisher that
+requires a login.
 
 ## Tools
 
