@@ -6,6 +6,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"sync"
 	"time"
 
@@ -104,13 +105,12 @@ func (d *diag) start() {
 	}
 }
 
-// cpuUsage returns the CPU usage of the process since the last call in percent: of all the processors, or of one
-// core with --cpu-usage-by-core (a fully loaded core is 100%); NaN when the CPU time of this interval or of the last
-// one is not available.
-func (d *diag) cpuUsage(now time.Time) float64 {
+// cpuUsage returns the CPU usage of the process since the last call in percent, from the statistics s read now: of all
+// the processors, or of one core with --cpu-usage-by-core (a fully loaded core is 100%); NaN when the CPU time of this
+// interval or of the last one is not available.
+func (d *diag) cpuUsage(now time.Time, s api.RuntimeStatistics, err error) float64 {
 	last := d.lastCPUTimeNs
 	d.lastCPUTimeNs = -1
-	s, err := api.GetRuntimeStatistics()
 	if err != nil || s.ProcessCPUTimeNs < 0 {
 		return math.NaN()
 	}
@@ -128,7 +128,8 @@ func (d *diag) cpuUsage(now time.Time) float64 {
 
 func (d *diag) PrintDiag() {
 	now := time.Now()
-	cpu := d.cpuUsage(now)
+	stats, err := api.GetRuntimeStatistics()
+	cpu := d.cpuUsage(now, stats, err)
 	d.mu.Lock()
 	seconds := now.Sub(d.lastTime).Seconds()
 	eventPerSec := float64(d.eventCounter) / seconds
@@ -142,4 +143,32 @@ func (d *diag) PrintDiag() {
 	fmt.Printf("Rate of listener calls         : %f (calls/s)\n", listenerCallsPerSec)
 	fmt.Printf("Number of events in call (avg) : %f (events)\n", eventPerSec/listenerCallsPerSec)
 	fmt.Printf("CPU usage                      : %s (%%)\n", format(cpu))
+	for _, line := range isolateLines(stats, err) {
+		fmt.Println(line)
+	}
+}
+
+// isolateLines returns the report lines of the heap and the collections of the isolate, in the format of the PerfTest
+// of the other APIs: a value that is not given (-1, such as the GC values with G1) is n/a, and so are all of them when
+// the statistics could not be read.
+func isolateLines(s api.RuntimeStatistics, err error) []string {
+	if err != nil {
+		s = api.RuntimeStatistics{HeapUsedBytes: -1, YoungGCCount: -1, FullGCCount: -1, YoungGCTimeMs: -1,
+			FullGCTimeMs: -1}
+	}
+	value := func(v int64, unit string) string {
+		if v < 0 {
+			return "n/a"
+		}
+		return strconv.FormatInt(v, 10) + unit
+	}
+	heap := "n/a"
+	if s.HeapUsedBytes >= 0 {
+		heap = fmt.Sprintf("%.3f (MByte)", float64(s.HeapUsedBytes)/(1<<20))
+	}
+	return []string{
+		"Isolate heap used              : " + heap,
+		"Isolate GC count (young/full)  : " + value(s.YoungGCCount, "") + " / " + value(s.FullGCCount, ""),
+		"Isolate GC time (young/full)   : " + value(s.YoungGCTimeMs, " ms") + " / " + value(s.FullGCTimeMs, " ms"),
+	}
 }
