@@ -38,6 +38,9 @@ type EventQueueHandle struct {
 // NewBoundEventQueue creates a queue bound to the subscription: it receives the events of the subscription only and
 // closes with it.
 func NewBoundEventQueue(sub DXFeedSubscription) (*EventQueueHandle, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	var ptr *C.dxfg_v4_event_queue_t
 	err := executeInIsolateThread(func(thread *isolateThread) error {
 		return checkStatus(thread, C.dxfg_v4_EventQueue_new(thread.ptr, sub.ptr, &ptr))
@@ -50,6 +53,9 @@ func NewBoundEventQueue(sub DXFeedSubscription) (*EventQueueHandle, error) {
 
 // NewSharedEventQueue creates a queue that subscriptions are attached to with a tag each.
 func NewSharedEventQueue() (*EventQueueHandle, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	var ptr *C.dxfg_v4_event_queue_t
 	err := executeInIsolateThread(func(thread *isolateThread) error {
 		return checkStatus(thread, C.dxfg_v4_EventQueue_create(thread.ptr, &ptr))

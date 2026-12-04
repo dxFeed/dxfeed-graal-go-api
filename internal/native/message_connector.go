@@ -315,6 +315,9 @@ type MessageConnectorListener struct {
 // callback, on one SDK thread, and adds it to the endpoint.
 func (e *DXEndpointHandle) AttachMessageConnectorListener(callback MessageConnectorCallback) (*MessageConnectorListener,
 	error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	ptr := e.ptr()
 	if ptr == nil {
 		return nil, errors.New("native: the endpoint is closed")

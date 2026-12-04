@@ -58,6 +58,9 @@ type EventListener struct {
 
 // AttachListener creates a native listener that passes the events to listener and adds it to the subscription.
 func (s DXFeedSubscription) AttachListener(listener common.EventListener) (*EventListener, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	userData := Save(&eventReceiver{listener: listener, mapper: newCachingEventMapper()})
 	var l *C.dxfg_v4_feed_event_listener_t
 	err := executeInIsolateThread(func(thread *isolateThread) error {

@@ -70,6 +70,9 @@ func SetLogListener(fn func(LogRecord)) error {
 		logSink.Store(nil)
 		return nil
 	}
+	if err := checkNotShutdown(); err != nil {
+		return err
+	}
 	// Stored first, so that the records logged right after the installation are not lost.
 	logSink.Store(&fn)
 	logListenerOnce.Do(func() {

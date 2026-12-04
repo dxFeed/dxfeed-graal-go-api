@@ -62,6 +62,9 @@ func withToken(thread *isolateThread, authorization *string, fn func(token *C.dx
 // NewLoginHandler creates a login handler of the name with the initial token (the value of an HTTP Authorization
 // header, nil for none); the dispatcher gets its login requests.
 func NewLoginHandler(name string, authorization *string, dispatcher LoginDispatcher) (*LoginHandlerHandle, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	if err := checkNoNul(name); err != nil {
 		return nil, err
 	}
