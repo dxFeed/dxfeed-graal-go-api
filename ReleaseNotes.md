@@ -5,6 +5,56 @@ Each version lists one item per Jira ticket. Changes merged since the last relea
 
 Versions before v0.4.0 were tagged without the `v` prefix, so Go tools see them only as pseudo-versions.
 
+## v1.2.0
+
+* **\[MDAPI-640]\[GO]** Faster event receive
+  * Listeners and event queues receive events with far fewer allocations: the events of a received batch share
+    allocations of up to 64 events, and the symbols received again are reused (0.07 allocations per Trade instead
+    of 3). An event kept by the application keeps the allocation it shares alive.
+  * NetTest: the consumer no longer looks up the symbol of every event once all subscribed symbols are seen, which
+    cut its own share of the Go time.
+  * Tools: the environment variables `DXFEED_GO_TOOLS_CPUPROFILE` and `DXFEED_GO_TOOLS_ALLOCSPROFILE` make a tool write
+    the CPU and allocation profiles of its run (see HOW_TO_DEVELOP.md).
+* **\[MDAPI-654]\[GO]** Events can be received by polling an event queue instead of listeners
+  * `api.EventQueue` (`api.NewEventQueue`) receives the events of one subscription on the goroutine that calls
+    `Poll`, which waits up to a timeout and returns the events; `WakeUp` ends a poll early, `Close` ends the polls with
+    `api.ErrEventQueueClosed`, and `DroppedEvents` counts the lost events.
+  * `api.SharedEventQueue` (`api.NewSharedEventQueue`) serves several subscriptions attached with a tag each and
+    returns each event with its tag; its executor (`Executor`) runs the listeners of models, endpoints and
+    subscriptions in the polls.
+  * `tools nettest` takes `--event Quote` and, on `c`, `--delivery poll`, which receives the events by polling an
+    event queue per instance instead of a listener (the optional features `quote` and `delivery` of the NetTest
+    specification).
+* **\[MDAPI-667]\[GO]** A login handler renews the token of the connections and answers the login requests of a server
+  from Go code (experimental)
+  * `api.NewLoginHandler` creates a handler with an initial token and a function that gets each login request of a
+    server on a goroutine of its own; the request is answered with `Complete` (a token) or `Fail`, from any goroutine.
+    `SetToken` renews the current token, `Address` makes the address for `DXEndpoint.Connect`, and `Close` fails the
+    pending requests.
+  * The handler, its request and its errors (`api.ErrLoginHandlerClosed`, `api.ErrLoginRequestAnswered`) are
+    experimental, as in the Graal Native SDK: they may change or be removed in a minor release. `HOW_TO_DEVELOP.md`
+    describes the convention.
+  * The `login-handler` sample answers the login requests of a local publisher that requires a login; README.md has
+    a section on login handlers.
+* **\[MDAPI-681]\[GO]** PerfTest reports the heap in use and the young and full collections of the isolate with
+  their time, after the CPU usage, in the format of the PerfTest of the other APIs; a missing value is `n/a`.
+* **\[MDAPI-689]\[GO]** The API is built against the dxFeed Graal Native SDK 3.20.0; install the library with
+  `go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk`.
+  * QDS 3.359 and its default trading schedules: US equities trade 23/5 from Sunday 2026-12-06 21:00 ET, which opens
+    the trade date 2026-12-07. The trading day of `NewYorkETH`, `XNAS`, `EquityUS`, `ARCX` and the other US equity
+    venues, and the day of `OPRA` and `OPRA15`, end at 20:15 ET instead of midnight; the pre-market session of
+    `NewYorkETH`, `XNAS`, `EquityUS` and `ARCX` starts at 21:00 ET of the previous day. The default schedules apply to
+    every date, so with this version a trading day before 2026-12-07 ends at 20:15 ET too, and the days and sessions
+    of a replay or a past date differ from those of an older version. New schedules: `XMOD`, `NEON`, `XCNQ`,
+    `Gettex`, `Gettex_CERT`, `OPRA_GTH_EQ`, `OPRA15_GTH_IDX` and `OPRA15_GTH_ETF`; `XTSE` is in the time zone
+    `Canada/Eastern` and has an after-market session from 16:15 to 17:00.
+  * `tools nettest` follows the NetTest specification of SDK 3.20.0: at the end of a run `p` waits until its endpoints
+    have processed what was published before it writes the summary and closes them, and a failed wait ends the run
+    with exit code 1; `p` with the role `PUBLISHER` and a `tape:` address warns that such a tape drops its oldest
+    records when it falls behind, which `--role STREAM_PUBLISHER` (or `-c stream`) avoids.
+  * The help of `tools qds` notes that a tape of `connect` with the stream or history contract drops the oldest
+    records when it falls behind the incoming data.
+
 ## v1.1.3
 
 * **\[MDAPI-637]\[GO]** NetTest on Windows reads the event time from `GetSystemTimePreciseAsFileTime`, as the C++ and
