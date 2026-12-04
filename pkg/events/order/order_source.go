@@ -137,7 +137,7 @@ func orderSourceCheck(char string) bool {
 
 // IsSpecialSourceId reports whether the identifier belongs to a special (synthetic) source.
 func IsSpecialSourceId(value int64) bool {
-	return value >= 1 && value <= 6
+	return value >= 1 && value <= 9
 }
 
 // ValueOfIdentifier returns the order source with the given numeric identifier.

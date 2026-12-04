@@ -4,13 +4,14 @@
 package order
 
 var (
-	defaultSource = newOrderSourceWithIDNameFlags(0, "DEFAULT", pubOrder|pubAnalyticOrder|pubSpreadOrder|fullOrderBook)
+	defaultSource = newOrderSourceWithIDNameFlags(0, "DEFAULT",
+		pubOrder|pubAnalyticOrder|pubOtcMarketsOrder|pubSpreadOrder|fullOrderBook)
 
 	/// Bid side of a composite ``Quote``
 	///
 	/// It is a synthetic source.
 	/// The subscription on composite ``Quote`` event is observed when this source is subscribed to.
-	compsoiteBid = newOrderSourceWithIDNameFlags(1, "COMPOSITE_BID", pubOrder|pubAnalyticOrder|pubSpreadOrder|fullOrderBook)
+	compsoiteBid = newOrderSourceWithIDNameFlags(1, "COMPOSITE_BID", 0)
 	/// Ask side of a composite ``Quote``.
 	/// It is a synthetic source.
 	/// The subscription on composite ``Quote`` event is observed when this source is subscribed to.
@@ -32,6 +33,18 @@ var (
 	/// Ask side of an aggregate order book (futures depth and NASDAQ Level II).
 	/// This source cannot be directly published via dxFeed API, but otherwise it is fully operational.
 	agregateAsk = newOrderSourceWithIDNameFlags(6, "AGGREGATE_ASK", 0)
+
+	// The composite quote: a synthetic unitary source of both sides. It cannot be published to; subscribing to it
+	// observes the subscription on the composite Quote.
+	composite = newOrderSourceWithIDNameFlags(7, "COMPOSITE", 0)
+
+	// The regional quotes: a synthetic unitary source of both sides. It cannot be published to; subscribing to it
+	// observes the subscription on the regional Quote.
+	regional = newOrderSourceWithIDNameFlags(8, "REGIONAL", 0)
+
+	// The aggregate order book (futures depth and NASDAQ Level II): a unitary source of both sides. It cannot be
+	// published to, but otherwise it is fully operational.
+	aggregate = newOrderSourceWithIDNameFlags(9, "AGGREGATE", 0)
 
 	/// NASDAQ Total View.
 	ntvL3 = newOrderSourceName("NTV", pubOrder|fullOrderBook)
@@ -125,6 +138,76 @@ var (
 
 	/// Members Exchange. Record for price level book.
 	memxL2 = newOrderSourceName("memx", pubOrder)
+
+	// Direct-Edge EDGX Exchange. Record for price level book.
+	dexL2 = newOrderSourceName("dex", pubOrder)
+
+	// Bats BZX Exchange. Record for price level book.
+	bzxL2 = newOrderSourceName("bzx", pubOrder)
+
+	// Blue Ocean Technologies Alternative Trading System.
+	oceaL3 = newOrderSourceName("OCEA", pubOrder)
+
+	// Blue Ocean Technologies Alternative Trading System. Record for price level book.
+	oceaL2 = newOrderSourceName("ocea", pubOrder)
+
+	// Pink Sheets (stocks traded over the counter). Record for price level book; Order and OtcMarketsOrder events
+	// are publishable.
+	pinkL2 = newOrderSourceName("pink", pubOrder|pubOtcMarketsOrder)
+
+	// NYSE Arca traded securities.
+	arcaL3 = newOrderSourceName("ARCA", pubOrder)
+
+	// NYSE Arca traded securities. Record for price level book.
+	arcaL2 = newOrderSourceName("arca", pubOrder)
+
+	// Cboe European Derivatives.
+	cedxL3 = newOrderSourceName("CEDX", pubOrder)
+
+	// Cboe European Derivatives. Record for price level book.
+	cedxL2 = newOrderSourceName("cedx", pubOrder)
+
+	// IG CFDs Gate.
+	igcL3 = newOrderSourceName("IGC", pubOrder)
+
+	// IG CFDs Gate. Record for price level book.
+	igcL2 = newOrderSourceName("igc", pubOrder)
+
+	// EDX Exchange.
+	edxL3 = newOrderSourceName("EDX", pubOrder)
+
+	// EDX Exchange. Record for price level book.
+	edxL2 = newOrderSourceName("edx", pubOrder)
+
+	// Nuam Exchange Gate.
+	nuamL3 = newOrderSourceName("NUAM", pubOrder|fullOrderBook)
+
+	// Nuam Exchange Gate. Record for price level book.
+	nuamL2 = newOrderSourceName("nuam", pubOrder)
+
+	// MOON ATS.
+	moonL3 = newOrderSourceName("MOON", pubOrder)
+
+	// MOON ATS. Record for price level book.
+	moonL2 = newOrderSourceName("moon", pubOrder)
+
+	// OTC Overnight.
+	otcmL3 = newOrderSourceName("OTCM", pubOrder)
+
+	// OTC Overnight. Record for price level book.
+	otcmL2 = newOrderSourceName("otcm", pubOrder)
+
+	// Bruce book.
+	bossL3 = newOrderSourceName("BOSS", pubOrder)
+
+	// Bruce book. Record for price level book.
+	bossL2 = newOrderSourceName("boss", pubOrder)
+
+	// Cboe NEO book.
+	neoL3 = newOrderSourceName("NEO", pubOrder)
+
+	// Cboe NEO book. Record for price level book.
+	neoL2 = newOrderSourceName("neo", pubOrder)
 )
 
 // Default returns the default order source.
@@ -160,6 +243,21 @@ func AgregateBid() *Source {
 // AgregateAsk returns the order source for the aggregate ask side.
 func AgregateAsk() *Source {
 	return agregateAsk
+}
+
+// Composite returns the unitary order source of both sides of the composite quote.
+func Composite() *Source {
+	return composite
+}
+
+// Regional returns the unitary order source of both sides of the regional quotes.
+func Regional() *Source {
+	return regional
+}
+
+// Aggregate returns the unitary order source of both sides of the aggregate order book.
+func Aggregate() *Source {
+	return aggregate
 }
 
 // NtvL2 returns the NTV order source (price level book).
@@ -315,4 +413,119 @@ func MemxL2() *Source {
 // MemxL3 returns the MEMX order source (individual orders).
 func MemxL3() *Source {
 	return memxL3
+}
+
+// DexL2 returns the DEX order source (price level book).
+func DexL2() *Source {
+	return dexL2
+}
+
+// BzxL2 returns the BZX order source (price level book).
+func BzxL2() *Source {
+	return bzxL2
+}
+
+// OceaL3 returns the OCEA order source (individual orders).
+func OceaL3() *Source {
+	return oceaL3
+}
+
+// OceaL2 returns the OCEA order source (price level book).
+func OceaL2() *Source {
+	return oceaL2
+}
+
+// PinkL2 returns the PINK order source (price level book).
+func PinkL2() *Source {
+	return pinkL2
+}
+
+// ArcaL3 returns the ARCA order source (individual orders).
+func ArcaL3() *Source {
+	return arcaL3
+}
+
+// ArcaL2 returns the ARCA order source (price level book).
+func ArcaL2() *Source {
+	return arcaL2
+}
+
+// CedxL3 returns the CEDX order source (individual orders).
+func CedxL3() *Source {
+	return cedxL3
+}
+
+// CedxL2 returns the CEDX order source (price level book).
+func CedxL2() *Source {
+	return cedxL2
+}
+
+// IgcL3 returns the IGC order source (individual orders).
+func IgcL3() *Source {
+	return igcL3
+}
+
+// IgcL2 returns the IGC order source (price level book).
+func IgcL2() *Source {
+	return igcL2
+}
+
+// EdxL3 returns the EDX order source (individual orders).
+func EdxL3() *Source {
+	return edxL3
+}
+
+// EdxL2 returns the EDX order source (price level book).
+func EdxL2() *Source {
+	return edxL2
+}
+
+// NuamL3 returns the NUAM order source (individual orders).
+func NuamL3() *Source {
+	return nuamL3
+}
+
+// NuamL2 returns the NUAM order source (price level book).
+func NuamL2() *Source {
+	return nuamL2
+}
+
+// MoonL3 returns the MOON order source (individual orders).
+func MoonL3() *Source {
+	return moonL3
+}
+
+// MoonL2 returns the MOON order source (price level book).
+func MoonL2() *Source {
+	return moonL2
+}
+
+// OtcmL3 returns the OTCM order source (individual orders).
+func OtcmL3() *Source {
+	return otcmL3
+}
+
+// OtcmL2 returns the OTCM order source (price level book).
+func OtcmL2() *Source {
+	return otcmL2
+}
+
+// BossL3 returns the BOSS order source (individual orders).
+func BossL3() *Source {
+	return bossL3
+}
+
+// BossL2 returns the BOSS order source (price level book).
+func BossL2() *Source {
+	return bossL2
+}
+
+// NeoL3 returns the NEO order source (individual orders).
+func NeoL3() *Source {
+	return neoL3
+}
+
+// NeoL2 returns the NEO order source (price level book).
+func NeoL2() *Source {
+	return neoL2
 }
