@@ -338,18 +338,13 @@ requires a login.
 
 ### How to shut down at the end of a program
 
-`api.Shutdown()` stops the SDK before the program exits: no listener is called after it returns, the polls of the
+`api.Shutdown()` stops the SDK before the program exits: no listener is called after it returns (a login handler
+function that has already started on its goroutine may still finish), the polls of the
 event queues report a closed queue, and all endpoints, the default ones included, are closed and terminated. It is
 irreversible: afterwards the Go API returns `api.ErrShutdown` for new endpoints, listeners, event queues and login
 handlers, while closing the existing objects works as before. `api.CloseAllAndAwaitTermination()` only closes all
-endpoints and waits for them, the listeners stay active. Both block: call them from `main`, not from a listener.
-
-```go
-func main() {
-	defer func() { _ = api.Shutdown() }()
-	// Create endpoints, subscriptions and listeners.
-}
-```
+endpoints and waits for them, the listeners stay active. Both block: call them from `main`, not from a listener, for
+example as the first line of `main`: `defer func() { _ = api.Shutdown() }()`.
 
 ## Tools
 

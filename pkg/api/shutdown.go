@@ -18,7 +18,8 @@ var ErrShutdown = native.ErrShutdown
 //
 // Shutdown is irreversible: the SDK never calls the listeners created afterwards, so the Go API returns [ErrShutdown]
 // for them and for new endpoints. A repeated call is allowed. The completion handlers of the promises are still
-// called. Close and release the objects as usual after it.
+// called, and the function of a [LoginHandler] that started on its goroutine before may still be running. Close and
+// release the objects as usual after it.
 //
 // Shutdown blocks until the endpoints terminate. Do not call it from a listener, an event handler or another callback
 // of the SDK, and not while holding a lock that such a callback takes: it may deadlock.

@@ -226,11 +226,14 @@ func testShutdown(t *testing.T) {
 	}
 	pair.checkClosed(t)
 
-	// No listener is called after the shutdown; the events left in the channel are those of the blocked call.
+	// No listener call follows the blocked one: the events left in the channel are those of that call. The endpoints
+	// are closed, so a publish delivers nothing either; this checks that no call was queued behind the blocked one.
 	for len(listener.events) > 0 {
 		<-listener.events
 	}
-	_ = pair.publisher.Publish([]any{quote.NewQuote(shutdownSymbol)})
+	if err := pair.publisher.Publish([]any{quote.NewQuote(shutdownSymbol)}); err != nil {
+		t.Logf("Publish after the shutdown: %v", err)
+	}
 	select {
 	case event := <-listener.events:
 		t.Errorf("listener called after the shutdown: %v", event)
