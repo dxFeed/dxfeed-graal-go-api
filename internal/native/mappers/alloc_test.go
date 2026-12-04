@@ -44,6 +44,11 @@ func eventsWithAllStrings() []events.EventType {
 	ts.SetExchangeSaleConditions(str("conditions"))
 	ts.SetBuyer(str("buyer"))
 	ts.SetSeller(str("seller"))
+	ts.SetTradeId(1<<40 + 1)
+	tr := trade.NewTrade("TRADE")
+	tr.SetTradeId(1<<40 + 2)
+	te := trade.NewTradeETH("TRADE_ETH")
+	te.SetTradeId(1<<40 + 3)
 	msg := misc.NewMessage("MESSAGE")
 	msg.SetAttachment(str("attachment"))
 	tm := misc.NewTextMessage("TEXT_MESSAGE")
@@ -85,12 +90,14 @@ func eventsWithAllStrings() []events.EventType {
 	nts.SetBuyer(str("buyer"))
 	nts.SetSeller(str("seller"))
 	nts.SetMatchId(42)
+	nts.SetTradeId(1<<40 + 4)
 	nt := trade.NewNuamTrade("NUAM_TRADE")
 	nt.SetNumberOfTrades(7)
+	nt.SetTradeId(1<<40 + 5)
 	nt.SetVwap(10.5)
 	return []events.EventType{
 		candle.NewCandle("CANDLE{=d}"), greeks.NewGreeks("GREEKS"), ao, o, so, p, quote.NewQuote("QUOTE"),
-		summary.NewSummary("SUMMARY"), ts, trade.NewTrade("TRADE"), trade.NewTradeETH("TRADE_ETH"),
+		summary.NewSummary("SUMMARY"), ts, tr, te,
 		underlying.NewUnderlying("UNDERLYING"), candle.NewDailyCandle("DAILY{=d}"), series.NewSeries("SERIES"),
 		theoprice.NewTheoPrice("THEO"), msg, tm, cfg, tc, os, mm, otc, oi, no, nts, nt,
 	}

@@ -98,18 +98,21 @@ func TestPublishSubscribeRoundTrip(t *testing.T) {
 			e := trade.NewTrade(symbol)
 			e.SetPrice(14.5)
 			e.SetSize(3)
+			e.SetTradeId(1<<40 + 1)
 			return e
 		}},
 		{eventcodes.TradeETH, func(symbol string) events.EventType {
 			e := trade.NewTradeETH(symbol)
 			e.SetPrice(15.5)
 			e.SetSize(4)
+			e.SetTradeId(1<<40 + 2)
 			return e
 		}},
 		{eventcodes.TimeAndSale, func(symbol string) events.EventType {
 			e := timeandsale.NewTimeAndSale(symbol)
 			e.SetPrice(16.5)
 			e.SetSize(5)
+			e.SetTradeId(1<<40 + 3)
 			return e
 		}},
 		{eventcodes.Order, func(symbol string) events.EventType {

@@ -36,6 +36,7 @@ type TradeBase struct {
 	dayVolume    float64
 	dayTurnover  float64
 	flags        int32
+	tradeId      int64
 }
 
 // NewTradeBase creates a new TradeBase for the given event symbol.
@@ -91,6 +92,16 @@ func (t *TradeBase) ExchangeCode() int16 {
 // SetExchangeCode sets the exchange code of the event.
 func (t *TradeBase) SetExchangeCode(exchangeCode int16) {
 	t.exchangeCode = exchangeCode
+}
+
+// TradeId returns the trade ID of the last trade, 0 if none.
+func (t *TradeBase) TradeId() int64 {
+	return t.tradeId
+}
+
+// SetTradeId sets the trade ID of the last trade.
+func (t *TradeBase) SetTradeId(tradeId int64) {
+	t.tradeId = tradeId
 }
 
 // Price returns the price of the last trade.
@@ -237,6 +248,7 @@ func (t *TradeBase) String() string {
 		", sequence=" + strconv.FormatInt(t.Sequence(), 10) +
 		", timeNanoPart=" + strconv.FormatInt(int64(t.TimeNanoPart()), 10) +
 		", exchange=" + formatutil.FormatChar(rune(uint16(t.ExchangeCode()))) +
+		", tradeId=" + formatutil.FormatInt64(t.TradeId()) +
 		", price=" + formatutil.FormatFloat64(t.Price()) +
 		", change=" + formatutil.FormatFloat64(t.Change()) +
 		", size=" + formatutil.FormatFloat64(t.Size()) +
