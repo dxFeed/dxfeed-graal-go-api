@@ -98,6 +98,9 @@ type ChangeListener struct {
 // NewChangeListener creates a native listener that passes the changes to listener, and the configuration changes if
 // listener is also an osub.ConfigurationChangeListener.
 func NewChangeListener(listener osub.ObservableSubscriptionChangeListener) (*ChangeListener, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	userData := Save(listener)
 	var configurationChanged *[0]byte
 	if _, ok := listener.(osub.ConfigurationChangeListener); ok {

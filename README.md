@@ -30,6 +30,7 @@ and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) 
     * [How to connect to QD endpoint](#how-to-connect-to-qd-endpoint)
     * [How to connect to dxLink](#how-to-connect-to-dxlink)
     * [How to answer login requests](#how-to-answer-login-requests)
+    * [How to shut down at the end of a program](#how-to-shut-down-at-the-end-of-a-program)
 - [Tools](#tools)
 - [Samples](#samples)
 - [Current State](#current-state)
@@ -334,6 +335,16 @@ The program creates the handler with `api.NewLoginHandler(initialToken, fn)`, co
 `handler.Address("host:port")` returns (`host:port[login=callback:<name>]`) and closes the handler after the endpoint.
 The [login-handler](cmd/samples/login-handler/main.go) sample does this; it runs offline with a local publisher that
 requires a login.
+
+### How to shut down at the end of a program
+
+`api.Shutdown()` stops the SDK before the program exits: no listener is called after it returns (a login handler
+function that has already started on its goroutine may still finish), the polls of the
+event queues report a closed queue, and all endpoints, the default ones included, are closed and terminated. It is
+irreversible: afterwards the Go API returns `api.ErrShutdown` for new endpoints, listeners, event queues and login
+handlers, while closing the existing objects works as before. `api.CloseAllAndAwaitTermination()` only closes all
+endpoints and waits for them, the listeners stay active. Both block: call them from `main`, not from a listener, for
+example as the first line of `main`: `defer func() { _ = api.Shutdown() }()`.
 
 ## Tools
 

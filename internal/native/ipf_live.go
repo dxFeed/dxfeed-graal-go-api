@@ -161,6 +161,9 @@ type InstrumentProfileUpdateListener struct {
 func (c *InstrumentProfileCollectorHandle) AttachUpdateListener(callback InstrumentProfilesCallback) (
 	*InstrumentProfileUpdateListener, error,
 ) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	userData := Save(callback)
 	var l *C.dxfg_v4_ipf_update_listener_t
 	err := c.call(func(thread *isolateThread, collector *C.dxfg_v4_ipf_collector_t) error {
@@ -340,6 +343,9 @@ type IpfStateListener struct {
 // AttachStateListener creates a native listener that passes the state changes to callback and adds it to the
 // connection.
 func (c *InstrumentProfileConnectionHandle) AttachStateListener(callback IpfStateCallback) (*IpfStateListener, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	userData := Save(callback)
 	var l *C.dxfg_v4_ipf_connection_state_change_listener_t
 	err := c.call(func(thread *isolateThread, conn *C.dxfg_v4_ipf_connection_t) C.int32_t {

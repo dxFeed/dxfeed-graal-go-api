@@ -183,6 +183,9 @@ type OnDemandPropertyListener struct {
 // service.
 func (s *OnDemandServiceHandle) AttachPropertyListener(callback OnDemandPropertyCallback) (*OnDemandPropertyListener,
 	error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	ptr := s.ptr()
 	if ptr == nil {
 		return nil, errors.New("native: the on-demand service is released")

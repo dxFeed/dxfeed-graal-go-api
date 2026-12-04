@@ -31,6 +31,9 @@ type DXEndpointHandle struct {
 }
 
 func NewDXEndpointHandle(role common.Role) (*DXEndpointHandle, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	var ptr *C.dxfg_v4_endpoint_t
 	err := executeInIsolateThread(func(thread *isolateThread) error {
 		return checkStatus(thread, C.dxfg_v4_DXEndpoint_createWithRole(thread.ptr, (C.dxfg_v4_endpoint_role_t)(role), &ptr))
@@ -117,6 +120,9 @@ func withBuilder(steps []BuilderStep, f func(thread *isolateThread, builder *C.d
 
 // BuildDXEndpointHandle builds an endpoint with a builder that has the steps applied.
 func BuildDXEndpointHandle(steps ...BuilderStep) (*DXEndpointHandle, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	var ptr *C.dxfg_v4_endpoint_t
 	err := withBuilder(steps, func(thread *isolateThread, builder *C.dxfg_v4_endpoint_builder_t) error {
 		return checkStatus(thread, C.dxfg_v4_DXEndpoint_Builder_build(thread.ptr, builder, &ptr))
@@ -317,6 +323,9 @@ func OnStateChanged(thread *C.graal_isolatethread_t, old C.dxfg_v4_endpoint_stat
 }
 
 func (e *DXEndpointHandle) AttachListener(listener common.ConnectionStateListener) error {
+	if err := checkNotShutdown(); err != nil {
+		return err
+	}
 	return executeInIsolateThread(func(thread *isolateThread) error {
 		var l *C.dxfg_v4_endpoint_state_change_listener_t
 		status := C.dxfg_v4_PropertyChangeListener_new(thread.ptr, (*[0]byte)(C.OnStateChanged), Save(listener), &l)

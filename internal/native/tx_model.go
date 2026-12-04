@@ -189,6 +189,9 @@ func configureTxModel[B any](b *txModelBuilder[B], s txModelSteps[B], o TxModelO
 }
 
 func newTxModelListener(listener TxModelListenerFunc) (*nativeListener, error) {
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
 	userData := Save(listener)
 	var l *C.dxfg_v4_tx_model_listener_t
 	err := executeInIsolateThread(func(thread *isolateThread) error {
