@@ -48,6 +48,7 @@ type TimeAndSale struct {
 	seller                 *string
 	eventFlags             int32
 	index                  int64
+	tradeId                int64
 }
 
 const maxSequence = (1 << 22) - 1
@@ -176,6 +177,16 @@ func (t *TimeAndSale) Seller() *string {
 // SetSeller sets the seller of this trade.
 func (t *TimeAndSale) SetSeller(value *string) {
 	t.seller = value
+}
+
+// TradeId returns the trade ID of this event (an execution, a correction or a cancellation), 0 if none.
+func (t *TimeAndSale) TradeId() int64 {
+	return t.tradeId
+}
+
+// SetTradeId sets the trade ID of this event.
+func (t *TimeAndSale) SetTradeId(tradeId int64) {
+	t.tradeId = tradeId
 }
 
 // EventFlags returns the transactional event flags.
@@ -348,6 +359,7 @@ func (t *TimeAndSale) fieldsString() string {
 		", timeNanoPart=" + strconv.FormatInt(int64(t.timeNanoPart), 10) +
 		", sequence=" + strconv.FormatInt(int64(t.Sequence()), 10) +
 		", exchange=" + formatutil.FormatChar(rune(uint16(t.exchangeCode))) +
+		", tradeId=" + formatutil.FormatInt64(t.TradeId()) +
 		", price=" + formatutil.FormatFloat64(t.Price()) +
 		", size=" + formatutil.FormatFloat64(t.Size()) +
 		", bid=" + formatutil.FormatFloat64(t.BidPrice()) +

@@ -61,6 +61,7 @@ func timeAndSaleToC(a *Allocator, t *C.dxfg_v4_time_and_sale_t, timeAndSale *tim
 	t.event_flags = C.int32_t(timeAndSale.EventFlags())
 	t.index = C.int64_t(timeAndSale.Index())
 	t.flags = C.int32_t(timeAndSale.Flags())
+	t.trade_id = C.int64_t(timeAndSale.TradeId())
 }
 
 // timeAndSaleFromC fills the Go event with the fields of the native time and sale, except the event symbol.
@@ -78,6 +79,7 @@ func timeAndSaleFromC(t *timeandsale.TimeAndSale, n *C.dxfg_v4_time_and_sale_t) 
 	t.SetEventFlags(int32(n.event_flags))
 	t.SetIndex(int64(n.index))
 	t.SetFlags(int32(n.flags))
+	t.SetTradeId(int64(n.trade_id))
 }
 
 // freeCTimeAndSale frees the strings of a native time and sale made by timeAndSaleToC, but not the event itself.

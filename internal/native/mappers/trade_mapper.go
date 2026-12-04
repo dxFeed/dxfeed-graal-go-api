@@ -51,6 +51,7 @@ func tradeToC(a *Allocator, q *C.dxfg_v4_trade_base_t, tradeEvent *trade.TradeBa
 	q.day_volume = C.double(tradeEvent.DayVolume())
 	q.day_turnover = C.double(tradeEvent.DayTurnover())
 	q.flags = C.int32_t(tradeEvent.Flags())
+	q.trade_id = C.int64_t(tradeEvent.TradeId())
 }
 
 // tradeFromC fills the Go trade base with the fields of the native trade base, except the event symbol.
@@ -66,4 +67,5 @@ func tradeFromC(tradeEvent *trade.TradeBase, tradeNative *C.dxfg_v4_trade_base_t
 	tradeEvent.SetDayVolume(float64(tradeNative.day_volume))
 	tradeEvent.SetDayTurnover(float64(tradeNative.day_turnover))
 	tradeEvent.SetFlags(int32(tradeNative.flags))
+	tradeEvent.SetTradeId(int64(tradeNative.trade_id))
 }
