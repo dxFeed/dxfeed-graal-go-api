@@ -359,6 +359,8 @@ with `Attach(feed)` and reads the snapshots that `GetBuyOrders` and `GetSellOrde
 `ModelChanged` of a listener added with `AddListener`. The methods may be called from any goroutine and from a
 listener: each model runs on a goroutine of its own, which also calls its listeners, so a listener must not block.
 `Close` releases the model; `MarketDepthModel` remains the choice for a book of one order source with a depth limit.
+The [order-book-model](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/order-book-model/main.go)
+sample prints the book with a filter.
 
 ## Tools
 
@@ -450,6 +452,8 @@ The C++ samples and their Go ports:
   is a simple demonstration of how to print the order book of a symbol with `MarketDepthModel`
 - [x] [SimpleOrderBook](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/simple-order-book/main.go)
   is a simple demonstration of how to build an order book from the transactions of `IndexedTxModel`
+- [x] [OrderBookModel](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/order-book-model/main.go)
+  is a simple demonstration of how to print the order book of a symbol with `OrderBookModel` and a filter
 - [x] [WriteTapeFile](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/write-tape-file/main.go)
   is a simple demonstration of how to write events to a tape file
 - [x] [DxFeedIpfConnect](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/feed-ipf-connect/main.go)
@@ -670,6 +674,7 @@ The Java models below are Swing-oriented and have no Go port. The Go models list
 - [x] [OrderBookModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/market/OrderBookModel.html)
   is the order book of a symbol with the composite, regional, aggregate and individual orders chosen by a filter and
   the lot size applied; its methods may be called from any goroutine
+  ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/order-book-model/main.go))
 
 ### IPF & Schedule
 
