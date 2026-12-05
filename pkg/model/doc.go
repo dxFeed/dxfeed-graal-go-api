@@ -41,4 +41,15 @@
 //			...
 //		}).
 //		Build()
+//
+// OrderBookModel is the order book of the Java API: it merges the composite, regional, aggregate and individual orders
+// of a symbol by a filter and applies a lot size; its methods may be called from any goroutine:
+//
+//	m, err := model.NewOrderBookModel()
+//	...
+//	defer m.Close()
+//	err = m.SetFilter(model.OrderBookModelFilterAll)
+//	err = m.SetSymbol("AAPL")
+//	err = m.Attach(feed)
+//	buy, err := m.GetBuyOrders()
 package model
