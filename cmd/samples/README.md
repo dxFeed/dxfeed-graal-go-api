@@ -33,6 +33,7 @@ Ctrl+C close their endpoint on it and exit with status 0.
 | [price-level-book](price-level-book/main.go)            | the price levels aggregated from the orders                      |
 | [inc-order-snapshot](inc-order-snapshot/main.go)        | the snapshot and the updates of the orders with `IndexedTxModel` |
 | [simple-order-book](simple-order-book/main.go)          | an order book built from the transactions of `IndexedTxModel`    |
+| [order-book-model](order-book-model/main.go)            | *offline*: the order book of `OrderBookModel` with a filter      |
 | [price-level-service-client](price-level-service-client/main.go) | the price levels of the ORCS price level service (token) |
 
 ## Tape files and publishing

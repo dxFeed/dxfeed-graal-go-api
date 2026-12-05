@@ -190,6 +190,23 @@ func TestLoginHandlerSample(t *testing.T) {
 	}
 }
 
+func TestOrderBookModelSample(t *testing.T) {
+	dir := t.TempDir()
+	program := build(t, dir, "order-book-model")
+	out := run(t, dir, program)
+	for _, want := range []string{
+		"Filter COMPOSITE: 1 buy, 0 sell",
+		"Buy 99 x 2 (Composite, DEFAULT)",
+		"Filter ALL: 2 buy, 1 sell",
+		"Buy 101 x 5 (Order, NTV)",
+		"Sell 102 x 7 (Order, NTV)",
+	} {
+		if len(lines(out, want)) != 1 {
+			t.Errorf("no line %q\n%s", want, out)
+		}
+	}
+}
+
 // TestPublisherSurvivesDisconnects connects to a publisher and disconnects at once, so that the SDK writes to a closed
 // connection. On Linux, the resulting SIGPIPE ended the process unless the API handled it.
 func TestPublisherSurvivesDisconnects(t *testing.T) {
