@@ -31,6 +31,7 @@ and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) 
     * [How to connect to dxLink](#how-to-connect-to-dxlink)
     * [How to answer login requests](#how-to-answer-login-requests)
     * [How to shut down at the end of a program](#how-to-shut-down-at-the-end-of-a-program)
+    * [How to get the order book of a symbol](#how-to-get-the-order-book-of-a-symbol)
 - [Tools](#tools)
 - [Samples](#samples)
 - [Current State](#current-state)
@@ -346,6 +347,19 @@ handlers, while closing the existing objects works as before. `api.CloseAllAndAw
 endpoints and waits for them, the listeners stay active. Both block: call them from `main`, not from a listener, for
 example as the first line of `main`: `defer func() { _ = api.Shutdown() }()`.
 
+### How to get the order book of a symbol
+
+`model.OrderBookModel` builds the order book of a symbol as the Java `OrderBookModel` does: it merges the composite,
+regional, aggregate and individual orders by a filter (`model.OrderBookModelFilterAll` by default), hides an order
+behind a more detailed one, multiplies the sizes of all orders but the individual ones by the lot size and sorts the
+buy orders from the highest price, the sell orders from the lowest.
+
+The program creates the model with `model.NewOrderBookModel()`, sets the symbol with `SetSymbol("AAPL")`, attaches it
+with `Attach(feed)` and reads the snapshots that `GetBuyOrders` and `GetSellOrders` return, for example in
+`ModelChanged` of a listener added with `AddListener`. The methods may be called from any goroutine and from a
+listener: each model runs on a goroutine of its own, which also calls its listeners, so a listener must not block.
+`Close` releases the model; `MarketDepthModel` remains the choice for a book of one order source with a depth limit.
+
 ## Tools
 
 [cmd/tools](cmd/tools) holds command-line tools that subscribe to market events of the specified symbols and measure
@@ -632,17 +646,14 @@ The C++ samples and their Go ports:
 - [x] [GetTimeSeriesIfSubscribed](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/api/DXFeed.html#getTimeSeriesIfSubscribed-java.lang.Class-java.lang.Object-long-long-)
   requests time series events for the specified event type, symbol, and time range if there’s a subscription for it
 
-The Java models below are Swing-oriented and have no Go port. The Go models listed after them, `IndexedTxModel`,
-`TimeSeriesTxModel` and `MarketDepthModel`, cover their tasks.
+The Java models below are Swing-oriented and have no Go port. The Go models listed after them, `IndexedTxModel` and
+`TimeSeriesTxModel`, cover their tasks.
 
 - [ ] [TimeSeriesEventModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/TimeSeriesEventModel.html)
   is a model of a list of time series events; use TimeSeriesTxModel
 
 - [ ] [IndexedEventModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/IndexedEventModel.html)
   is an indexed event list model; use IndexedTxModel
-
-- [ ] [OrderBookModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/market/OrderBookModel.html)
-  is a model of convenient Order Book management; use MarketDepthModel
 
 - [x] [IndexedTxModel](https://github.com/dxFeed/dxfeed-graal-cxx-api/blob/main/include/dxfeed_graal_cpp_api/model/IndexedTxModel.hpp)
   passes the complete transactions of the indexed events of a symbol, such as the orders of an order book, to its
@@ -655,6 +666,10 @@ The Java models below are Swing-oriented and have no Go port. The Go models list
 - [x] [MarketDepthModel](https://github.com/dxFeed/dxfeed-graal-cxx-api/blob/main/include/dxfeed_graal_cpp_api/model/MarketDepthModel.hpp)
   keeps the order book of a symbol on top of `IndexedTxModel` and passes its best orders, up to a depth limit, to its
   listener ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/market-depth-model/main.go))
+
+- [x] [OrderBookModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/market/OrderBookModel.html)
+  is the order book of a symbol with the composite, regional, aggregate and individual orders chosen by a filter and
+  the lot size applied; its methods may be called from any goroutine
 
 ### IPF & Schedule
 
