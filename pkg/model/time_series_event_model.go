@@ -23,7 +23,8 @@ type TimeSeriesEventModelListener[E events.TimeSeriesEvent] interface {
 // first events of the list are dropped.
 //
 // E is a concrete event type, such as *candle.Candle. The symbol may be anything a subscription takes, such as a
-// string or a candle symbol.
+// string. As in Java, the model keeps only the events whose event symbol equals its symbol, so the symbol of candles is
+// a *candle.CandleSymbol: with a string symbol the model gets no candles.
 //
 // The methods may be called from any goroutine and from a listener, as those of an OrderBookModel: each model has a
 // goroutine of its own that runs its work and calls its listeners, so the listener calls never overlap, and a listener
@@ -62,7 +63,8 @@ func (m *TimeSeriesEventModel[E]) GetSymbol() (any, error) {
 	return m.getSymbol()
 }
 
-// SetSymbol sets the symbol of the model; nil leaves the model without a symbol and empties the list.
+// SetSymbol sets the symbol of the model; nil leaves the model without a symbol and empties the list. The symbol of
+// candles is a *candle.CandleSymbol, such as candle.NewCandleSymbol("AAPL{=1d}").
 func (m *TimeSeriesEventModel[E]) SetSymbol(symbol any) error {
 	return m.setSymbol(symbol)
 }

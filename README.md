@@ -371,10 +371,12 @@ events, such as candles or time and sales, from a time and ordered by time. Remo
 `SetSizeLimit` the list keeps only its last events.
 
 The program creates the model with the event type, for example `model.NewTimeSeriesEventModel[*candle.Candle]()`, sets
-the symbol with `SetSymbol("AAPL{=1d}")` and, for time series, the time in milliseconds with `SetFromTime`, attaches the
-model with `Attach(feed)` and reads the snapshot that `GetEvents` returns, for example in `ModelChanged` of a listener
-added with `AddListener`. As with `OrderBookModel`, the methods may be called from any goroutine and from a listener,
-each model runs on a goroutine of its own, and `Close` releases it.
+the symbol with `SetSymbol(candle.NewCandleSymbol("AAPL{=1d}"))` and, for time series, the time in milliseconds with
+`SetFromTime`, attaches the model with `Attach(feed)` and reads the snapshot that `GetEvents` returns, for example in
+`ModelChanged` of a listener added with `AddListener`. As in Java, the model keeps only the events whose event symbol
+equals its symbol, so the symbol of candles is a candle symbol, not a string. As with `OrderBookModel`, the methods
+may be called from any goroutine and from a listener, each model runs on a goroutine of its own, and `Close` releases
+it.
 
 ## Tools
 

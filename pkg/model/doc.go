@@ -60,7 +60,7 @@
 //	m, err := model.NewTimeSeriesEventModel[*candle.Candle]()
 //	...
 //	defer m.Close()
-//	err = m.SetSymbol("AAPL{=1d}")
+//	err = m.SetSymbol(candle.NewCandleSymbol("AAPL{=1d}"))
 //	err = m.SetFromTime(from)
 //	err = m.SetSizeLimit(100)
 //	err = m.Attach(feed)

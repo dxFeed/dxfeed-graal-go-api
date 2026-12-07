@@ -10,8 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/model"
 )
@@ -153,6 +155,54 @@ func TestTimeSeriesEventModelFromTimeOrderAndLimit(t *testing.T) {
 		t.Errorf("events without a symbol = %v", got)
 	}
 	eventually(t, "a notification of SetSymbol(nil)", func() bool { return listener.calls.Load() > calls })
+}
+
+// TestTimeSeriesEventModelCandles gets candles with a candle symbol, as the documentation says.
+func TestTimeSeriesEventModelCandles(t *testing.T) {
+	hub, err := api.NewEndpoint(api.LocalHub)
+	if err != nil {
+		t.Fatalf("NewEndpoint: %v", err)
+	}
+	t.Cleanup(func() { _ = hub.Close() })
+	feed, err := hub.GetFeed()
+	if err != nil {
+		t.Fatalf("GetFeed: %v", err)
+	}
+	publisher, err := hub.GetPublisher()
+	if err != nil {
+		t.Fatalf("GetPublisher: %v", err)
+	}
+	m, err := model.NewTimeSeriesEventModel[*candle.Candle]()
+	if err != nil {
+		t.Fatalf("NewTimeSeriesEventModel: %v", err)
+	}
+	t.Cleanup(func() { _ = m.Close() })
+	if err := m.SetFromTime(0); err != nil {
+		t.Fatalf("SetFromTime: %v", err)
+	}
+	if err := m.SetSymbol(candle.NewCandleSymbol("CANDLE-MODEL{=1d}")); err != nil {
+		t.Fatalf("SetSymbol: %v", err)
+	}
+	if err := m.Attach(feed); err != nil {
+		t.Fatalf("Attach: %v", err)
+	}
+	eventually(t, "the candles", func() bool {
+		var published []interface{}
+		for _, day := range []int64{2000, 1000} {
+			c := candle.NewCandle("CANDLE-MODEL{=d}")
+			c.SetTime(day * 86400)
+			c.SetClose(float64(day))
+			published = append(published, c)
+		}
+		if err := publisher.Publish(published); err != nil {
+			t.Fatalf("Publish: %v", err)
+		}
+		candles, err := m.GetEvents()
+		if err != nil {
+			t.Fatalf("GetEvents: %v", err)
+		}
+		return len(candles) == 2 && candles[0].Close() == 1000 && candles[1].Close() == 2000
+	})
 }
 
 func TestTimeSeriesEventModelClose(t *testing.T) {
