@@ -7,10 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
-	"sync/atomic"
-	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/apibridge"
 	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
@@ -73,147 +70,32 @@ type OrderBookModelListener interface {
 // needed. After Close the methods return ErrOrderBookModelClosed, after api.Shutdown they return api.ErrShutdown or
 // ErrOrderBookModelClosed; unlike the Java model, a closed model does not keep its orders.
 type OrderBookModel struct {
-	h        *native.OrderBookModelHandle
-	queue    *api.SharedEventQueue
-	executor *api.EventQueueExecutor
-
-	driver atomic.Int64  // the goroutine id of the driver
-	done   chan struct{} // closed when the driver exits
-	closed atomic.Bool
-
-	opsMu   sync.Mutex
-	ops     []orderBookOp
-	stopped bool // the driver takes no more operations; guarded by opsMu
+	modelDriver
+	h *native.OrderBookModelHandle
 
 	listenersMu sync.Mutex
 	listeners   []OrderBookModelListener
-
-	handleMu    sync.RWMutex // Attach and Detach hold it for reading, freeing the handle for writing
-	cleanupOnce sync.Once
-	cleanupErr  error
-}
-
-type orderBookOp struct {
-	f    func() error
-	done chan error
 }
 
 // NewOrderBookModel creates a model with the filter ALL, the lot size 1 and no symbol, not attached to a feed. After
 // api.Shutdown it returns api.ErrShutdown.
 func NewOrderBookModel() (*OrderBookModel, error) {
-	m := &OrderBookModel{done: make(chan struct{})}
+	m := &OrderBookModel{}
 	h, err := native.NewOrderBookModel(m.modelChanged)
 	if err != nil {
 		return nil, err
 	}
 	m.h = h
-	fail := func(err error) (*OrderBookModel, error) {
-		var errs []error
-		errs = append(errs, err, h.Free())
-		if m.executor != nil {
-			errs = append(errs, m.executor.Close())
-		}
-		if m.queue != nil {
-			errs = append(errs, m.queue.Close())
-		}
-		return nil, errors.Join(errs...)
+	if err := m.start(ErrOrderBookModelClosed, h.SetExecutor, h.Close, h.Free, m.dropListeners); err != nil {
+		return nil, err
 	}
-	if m.queue, err = api.NewSharedEventQueue(); err != nil {
-		return fail(err)
-	}
-	if m.executor, err = m.queue.Executor(); err != nil {
-		return fail(err)
-	}
-	if err = h.SetExecutor(apibridge.ExecutorHandle(m.executor)); err != nil {
-		return fail(err)
-	}
-	started := make(chan struct{})
-	go m.drive(started)
-	<-started
 	return m, nil
 }
 
-// drive runs the work of the model and the operations of the other goroutines until the queue is closed.
-func (m *OrderBookModel) drive(started chan<- struct{}) {
-	m.driver.Store(goroutineID())
-	close(started)
-	defer close(m.done)
-	for {
-		// A poll ends when the work of the model has run, on WakeUp and on Close; other errors leave the queue open.
-		_, err := m.queue.Poll(-1, 0)
-		m.runOps()
-		if errors.Is(err, api.ErrEventQueueClosed) {
-			break
-		}
-		if err != nil {
-			// Do not spin on an error that repeats.
-			time.Sleep(10 * time.Millisecond)
-		}
-	}
-	m.opsMu.Lock()
-	m.stopped = true
-	ops := m.ops
-	m.ops = nil
-	m.opsMu.Unlock()
-	for _, op := range ops {
-		op.done <- m.stoppedErr()
-	}
-	if m.closed.Load() {
-		m.cleanup()
-	}
-}
-
-func (m *OrderBookModel) runOps() {
-	m.opsMu.Lock()
-	ops := m.ops
-	m.ops = nil
-	m.opsMu.Unlock()
-	for _, op := range ops {
-		op.done <- op.f()
-	}
-}
-
-// stoppedErr is the error of an operation that the driver no longer runs.
-func (m *OrderBookModel) stoppedErr() error {
-	if !m.closed.Load() && native.IsShutdown() {
-		return api.ErrShutdown
-	}
-	return ErrOrderBookModelClosed
-}
-
-// do runs f on the driver: at once on the driver itself, else by passing it there and waiting for it.
-func (m *OrderBookModel) do(f func() error) error {
-	if m.closed.Load() {
-		return ErrOrderBookModelClosed
-	}
-	if goroutineID() == m.driver.Load() {
-		return f()
-	}
-	op := orderBookOp{f: f, done: make(chan error, 1)}
-	m.opsMu.Lock()
-	if m.stopped {
-		m.opsMu.Unlock()
-		return m.stoppedErr()
-	}
-	m.ops = append(m.ops, op)
-	m.opsMu.Unlock()
-	if err := m.queue.WakeUp(); err != nil && m.withdraw(op) {
-		return err
-	}
-	return <-op.done
-}
-
-// withdraw removes an operation that the driver has not taken yet; it reports whether it did.
-func (m *OrderBookModel) withdraw(op orderBookOp) bool {
-	m.opsMu.Lock()
-	defer m.opsMu.Unlock()
-	for i, o := range m.ops {
-		if o.done == op.done {
-			m.ops = append(m.ops[:i:i], m.ops[i+1:]...)
-			return true
-		}
-	}
-	return false
+func (m *OrderBookModel) dropListeners() {
+	m.listenersMu.Lock()
+	m.listeners = nil
+	m.listenersMu.Unlock()
 }
 
 // modelChanged is the native listener; the SDK calls it on the driver.
@@ -324,19 +206,6 @@ func (m *OrderBookModel) Detach(feed *api.DXFeed) error {
 	return m.withFeed(feed, m.h.Detach)
 }
 
-func (m *OrderBookModel) withFeed(feed *api.DXFeed, f func(*native.DXFeedHandle) error) error {
-	h := apibridge.FeedHandle(feed)
-	if h == nil {
-		return errors.New("model: the feed is nil")
-	}
-	m.handleMu.RLock()
-	defer m.handleMu.RUnlock()
-	if m.closed.Load() {
-		return ErrOrderBookModelClosed
-	}
-	return f(h)
-}
-
 // AddListener adds a listener; adding a listener that is already added does nothing.
 func (m *OrderBookModel) AddListener(listener OrderBookModelListener) error {
 	if listener == nil {
@@ -377,37 +246,5 @@ func (m *OrderBookModel) RemoveListener(listener OrderBookModelListener) error {
 // it runs in the listener itself, so no listener is called after it returns; do not call it holding a lock that a
 // listener takes. A repeated call returns nil.
 func (m *OrderBookModel) Close() error {
-	onDriver := goroutineID() == m.driver.Load()
-	if !m.closed.CompareAndSwap(false, true) {
-		if !onDriver {
-			// Another Close is in progress: wait for it, so no listener is called after this one returns either.
-			<-m.done
-			m.cleanup()
-		}
-		return nil
-	}
-	// The read lock keeps the handle from being freed by the driver, which exits on its own after api.Shutdown.
-	m.handleMu.RLock()
-	err := m.h.Close()
-	m.handleMu.RUnlock()
-	err = errors.Join(err, m.queue.Close())
-	if onDriver {
-		// In a listener: the driver releases the model once the listener returns.
-		return err
-	}
-	<-m.done
-	m.cleanup()
-	return errors.Join(err, m.cleanupErr)
-}
-
-// cleanup releases the native model and the executor once the driver has exited.
-func (m *OrderBookModel) cleanup() {
-	m.cleanupOnce.Do(func() {
-		m.handleMu.Lock()
-		defer m.handleMu.Unlock()
-		m.listenersMu.Lock()
-		m.listeners = nil
-		m.listenersMu.Unlock()
-		m.cleanupErr = errors.Join(m.h.Free(), m.executor.Close())
-	})
+	return m.close()
 }

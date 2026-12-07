@@ -32,6 +32,7 @@ and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) 
     * [How to answer login requests](#how-to-answer-login-requests)
     * [How to shut down at the end of a program](#how-to-shut-down-at-the-end-of-a-program)
     * [How to get the order book of a symbol](#how-to-get-the-order-book-of-a-symbol)
+    * [How to keep the last events of a symbol](#how-to-keep-the-last-events-of-a-symbol)
 - [Tools](#tools)
 - [Samples](#samples)
 - [Current State](#current-state)
@@ -361,6 +362,21 @@ listener: each model runs on a goroutine of its own, which also calls its listen
 `Close` releases the model; `MarketDepthModel` remains the choice for a book of one order source with a depth limit.
 The [order-book-model](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/order-book-model/main.go)
 sample prints the book with a filter.
+
+### How to keep the last events of a symbol
+
+`model.IndexedEventModel[E]` and `model.TimeSeriesEventModel[E]` keep the list of the events of a symbol as the Java
+models of the same names do: the indexed events, such as orders, ordered by source and index, and the time series
+events, such as candles or time and sales, from a time and ordered by time. Removed events leave the list; with
+`SetSizeLimit` the list keeps only its last events.
+
+The program creates the model with the event type, for example `model.NewTimeSeriesEventModel[*candle.Candle]()`, sets
+the symbol with `SetSymbol(candle.NewCandleSymbol("AAPL{=1d}"))` and, for time series, the time in milliseconds with
+`SetFromTime`, attaches the model with `Attach(feed)` and reads the snapshot that `GetEvents` returns, for example in
+`ModelChanged` of a listener added with `AddListener`. As in Java, the model keeps only the events whose event symbol
+equals its symbol, so the symbol of candles is a candle symbol, not a string. As with `OrderBookModel`, the methods
+may be called from any goroutine and from a listener, each model runs on a goroutine of its own, and `Close` releases
+it.
 
 ## Tools
 
