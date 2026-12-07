@@ -52,4 +52,17 @@
 //	err = m.SetSymbol("AAPL")
 //	err = m.Attach(feed)
 //	buy, err := m.GetBuyOrders()
+//
+// IndexedEventModel and TimeSeriesEventModel are the lists of the events of a symbol of the Java API: the indexed events
+// ordered by source and index, the time series events from a time ordered by time; their methods may be called from
+// any goroutine as well:
+//
+//	m, err := model.NewTimeSeriesEventModel[*candle.Candle]()
+//	...
+//	defer m.Close()
+//	err = m.SetSymbol("AAPL{=1d}")
+//	err = m.SetFromTime(from)
+//	err = m.SetSizeLimit(100)
+//	err = m.Attach(feed)
+//	candles, err := m.GetEvents()
 package model
