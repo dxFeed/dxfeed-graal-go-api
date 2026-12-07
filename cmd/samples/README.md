@@ -18,6 +18,7 @@ Ctrl+C close their endpoint on it and exit with status 0.
 | [print-indexed-events](print-indexed-events/main.go) | the orders of one source and the connection state                   |
 | [print-candles](print-candles/main.go)         | the candles of a candle symbol from a time                                |
 | [fetch-daily-candles](fetch-daily-candles/main.go) | the daily candles of the last 20 days as a time series promise        |
+| [time-series-event-model](time-series-event-model/main.go) | *offline*: the candles from a time with `TimeSeriesEventModel` |
 | [print-last-events](print-last-events/main.go) | the last events and a time series with promises                           |
 | [last-event-console](last-event-console/main.go) | the last events of the symbols typed in the console                     |
 | [auth](auth/main.go)                           | an authorization token renewed periodically                               |
@@ -34,6 +35,7 @@ Ctrl+C close their endpoint on it and exit with status 0.
 | [inc-order-snapshot](inc-order-snapshot/main.go)        | the snapshot and the updates of the orders with `IndexedTxModel` |
 | [simple-order-book](simple-order-book/main.go)          | an order book built from the transactions of `IndexedTxModel`    |
 | [order-book-model](order-book-model/main.go)            | *offline*: the order book of `OrderBookModel` with a filter      |
+| [indexed-event-model](indexed-event-model/main.go)      | *offline*: the orders of a symbol with `IndexedEventModel`       |
 | [price-level-service-client](price-level-service-client/main.go) | the price levels of the ORCS price level service (token) |
 
 ## Tape files and publishing
