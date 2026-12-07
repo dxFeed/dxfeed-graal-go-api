@@ -207,6 +207,38 @@ func TestOrderBookModelSample(t *testing.T) {
 	}
 }
 
+func TestIndexedEventModelSample(t *testing.T) {
+	dir := t.TempDir()
+	program := build(t, dir, "indexed-event-model")
+	out := run(t, dir, program)
+	want := []string{
+		"Published: 4 orders",
+		"  DEFAULT 2: Buy 102 x 1", "  NTV 1: Buy 101 x 1", "  NTV 3: Buy 103 x 1", "  NTV 4: Buy 104 x 1",
+		"Removed NTV 3: 3 orders",
+		"  DEFAULT 2: Buy 102 x 1", "  NTV 1: Buy 101 x 1", "  NTV 4: Buy 104 x 1",
+		"Size limit 2: 2 orders",
+		"  NTV 1: Buy 101 x 1", "  NTV 4: Buy 104 x 1",
+	}
+	got := strings.Split(strings.TrimSpace(strings.ReplaceAll(out, "\r\n", "\n")), "\n")
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("output:\n%s\nwant:\n%s", out, strings.Join(want, "\n"))
+	}
+}
+
+func TestTimeSeriesEventModelSample(t *testing.T) {
+	dir := t.TempDir()
+	program := build(t, dir, "time-series-event-model")
+	out := run(t, dir, program, "-days", "2")
+	for _, want := range []string{"Published: 3 candles", "Size limit 2: 2 candles"} {
+		if len(lines(out, want)) != 1 {
+			t.Errorf("no line %q\n%s", want, out)
+		}
+	}
+	if candles := lines(out, " O "); len(candles) != 5 {
+		t.Errorf("%d candle lines, want 5\n%s", len(candles), out)
+	}
+}
+
 // TestPublisherSurvivesDisconnects connects to a publisher and disconnects at once, so that the SDK writes to a closed
 // connection. On Linux, the resulting SIGPIPE ended the process unless the API handled it.
 func TestPublisherSurvivesDisconnects(t *testing.T) {

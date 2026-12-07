@@ -377,6 +377,9 @@ the symbol with `SetSymbol(candle.NewCandleSymbol("AAPL{=1d}"))` and, for time s
 equals its symbol, so the symbol of candles is a candle symbol, not a string. As with `OrderBookModel`, the methods
 may be called from any goroutine and from a listener, each model runs on a goroutine of its own, and `Close` releases
 it.
+The [indexed-event-model](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/indexed-event-model/main.go)
+and [time-series-event-model](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/time-series-event-model/main.go)
+samples print the orders and the candles of a symbol.
 
 ## Tools
 
@@ -470,6 +473,10 @@ The C++ samples and their Go ports:
   is a simple demonstration of how to build an order book from the transactions of `IndexedTxModel`
 - [x] [OrderBookModel](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/order-book-model/main.go)
   is a simple demonstration of how to print the order book of a symbol with `OrderBookModel` and a filter
+- [x] [IndexedEventModel](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/indexed-event-model/main.go)
+  is a simple demonstration of how to keep the orders of a symbol with `IndexedEventModel`
+- [x] [TimeSeriesEventModel](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/time-series-event-model/main.go)
+  is a simple demonstration of how to keep the candles of a symbol from a time with `TimeSeriesEventModel`
 - [x] [WriteTapeFile](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/write-tape-file/main.go)
   is a simple demonstration of how to write events to a tape file
 - [x] [DxFeedIpfConnect](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/feed-ipf-connect/main.go)
@@ -666,14 +673,13 @@ The C++ samples and their Go ports:
 - [x] [GetTimeSeriesIfSubscribed](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/api/DXFeed.html#getTimeSeriesIfSubscribed-java.lang.Class-java.lang.Object-long-long-)
   requests time series events for the specified event type, symbol, and time range if there’s a subscription for it
 
-The Java models below are Swing-oriented and have no Go port. The Go models listed after them, `IndexedTxModel` and
-`TimeSeriesTxModel`, cover their tasks.
+- [x] [TimeSeriesEventModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/TimeSeriesEventModel.html)
+  keeps the list of the time series events of a symbol from a time, such as candles, ordered by time
+  ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/time-series-event-model/main.go))
 
-- [ ] [TimeSeriesEventModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/TimeSeriesEventModel.html)
-  is a model of a list of time series events; use TimeSeriesTxModel
-
-- [ ] [IndexedEventModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/IndexedEventModel.html)
-  is an indexed event list model; use IndexedTxModel
+- [x] [IndexedEventModel](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/model/IndexedEventModel.html)
+  keeps the list of the indexed events of a symbol, such as orders, ordered by source and index
+  ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/indexed-event-model/main.go))
 
 - [x] [IndexedTxModel](https://github.com/dxFeed/dxfeed-graal-cxx-api/blob/main/include/dxfeed_graal_cpp_api/model/IndexedTxModel.hpp)
   passes the complete transactions of the indexed events of a symbol, such as the orders of an order book, to its
