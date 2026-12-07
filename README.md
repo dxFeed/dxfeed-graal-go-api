@@ -477,6 +477,9 @@ The C++ samples and their Go ports:
   is a simple demonstration of how to keep the orders of a symbol with `IndexedEventModel`
 - [x] [TimeSeriesEventModel](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/time-series-event-model/main.go)
   is a simple demonstration of how to keep the candles of a symbol from a time with `TimeSeriesEventModel`
+- [x] [DXFeedCandleChart](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ui/candle-chart/main.go)
+  is a simple demonstration of how to draw the candles of a symbol in a window with `TimeSeriesEventModel`; the UI
+  samples are a [module of their own](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ui/README.md)
 - [x] [WriteTapeFile](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/write-tape-file/main.go)
   is a simple demonstration of how to write events to a tape file
 - [x] [DxFeedIpfConnect](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/feed-ipf-connect/main.go)

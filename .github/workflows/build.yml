@@ -203,6 +203,65 @@ jobs:
           path: bin/tools-${{ matrix.platform.OS_NAME }}-${{ inputs.tools_version }}.zip
           if-no-files-found: error
 
+  # The UI samples are a module of their own (cmd/samples/ui), so that the API module gets none of their dependencies;
+  # root ./... skips it. Fyne needs cgo and OpenGL: on Linux, the X11 and Wayland headers.
+  ui:
+    name: UI samples on ${{ matrix.platform.OS_NAME }}
+    if: inputs.tools_version == ''
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - os: windows-latest
+            OS_NAME: win-x64
+          - os: ubuntu-24.04
+            OS_NAME: linux-x64
+          - os: ubuntu-24.04-arm
+            OS_NAME: linux-aarch64
+          - os: macos-15
+            OS_NAME: osx-aarch64
+    defaults:
+      run:
+        shell: bash
+        working-directory: cmd/samples/ui
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Install the Fyne prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev
+
+      # cgo links the library from the SDK directory, and the tests load it from there.
+      - name: Install the native SDK
+        working-directory: .
+        run: |
+          dir=$(go run ./cmd/install-sdk -print-dir)
+          if [ "$RUNNER_OS" = Windows ]; then
+            echo "CGO_LDFLAGS=-L$dir" >> "$GITHUB_ENV"
+            echo "$dir" >> "$GITHUB_PATH"
+          else
+            echo "CGO_LDFLAGS=-L$dir -Wl,-rpath,$dir" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        run: go build -v ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -v ./...
+
   # A separate module gets the API from a module zip of this commit, as an application gets it with go get.
   # A release runs the same job against the published version (release.yml).
   consumer:
