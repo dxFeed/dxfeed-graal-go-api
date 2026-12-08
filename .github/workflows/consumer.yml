@@ -49,13 +49,16 @@ jobs:
           cache: false
 
       # Only committed files go into the zip, as into a module from the proxy; the module cache keeps them read-only.
+      # Like the proxy, the zip leaves out the directories of nested modules, such as cmd/samples/ui.
       - name: Serve a module zip of the checkout
         if: inputs.version == ''
         run: |
           version=$API_VERSION
           dir="$RUNNER_TEMP/proxy/$MODULE/@v"
           mkdir -p "$dir"
-          git archive --format=zip --prefix="$MODULE@$version/" -o "$dir/$version.zip" HEAD
+          excludes=()
+          for nested in $(git ls-files '*/go.mod'); do excludes+=(":(exclude)$(dirname "$nested")"); done
+          git archive --format=zip --prefix="$MODULE@$version/" -o "$dir/$version.zip" HEAD -- . "${excludes[@]}"
           cp go.mod "$dir/$version.mod"
           echo "{\"Version\":\"$version\"}" > "$dir/$version.info"
           echo "$version" > "$dir/list"
