@@ -61,3 +61,13 @@ Ctrl+C close their endpoint on it and exit with status 0.
 
 The on-demand service of ondemand-replay and the candle web service of candle-data-download need the credentials of
 a dxFeed account with access to them: pass them with `-user` and `-password`.
+
+## Windows and terminals
+
+The samples with a user interface are in [ui](ui/README.md), a Go module of its own, so that the API gets none of
+their dependencies; run them from that directory with `go run ./<name>`. They are *offline* by default: they
+generate the events in a local hub.
+
+| Sample                                     | Shows                                                               |
+|--------------------------------------------|---------------------------------------------------------------------|
+| [candle-chart](ui/candle-chart/main.go)    | *offline*: the candle chart of a symbol with `TimeSeriesEventModel` |
