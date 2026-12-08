@@ -1,15 +1,21 @@
 # Samples with a user interface
 
-The samples in this directory show the data of the API in windows, as the Java samples with the same names do. They
-are a Go module of their own, so that the API module gets none of their dependencies; the module takes the API from
-this repository (the `replace` directive in [go.mod](go.mod)).
+The samples in this directory show the data of the API in windows or in a terminal, as the Java samples with the same
+names do. They are a Go module of their own, so that the API module gets none of their dependencies; the module takes
+the API from this repository (the `replace` directive in [go.mod](go.mod)).
 
-| Sample                                 | Shows                                                                          |
-|----------------------------------------|--------------------------------------------------------------------------------|
-| [candle-chart](candle-chart/main.go)   | the candles of a symbol, daily or 15-minute, with `TimeSeriesEventModel`       |
+| Sample                                               | Shows                                                                         |
+|------------------------------------------------------|-------------------------------------------------------------------------------|
+| [candle-chart](candle-chart/main.go)                 | the candles of a symbol, daily or 15-minute, with `TimeSeriesEventModel`      |
+| [time-and-sales](time-and-sales/main.go)             | the last trades of a symbol in a window, with `IndexedEventModel`             |
+| [time-and-sales-tui](time-and-sales-tui/main.go)     | the last trades of a symbol in a terminal, with `IndexedEventModel`           |
 
 By default a sample generates the events of the symbols it shows in a local hub, so it runs offline; `-address`
 connects it to a feed, for example `-address demo.dxfeed.com:7300`. Type a symbol and press Enter to show another one.
+
+In the terminal sample, Enter moves to the table and Tab or Esc back to the symbol; `q` in the table or Ctrl+C quits.
+The log of the SDK goes to a file, `time-and-sales-tui.log` in the temporary directory by default (`-log`), so that it
+does not mix with the table.
 
 ## Running
 
@@ -18,6 +24,8 @@ Run the samples from this directory:
 ```shell
 go run ./candle-chart
 go run ./candle-chart -address demo.dxfeed.com:7300 -symbol IBM
+go run ./time-and-sales -size-limit 50
+go run ./time-and-sales-tui
 ```
 
 The module needs a Go version that [go.mod](go.mod) names, the Graal Native SDK, as the
@@ -29,7 +37,10 @@ build a window with cgo and OpenGL:
   `sudo apt-get install gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev`;
 - macOS: the Xcode command line tools (`xcode-select --install`).
 
-The tests need no window or display: `go test ./...` in this directory.
+The terminal sample uses [Bubble Tea](https://github.com/charmbracelet/bubbletea) and needs no window, but it is built
+with the rest of the module.
+
+The tests need no window, display or terminal: `go test ./...` in this directory.
 
 ## Licenses
 

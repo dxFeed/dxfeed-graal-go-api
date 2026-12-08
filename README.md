@@ -480,6 +480,10 @@ The C++ samples and their Go ports:
 - [x] [DXFeedCandleChart](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ui/candle-chart/main.go)
   is a simple demonstration of how to draw the candles of a symbol in a window with `TimeSeriesEventModel`; the UI
   samples are a [module of their own](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ui/README.md)
+- [x] [DXFeedTimeAndSales](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ui/time-and-sales/main.go)
+  is a simple demonstration of how to show the last trades of a symbol in a table with IndexedEventModel, in a
+  window or, with [time-and-sales-tui](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ui/time-and-sales-tui/main.go),
+  in a terminal
 - [x] [WriteTapeFile](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/write-tape-file/main.go)
   is a simple demonstration of how to write events to a tape file
 - [x] [DxFeedIpfConnect](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/feed-ipf-connect/main.go)
