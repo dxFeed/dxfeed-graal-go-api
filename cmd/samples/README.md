@@ -68,6 +68,8 @@ The samples with a user interface are in [ui](ui/README.md), a Go module of its 
 their dependencies; run them from that directory with `go run ./<name>`. They are *offline* by default: they
 generate the events in a local hub.
 
-| Sample                                     | Shows                                                               |
-|--------------------------------------------|---------------------------------------------------------------------|
-| [candle-chart](ui/candle-chart/main.go)    | *offline*: the candle chart of a symbol with `TimeSeriesEventModel` |
+| Sample                                              | Shows                                                                         |
+|-----------------------------------------------------|-------------------------------------------------------------------------------|
+| [candle-chart](ui/candle-chart/main.go)             | *offline*: the candle chart of a symbol with `TimeSeriesEventModel`           |
+| [time-and-sales](ui/time-and-sales/main.go)         | *offline*: the last trades of a symbol in a window with `IndexedEventModel`   |
+| [time-and-sales-tui](ui/time-and-sales-tui/main.go) | *offline*: the last trades of a symbol in a terminal with `IndexedEventModel` |

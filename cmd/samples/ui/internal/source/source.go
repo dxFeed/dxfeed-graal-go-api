@@ -121,8 +121,11 @@ type trades struct {
 	random *rand.Rand
 }
 
-// generator publishes the events of the subscribed symbols: the history of candles when they are subscribed, then a
-// trade and a change of the last candle every Interval.
+// tradeHistory is how many past trades a symbol gets when it is subscribed, so that a table of trades starts full.
+const tradeHistory = 500
+
+// generator publishes the events of the subscribed symbols: the history of candles and trades when they are
+// subscribed, then a trade and a change of the last candle every Interval.
 type generator struct {
 	publisher *api.DXPublisher
 	mu        sync.Mutex
@@ -176,10 +179,7 @@ func (g *generator) added(eventType eventcodes.EventCode, symbols []osub.Symbol)
 		case eventcodes.Candle:
 			events = append(events, g.addSeries(symbol, fromTime, now)...)
 		case eventcodes.TimeAndSale:
-			if g.trades[symbol] == nil {
-				random := newRandom(symbol)
-				g.trades[symbol] = &trades{price: startPrice(random), random: random}
-			}
+			events = append(events, g.addTrades(symbol, now)...)
 		case eventcodes.Profile:
 			p := profile.NewProfile(symbol)
 			description := fmt.Sprintf("%s (generated sample data)", symbol)
@@ -203,6 +203,21 @@ func (g *generator) removed(eventType eventcodes.EventCode, symbols []osub.Symbo
 			delete(g.trades, symbol)
 		}
 	}
+}
+
+// addTrades starts the trades of a symbol and returns their history before now; a symbol that has trades gets none.
+func (g *generator) addTrades(symbol string, now int64) []any {
+	if g.trades[symbol] != nil {
+		return nil
+	}
+	random := newRandom(symbol)
+	t := &trades{price: startPrice(random), random: random}
+	history := make([]any, 0, tradeHistory)
+	for i := tradeHistory; i > 0; i-- {
+		history = append(history, t.next(symbol, now-int64(i)*Interval.Milliseconds()))
+	}
+	g.trades[symbol] = t
+	return history
 }
 
 // addSeries starts the candles of a candle symbol and returns their history from the time.

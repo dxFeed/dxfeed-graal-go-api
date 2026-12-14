@@ -30,32 +30,48 @@ var permissive = map[string]bool{
 // reviewed are the linked modules and their licenses, as their LICENSE files state. A new module, after an update or
 // a new import, fails the test until its license is reviewed and added here.
 var reviewed = map[string]string{
-	"fyne.io/fyne/v2":                  "BSD-3-Clause",
-	"fyne.io/systray":                  "Apache-2.0",
-	"github.com/BurntSushi/toml":       "MIT",
-	"github.com/anthonynsimon/bild":    "MIT",
-	"github.com/clipperhouse/uax29/v2": "MIT",
-	"github.com/fsnotify/fsnotify":     "BSD-3-Clause",
-	"github.com/fyne-io/image":         "BSD-3-Clause",
-	"github.com/fyne-io/oksvg":         "BSD-3-Clause",
-	"github.com/go-gl/gl":              "MIT",
-	"github.com/go-gl/glfw/v3.4/glfw":  "BSD-3-Clause",
-	"github.com/go-text/render":        "Unlicense OR BSD-3-Clause",
-	"github.com/go-text/typesetting":   "Unlicense OR BSD-3-Clause",
-	"github.com/godbus/dbus/v5":        "BSD-2-Clause",
-	"github.com/jeandeaual/go-locale":  "MIT",
-	"github.com/jsummers/gobmp":        "MIT",
-	"github.com/mattn/go-runewidth":    "MIT",
-	"github.com/nfnt/resize":           "ISC",
-	"github.com/nicksnyder/go-i18n/v2": "MIT",
-	"github.com/rymdport/portal":       "Apache-2.0",
-	"github.com/srwiley/oksvg":         "BSD-3-Clause",
-	"github.com/srwiley/rasterx":       "BSD-3-Clause",
-	"github.com/yuin/goldmark":         "MIT",
-	"golang.org/x/image":               "BSD-3-Clause",
-	"golang.org/x/net":                 "BSD-3-Clause",
-	"golang.org/x/sys":                 "BSD-3-Clause",
-	"golang.org/x/text":                "BSD-3-Clause",
+	"charm.land/bubbles/v2":                 "MIT",
+	"charm.land/bubbletea/v2":               "MIT",
+	"charm.land/lipgloss/v2":                "MIT",
+	"fyne.io/fyne/v2":                       "BSD-3-Clause",
+	"fyne.io/systray":                       "Apache-2.0",
+	"github.com/BurntSushi/toml":            "MIT",
+	"github.com/anthonynsimon/bild":         "MIT",
+	"github.com/atotto/clipboard":           "BSD-3-Clause",
+	"github.com/charmbracelet/colorprofile": "MIT",
+	"github.com/charmbracelet/ultraviolet":  "MIT",
+	"github.com/charmbracelet/x/ansi":       "MIT",
+	"github.com/charmbracelet/x/term":       "MIT",
+	"github.com/charmbracelet/x/termios":    "MIT",
+	"github.com/charmbracelet/x/windows":    "MIT",
+	"github.com/clipperhouse/displaywidth":  "MIT",
+	"github.com/clipperhouse/uax29/v2":      "MIT",
+	"github.com/fsnotify/fsnotify":          "BSD-3-Clause",
+	"github.com/fyne-io/image":              "BSD-3-Clause",
+	"github.com/fyne-io/oksvg":              "BSD-3-Clause",
+	"github.com/go-gl/gl":                   "MIT",
+	"github.com/go-gl/glfw/v3.4/glfw":       "BSD-3-Clause",
+	"github.com/go-text/render":             "Unlicense OR BSD-3-Clause",
+	"github.com/go-text/typesetting":        "Unlicense OR BSD-3-Clause",
+	"github.com/godbus/dbus/v5":             "BSD-2-Clause",
+	"github.com/jeandeaual/go-locale":       "MIT",
+	"github.com/jsummers/gobmp":             "MIT",
+	"github.com/lucasb-eyer/go-colorful":    "MIT",
+	"github.com/mattn/go-runewidth":         "MIT",
+	"github.com/nfnt/resize":                "ISC",
+	"github.com/muesli/cancelreader":        "MIT",
+	"github.com/nicksnyder/go-i18n/v2":      "MIT",
+	"github.com/rivo/uniseg":                "MIT",
+	"github.com/rymdport/portal":            "Apache-2.0",
+	"github.com/srwiley/oksvg":              "BSD-3-Clause",
+	"github.com/srwiley/rasterx":            "BSD-3-Clause",
+	"github.com/xo/terminfo":                "MIT",
+	"github.com/yuin/goldmark":              "MIT",
+	"golang.org/x/image":                    "BSD-3-Clause",
+	"golang.org/x/net":                      "BSD-3-Clause",
+	"golang.org/x/sync":                     "BSD-3-Clause",
+	"golang.org/x/sys":                      "BSD-3-Clause",
+	"golang.org/x/text":                     "BSD-3-Clause",
 }
 
 // linked returns the modules linked into the packages of this module on the platform.
@@ -78,7 +94,7 @@ func TestLicenses(t *testing.T) {
 	all := map[string]bool{}
 	for _, target := range targets {
 		for _, module := range linked(t, target) {
-			if own[module] {
+			if own[module] || all[module] {
 				continue
 			}
 			all[module] = true

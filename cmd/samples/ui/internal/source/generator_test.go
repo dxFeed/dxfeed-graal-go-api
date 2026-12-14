@@ -10,6 +10,7 @@ import (
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
 )
 
 func TestGeneratorSeries(t *testing.T) {
@@ -53,8 +54,20 @@ func TestGeneratorSeries(t *testing.T) {
 
 func TestGeneratorTrades(t *testing.T) {
 	g := newGenerator(nil)
-	g.added(eventcodes.TimeAndSale, []osub.Symbol{osub.String("T")})
-	if events := g.tick(1); len(events) != 1 {
+	const now = 1_000_000
+	history := g.addTrades("T", now)
+	if len(history) != tradeHistory {
+		t.Fatalf("%d trades of history; want %d", len(history), tradeHistory)
+	}
+	for i, e := range history {
+		if at := e.(*timeandsale.TimeAndSale).Time(); at >= now || i > 0 && at <= history[i-1].(*timeandsale.TimeAndSale).Time() {
+			t.Fatalf("trade %d of the history at %d is not before now and after the previous one", i, at)
+		}
+	}
+	if g.addTrades("T", now) != nil {
+		t.Error("a subscribed symbol got the history again")
+	}
+	if events := g.tick(now); len(events) != 1 {
 		t.Fatalf("a tick returned %d events; want a trade", len(events))
 	}
 	g.removed(eventcodes.TimeAndSale, []osub.Symbol{osub.String("T")})
