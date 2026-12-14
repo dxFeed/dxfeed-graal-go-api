@@ -5,6 +5,39 @@ Each version lists one item per Jira ticket. Changes merged since the last relea
 
 Versions before v0.4.0 were tagged without the `v` prefix, so Go tools see them only as pseudo-versions.
 
+## v1.3.0
+
+* **\[MDAPI-701]\[GO]** `TimeAndSale`, `Trade` and `TradeETH` (and `NuamTimeAndSale`, `NuamTrade`) have the trade ID:
+  `TradeId` and `SetTradeId`, as in the Java API. It is received from and published to the feed, and `String()` shows
+  it after the exchange code.
+* **\[MDAPI-702]\[GO]** The order sources of QDS 3.359 are predefined, as in the Java API: the unitary `Composite()`,
+  `Regional()` and `Aggregate()`, and ARCA/arca, BOSS/boss, CEDX/cedx, EDX/edx, IGC/igc, MOON/moon, NEO/neo,
+  NUAM/nuam, OCEA/ocea, OTCM/otcm, pink, bzx and dex. `IsSpecialSourceId` covers the IDs 1 to 9.
+* **\[MDAPI-703]\[GO]** `api.Shutdown()` stops the SDK at the end of a program: it deactivates all listeners and event
+  queues, then closes all endpoints and waits for them; `api.CloseAllAndAwaitTermination()` closes all endpoints and
+  waits without stopping the listeners. After `Shutdown`, new endpoints, listeners, event queues and login handlers
+  return `api.ErrShutdown`.
+* **\[MDAPI-704]\[GO]** `model.OrderBookModel` is the order book of a symbol as the Java `OrderBookModel` builds it:
+  the composite, regional, aggregate and individual orders chosen by a filter (`GetFilter`, `SetFilter`), the lot
+  size (`GetLotSize`, `SetLotSize`), the snapshots of the buy and sell orders (`GetBuyOrders`, `GetSellOrders`), a
+  listener of changes, `Attach`, `Detach`, `Clear` and `Close`. Its methods may be called from any goroutine.
+  * The new `order-book-model` sample prints the book with a filter; it runs offline.
+* **\[MDAPI-721]\[GO]** `model.IndexedEventModel[E]` and `model.TimeSeriesEventModel[E]` keep the list of the events
+  of a symbol as the Java models of the same names: the indexed events ordered by source and index, the time series
+  events from a time ordered by time, with a size limit (`GetSizeLimit`, `SetSizeLimit`), the from time of time series
+  (`GetFromTime`, `SetFromTime`), a snapshot of the list (`GetEvents`), a listener of changes, `Attach`, `Detach`,
+  `Clear` and `Close`. Their methods may be called from any goroutine. The symbol of candles is a candle symbol.
+  * The new `indexed-event-model` and `time-series-event-model` samples print the orders and the candles of a symbol;
+    they run offline.
+* **\[MDAPI-752]\[GO]** New samples with a user interface, as the Java `DXFeedCandleChart` and `DXFeedTimeAndSales`
+  samples: they run offline by default and connect to a feed with `-address`.
+  * `candle-chart` shows the candles of a symbol in a window: daily candles of the last year or 15-minute candles of
+    the last 5 days from `TimeSeriesEventModel`, updated live, with the description of the instrument.
+  * `time-and-sales` shows the last trades of a symbol in a table from `IndexedEventModel`, newest first, with the
+    description of the instrument; `time-and-sales-tui` shows the same table in a terminal.
+  * The samples with a user interface are a Go module of their own, `cmd/samples/ui`, with Fyne (BSD-3-Clause) and
+    Bubble Tea (MIT); the API module gets none of their dependencies.
+
 ## v1.2.0
 
 * **\[MDAPI-640]\[GO]** Faster event receive
