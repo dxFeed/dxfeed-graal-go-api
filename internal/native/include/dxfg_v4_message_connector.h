@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The message connectors of an endpoint: their state, addresses and statistics (see the group
+ * @brief The message connectors of an endpoint: their state, addresses, statistics and control (see the group
  * @ref V4_MessageConnector).
  */
 
@@ -19,7 +19,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_MessageConnector Message connectors (v4)
- *  @brief The message connectors of an endpoint: their state, addresses and statistics.
+ *  @brief The message connectors of an endpoint: their state, addresses, statistics and control.
  *
  *  An endpoint connected with dxfg_v4_DXEndpoint_connect() has one message connector per address of the address
  *  string (e.g. two for `(host1:7300)(host2:7300)`): a client socket connector for `host:port`, a server socket
@@ -43,6 +43,20 @@ extern "C" {
  *  dxfg_v4_message_connector_list_release(); dxfg_v4_JavaObjectHandler_clone() keeps a connector of a list after the
  *  list is released. The handles and the lists can be released in any order, also after the endpoint is closed.
  *
+ *  The control functions (since 3.21.0) start, stop, restart and reconnect one connector through its handle and read
+ *  and set its reconnect delay: dxfg_v4_MessageConnector_start(), dxfg_v4_MessageConnector_stop(),
+ *  dxfg_v4_MessageConnector_stopAndWait(), dxfg_v4_MessageConnector_restart(), dxfg_v4_MessageConnector_reconnect(),
+ *  dxfg_v4_MessageConnector_getReconnectDelay() and dxfg_v4_MessageConnector_setReconnectDelay(). They act on the
+ *  connector only. The endpoint keeps a stopped connector in its list with its address, and the state of the endpoint
+ *  follows its connectors: with all its connectors stopped it is #DXFG_ENDPOINT_STATE_NOT_CONNECTED, with one connected
+ *  again #DXFG_ENDPOINT_STATE_CONNECTED. A stopped connector starts again only through its handle, with
+ *  dxfg_v4_MessageConnector_start(), dxfg_v4_MessageConnector_restart() or dxfg_v4_MessageConnector_reconnect(). The
+ *  functions of the endpoint leave it stopped: dxfg_v4_DXEndpoint_reconnect() reconnects the started connectors only,
+ *  and dxfg_v4_DXEndpoint_connect() to the same address does nothing, even with all the connectors stopped. A
+ *  connector closed by its endpoint (a connect to another address, dxfg_v4_DXEndpoint_disconnect(),
+ *  dxfg_v4_DXEndpoint_close()) cannot be started again: the control functions succeed on it and change nothing but
+ *  the reconnect delay. #DXFG_V4_FEATURE_MESSAGE_CONNECTOR_CONTROL reports these functions.
+ *
  *  A listener (dxfg_v4_MessageConnectorListener_new(), experimental) added to an endpoint with
  *  dxfg_v4_DXEndpoint_addMessageConnectorListener() is called after the state changes of its connectors, also of the
  *  connectors that a later connect creates.
@@ -57,7 +71,8 @@ extern "C" {
  *
  *  #DXFG_V4_FEATURE_MESSAGE_CONNECTORS reports the functions of the group except the connection errors, which
  *  #DXFG_V4_FEATURE_CONNECTION_ERRORS reports, and the I/O statistics (dxfg_v4_MessageConnector_getIoStatistics(),
- *  since 3.18.0), which #DXFG_V4_FEATURE_MESSAGE_CONNECTOR_IO_STATISTICS reports.
+ *  since 3.18.0), which #DXFG_V4_FEATURE_MESSAGE_CONNECTOR_IO_STATISTICS reports, and the control functions (since
+ *  3.21.0), which #DXFG_V4_FEATURE_MESSAGE_CONNECTOR_CONTROL reports.
  *
  *  Java: `com.devexperts.qd.qtp.MessageConnector` of `com.dxfeed.api.impl.DXEndpointImpl.getQDEndpoint()`.
  *  @{
@@ -336,12 +351,13 @@ int32_t dxfg_v4_MessageConnector_getKind(graal_isolatethread_t *thread, dxfg_v4_
                                          DXFG_OUT int32_t *kind);
 
 /**
- * @brief Returns the address a message connector was configured with (e.g. `127.0.0.1:7300`), the user and the
- * password masked as in QD's log.
+ * @brief Returns the address a message connector was configured with (e.g. `127.0.0.1:7300`), the credentials masked
+ * as in the texts of an exception (see dxfg_exception_t). Before 3.21.0 only the user and the password were masked, as
+ * in QD's log.
  *
  * A server socket connector of the address `:7400` returns `*:7400`.
  *
- * Java: `MessageConnector.getAddress()`, `LogUtil.hideCredentials(Object)`.
+ * Java: `MessageConnector.getAddress()`, `LogUtil.hideCredentials(Object)` and the masking of the SDK.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] connector The connector; must not be NULL.
@@ -406,6 +422,136 @@ int32_t dxfg_v4_MessageConnector_getState(graal_isolatethread_t *thread, dxfg_v4
  */
 int32_t dxfg_v4_MessageConnector_isActive(graal_isolatethread_t *thread, dxfg_v4_message_connector_t *connector,
                                           DXFG_OUT int32_t *active);
+
+/**
+ * @brief Starts a stopped message connector: it connects (a client) or listens (a server) again, with the address
+ * and the settings it had.
+ *
+ * A started connector does not change. A connector that its endpoint closed (see the group @ref V4_MessageConnector)
+ * stays stopped, and the call succeeds.
+ *
+ * Java: `MessageConnector.start()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] connector The connector; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_MessageConnector_start(graal_isolatethread_t *thread, dxfg_v4_message_connector_t *connector);
+
+/**
+ * @brief Stops a message connector: it closes its connections (a server also stops listening) and does not reconnect
+ * until it is started again. The call does not wait for the threads of the connector to end; to wait for them, call
+ * dxfg_v4_MessageConnector_stopAndWait() instead of this function, not after it.
+ *
+ * The endpoint keeps the stopped connector in its list; dxfg_v4_DXEndpoint_reconnect() and a
+ * dxfg_v4_DXEndpoint_connect() to the same address leave it stopped. A stopped connector does not change.
+ *
+ * Java: `MessageConnector.stop()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] connector The connector; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_MessageConnector_stop(graal_isolatethread_t *thread, dxfg_v4_message_connector_t *connector);
+
+/**
+ * @brief Stops a message connector as dxfg_v4_MessageConnector_stop() does and waits until the threads of the
+ * connector that read and write its connections end.
+ *
+ * It waits only when the call itself stops a started connector. On a connector that is stopped already (by
+ * dxfg_v4_MessageConnector_stop(), by a call on another thread or by its endpoint) it returns at once, while the
+ * threads of the connector may still be ending.
+ *
+ * It may be called from the function of a connector listener (dxfg_v4_message_connector_listener_func): it returns
+ * there too, but the later listener calls of the isolate and dxfg_v4_system_shutdown() wait until it returns. It must
+ * not be called from a function that runs on a thread of the connector or that such a thread waits for, e.g. the
+ * function of a login handler (dxfg_v4_login_handler_func): the call would never return.
+ *
+ * If the waiting thread is interrupted (a Java interrupt), the call fails with `java.lang.InterruptedException`; the
+ * connector is stopped then, and the thread keeps its interrupt status.
+ *
+ * Java: `MessageConnector.stopAndWait()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] connector The connector; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_MessageConnector_stopAndWait(graal_isolatethread_t *thread, dxfg_v4_message_connector_t *connector);
+
+/**
+ * @brief Restarts a message connector: stops it and starts it again, so its connections are closed and opened anew. A
+ * stopped connector is started.
+ *
+ * Java: `MessageConnector.restart()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] connector The connector; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_MessageConnector_restart(graal_isolatethread_t *thread, dxfg_v4_message_connector_t *connector);
+
+/**
+ * @brief Reconnects a message connector: closes its connections and connects again. A stopped connector is started.
+ *
+ * Unlike dxfg_v4_DXEndpoint_reconnect(), which reconnects the started connectors of the endpoint only, it acts on the
+ * one connector, also a stopped one.
+ *
+ * Java: `MessageConnector.reconnect()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] connector The connector; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_MessageConnector_reconnect(graal_isolatethread_t *thread, dxfg_v4_message_connector_t *connector);
+
+/**
+ * @brief Returns the reconnect delay of a message connector: the minimum time, in milliseconds, between the starts of
+ * two connects, after a failed connect or a dropped connection.
+ *
+ * QD waits for the rest of the delay, extended randomly up to twice, so that clients do not reconnect all at once. A
+ * connection that lasted longer than the delay is connected again without a pause.
+ *
+ * Java: `MessageConnector.getReconnectDelay()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] connector The connector; must not be NULL.
+ * @param[out] delay The pointer to the variable that receives the delay in milliseconds; must not be NULL. It is
+ * written on success only.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_MessageConnector_getReconnectDelay(graal_isolatethread_t *thread,
+                                                   dxfg_v4_message_connector_t *connector, DXFG_OUT int64_t *delay);
+
+/**
+ * @brief Sets the reconnect delay of a message connector (see dxfg_v4_MessageConnector_getReconnectDelay()).
+ *
+ * A new delay restarts a started connector, as QD does on a change of its settings, so its connections are closed and
+ * opened anew; the same delay changes nothing. A negative delay fails with `java.lang.IllegalArgumentException` and
+ * changes nothing.
+ *
+ * Java: `MessageConnector.setReconnectDelay(long)`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] connector The connector; must not be NULL.
+ * @param[in] delay The delay in milliseconds; must not be negative.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_MessageConnector_setReconnectDelay(graal_isolatethread_t *thread,
+                                                   dxfg_v4_message_connector_t *connector, int64_t delay);
 
 /**
  * @brief Returns the number of the open connections of a message connector: those of a client socket connector
@@ -550,8 +696,9 @@ int32_t dxfg_v4_DXEndpoint_addMessageConnectorListener(graal_isolatethread_t *th
 /**
  * @brief Removes a listener of the state changes of the message connectors from an endpoint.
  *
- * Removing a listener that is not added is no error. A call of the function that is already running finishes; to wait
- * until no call runs, release the listener.
+ * Removing a listener that is not added is no error. The function does not wait: a call of the listener that is already
+ * running finishes, and a state change whose delivery to the listeners of the endpoint is in progress may still reach
+ * it after the function returns. To wait until no call runs and none comes, release the listener.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] endpoint The endpoint; must not be NULL.

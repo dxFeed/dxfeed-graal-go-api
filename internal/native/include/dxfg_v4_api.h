@@ -30,6 +30,7 @@
 #include "dxfg_v4_orcs.h"
 #include "dxfg_v4_publisher.h"
 #include "dxfg_v4_qds.h"
+#include "dxfg_v4_qtp_writer.h"
 #include "dxfg_v4_schedule.h"
 #include "dxfg_v4_subscription.h"
 #include "dxfg_v4_subscription_controller.h"

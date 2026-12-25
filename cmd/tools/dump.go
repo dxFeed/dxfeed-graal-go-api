@@ -93,8 +93,7 @@ type tapeWriter struct {
 
 func newTapeWriter(file string, properties map[string]string) (*tapeWriter, error) {
 	// The tape connector receives the events only with the wildcard subscription, so the wildcard is on unless -p
-	// turns it off, as in the tools of the C++ API: this endpoint takes only these properties, not the system property
-	// of the tools.
+	// turns it off, as in the tools of the C++ API.
 	tapeProperties := map[string]string{"dxfeed.wildcard.enable": "true"}
 	for key, value := range properties {
 		tapeProperties[key] = value

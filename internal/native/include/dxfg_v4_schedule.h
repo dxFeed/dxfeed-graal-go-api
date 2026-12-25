@@ -186,7 +186,8 @@ typedef int32_t (*dxfg_v4_session_filter_user_data_function)(graal_isolatethread
  * The filter is a plain Java object, not a listener: neither the release of its handle nor
  * dxfg_v4_NativeListener_deactivateAll() stops the calls of the function. The function pointer and the user data must
  * stay valid while Java can still call the filter, which may outlive the handle (for example while a search function
- * that got the filter runs on another thread).
+ * that got the filter runs on another thread). Use dxfg_v4_DayFilter_newWithListener() for a filter whose function can
+ * be stopped.
  *
  * Java: `new DayFilter(int, Boolean, Boolean, Boolean)` with `DayFilter.accept(Day)` overridden to return
  * `super.accept(day)` and then the result of `filter`.
@@ -222,7 +223,8 @@ int32_t dxfg_v4_DayFilter_newWithUserData(graal_isolatethread_t *thread, int32_t
  * The filter is a plain Java object, not a listener: neither the release of its handle nor
  * dxfg_v4_NativeListener_deactivateAll() stops the calls of the function. The function pointer and the user data must
  * stay valid while Java can still call the filter, which may outlive the handle (for example while a search function
- * that got the filter runs on another thread).
+ * that got the filter runs on another thread). Use dxfg_v4_SessionFilter_newWithListener() for a filter whose function
+ * can be stopped.
  *
  * Java: `new SessionFilter(SessionType, Boolean)` with `SessionFilter.accept(Session)` overridden to return
  * `super.accept(session)` and then the result of `filter`.
@@ -242,6 +244,133 @@ int32_t dxfg_v4_DayFilter_newWithUserData(graal_isolatethread_t *thread, int32_t
  */
 int32_t dxfg_v4_SessionFilter_newWithUserData(graal_isolatethread_t *thread, int32_t type, int32_t trading,
                                               dxfg_v4_session_filter_user_data_function filter, void *userData,
+                                              DXFG_OUT dxfg_v4_session_filter_t **sessionFilter);
+
+/**
+ * @brief The handle of a day filter listener (dxfg_v4_DayFilterListener_new()).
+ *
+ * Pass `&listener->handler` to dxfg_v4_NativeListener_deactivate() and dxfg_v4_JavaObjectHandler_release().
+ * @since 3.21.0
+ */
+typedef struct dxfg_v4_day_filter_listener_t {
+    /** The handle of the Java object. */
+    dxfg_java_object_handler handler;
+} dxfg_v4_day_filter_listener_t;
+
+/**
+ * @brief The handle of a session filter listener (dxfg_v4_SessionFilterListener_new()).
+ *
+ * Pass `&listener->handler` to dxfg_v4_NativeListener_deactivate() and dxfg_v4_JavaObjectHandler_release().
+ * @since 3.21.0
+ */
+typedef struct dxfg_v4_session_filter_listener_t {
+    /** The handle of the Java object. */
+    dxfg_java_object_handler handler;
+} dxfg_v4_session_filter_listener_t;
+
+/**
+ * @brief Creates a day filter listener: the function with user data of the day filters made by
+ * dxfg_v4_DayFilter_newWithListener(), which can be stopped.
+ *
+ * The function is called as for dxfg_v4_DayFilter_newWithUserData() (see dxfg_v4_day_filter_user_data_function; the
+ * user data is the one given here). Deactivating the listener with dxfg_v4_NativeListener_deactivate() or releasing its
+ * last handle with dxfg_v4_JavaObjectHandler_release() stops the calls and waits for a call of the function in progress
+ * on another thread: after it returns, the function is not running and is never called again, so the user data can be
+ * freed. Deactivating it from inside its own function is allowed (the deactivation does not wait for that call). Do not
+ * hold the locks that the function may take while deactivating the listener: it may deadlock.
+ * dxfg_v4_NativeListener_deactivateAll() and dxfg_v4_system_shutdown() deactivate the listener as well.
+ *
+ * A filter whose listener is deactivated does not reject the days: a search that uses it fails with
+ * #DXFG_EXECUTE_FAIL and an `IllegalStateException`, so it never skips days silently. The release of a filter does
+ * not deactivate its listener; the listener serves all the filters made with it.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The function that tests a day; must not be NULL.
+ * @param[in] userData The user data passed to `filter`, may be NULL. It must stay valid until the listener is
+ * deactivated.
+ * @param[out] listener The pointer to the variable that receives the listener (release its handle with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL. It is written on success only.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_DayFilterListener_new(graal_isolatethread_t *thread, dxfg_v4_day_filter_user_data_function filter,
+                                      void *userData, DXFG_OUT dxfg_v4_day_filter_listener_t **listener);
+
+/**
+ * @brief Creates a session filter listener: the function with user data of the session filters made by
+ * dxfg_v4_SessionFilter_newWithListener(), which can be stopped.
+ *
+ * As dxfg_v4_DayFilterListener_new(), for the sessions: the function is called as for
+ * dxfg_v4_SessionFilter_newWithUserData() (see dxfg_v4_session_filter_user_data_function), deactivating the listener
+ * or releasing its last handle stops the calls and waits for a call in progress on another thread, and a search with a
+ * filter whose listener is deactivated fails with #DXFG_EXECUTE_FAIL and an `IllegalStateException`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The function that tests a session; must not be NULL.
+ * @param[in] userData The user data passed to `filter`, may be NULL. It must stay valid until the listener is
+ * deactivated.
+ * @param[out] listener The pointer to the variable that receives the listener (release its handle with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL. It is written on success only.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_SessionFilterListener_new(graal_isolatethread_t *thread,
+                                          dxfg_v4_session_filter_user_data_function filter, void *userData,
+                                          DXFG_OUT dxfg_v4_session_filter_listener_t **listener);
+
+/**
+ * Creates a day filter with the conditions of the Java constructor and the function of a day filter listener, which
+ * can be stopped.
+ *
+ * As dxfg_v4_DayFilter_newWithUserData(), but the function and the user data are the ones of the listener (see
+ * dxfg_v4_DayFilterListener_new()): deactivating the listener stops the calls of the function, and a search with the
+ * filter fails afterwards. The filter keeps the listener; the release of the filter does not deactivate it. A filter
+ * made with a listener that is already deactivated is created, and every search that calls it fails.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] dayOfWeekMask The bit mask of the accepted days of the week, as for dxfg_v4_DayFilter_newWithUserData().
+ * @param[in] holiday 1 to accept holidays only, 0 to accept the other days only, #DXFG_V4_FILTER_ANY for any day.
+ * @param[in] shortDay 1 to accept short days only, 0 to accept the other days only, #DXFG_V4_FILTER_ANY for any day.
+ * @param[in] trading 1 to accept trading days only, 0 to accept the non-trading days only, #DXFG_V4_FILTER_ANY for
+ * any day.
+ * @param[in] listener The listener; must not be NULL. The caller keeps the handle.
+ * @param[out] dayFilter The pointer to the variable that receives the new day filter (release it with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error (also
+ * when `holiday`, `shortDay` or `trading` is not -1, 0 or 1, or `listener` is not a listener created by
+ * dxfg_v4_DayFilterListener_new(): `IllegalArgumentException`). Use dxfg_v4_get_and_clear_thread_exception() to
+ * determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_DayFilter_newWithListener(graal_isolatethread_t *thread, int32_t dayOfWeekMask, int32_t holiday,
+                                          int32_t shortDay, int32_t trading, dxfg_v4_day_filter_listener_t *listener,
+                                          DXFG_OUT dxfg_v4_day_filter_t **dayFilter);
+
+/**
+ * Creates a session filter with the conditions of the Java constructor and the function of a session filter listener,
+ * which can be stopped.
+ *
+ * As dxfg_v4_SessionFilter_newWithUserData(), but the function and the user data are the ones of the listener (see
+ * dxfg_v4_SessionFilterListener_new()): deactivating the listener stops the calls of the function, and a search with
+ * the filter fails afterwards. The filter keeps the listener; the release of the filter does not deactivate it.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] type The accepted session type, a value of #dxfg_session_type_t, or #DXFG_V4_FILTER_ANY for any type.
+ * @param[in] trading 1 to accept trading sessions only, 0 to accept the non-trading sessions only,
+ * #DXFG_V4_FILTER_ANY for any session.
+ * @param[in] listener The listener; must not be NULL. The caller keeps the handle.
+ * @param[out] sessionFilter The pointer to the variable that receives the new session filter (release it with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error (also
+ * when `type` is neither -1 nor a value of #dxfg_session_type_t, `trading` is not -1, 0 or 1, or `listener` is not a
+ * listener created by dxfg_v4_SessionFilterListener_new(): `IllegalArgumentException`). Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_SessionFilter_newWithListener(graal_isolatethread_t *thread, int32_t type, int32_t trading,
+                                              dxfg_v4_session_filter_listener_t *listener,
                                               DXFG_OUT dxfg_v4_session_filter_t **sessionFilter);
 
 /**

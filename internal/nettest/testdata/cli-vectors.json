@@ -1,6 +1,6 @@
 {
   "spec_version": "nettest/1",
-  "about": "Command lines of the NetTest specification (section 'Command line'): args after the tool name. exit 0 entries are checked on the parser without a run: settings are the values it must give, named as in the config of the summary file (side, address, symbols, ...; null is absent), and stdout_contains is a line of the output of --help. exit 2 entries: error is the exact text after '<tool>: ' on the first line of stderr, error_prefix its start; without either only the exit code counts. requires: optional features the entry needs (isolate, legacy, quote, delivery) or their absence (!isolate); a feature that a tool does not know is one it does not have. section: cli, roles, consumer, summary or metrics.",
+  "about": "Command lines of the NetTest specification (section 'Command line'): args after the tool name. exit 0 entries are checked on the parser without a run: settings are the values it must give, named as in the config of the summary file (side, address, symbols, ...; null is absent), and stdout_contains is a line of the output of --help. exit 2 entries: error is the exact text after '<tool>: ' on the first line of stderr, error_prefix its start; without either only the exit code counts. requires: optional features the entry needs (isolate, legacy, quote, delivery, native) or their absence (!isolate); a feature that a tool does not know is one it does not have. section: cli, roles, consumer, summary or metrics.",
   "vectors": [
     {
       "section": "cli",
@@ -1475,6 +1475,175 @@
       "exit": 2,
       "requires": [
         "!delivery"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--native"
+      ],
+      "exit": 0,
+      "settings": {
+        "side": "producer",
+        "address": ":7001",
+        "publisher": "native"
+      },
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        "(127.0.0.1:7001)(127.0.0.1:7002)",
+        "-S",
+        "100",
+        "--native",
+        "-C",
+        "2"
+      ],
+      "exit": 0,
+      "settings": {
+        "address": "(127.0.0.1:7001)(127.0.0.1:7002)",
+        "instances": 2,
+        "publisher": "native"
+      },
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100"
+      ],
+      "exit": 0,
+      "settings": {
+        "publisher": "endpoint"
+      },
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100"
+      ],
+      "exit": 0,
+      "settings": {
+        "publisher": null
+      },
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--native",
+        "-C",
+        "2"
+      ],
+      "exit": 2,
+      "error": "-C 2 cannot be used with the server address ':7001': every instance would bind the same port",
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        "(127.0.0.1:7001)(:7002)",
+        "-S",
+        "100",
+        "--native",
+        "-C",
+        "2"
+      ],
+      "exit": 2,
+      "error": "-C 2 cannot be used with the server address '(127.0.0.1:7001)(:7002)': every instance would bind the same port",
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--native",
+        "--legacy"
+      ],
+      "exit": 2,
+      "error": "--legacy cannot be used with --native: the native writer has no endpoint",
+      "requires": [
+        "native",
+        "legacy"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--native",
+        "--role",
+        "PUBLISHER"
+      ],
+      "exit": 2,
+      "error": "--role cannot be used with --native: the native writer has no endpoint",
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "c",
+        "127.0.0.1:7001",
+        "-S",
+        "100",
+        "--native"
+      ],
+      "exit": 2,
+      "error": "--native is an option of the mode p",
+      "requires": [
+        "native"
+      ]
+    },
+    {
+      "section": "cli",
+      "args": [
+        "p",
+        ":7001",
+        "-S",
+        "100",
+        "--native"
+      ],
+      "exit": 2,
+      "requires": [
+        "!native"
       ]
     }
   ]

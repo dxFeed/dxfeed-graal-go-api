@@ -78,7 +78,10 @@ int32_t dxfg_v4_system_release_property(graal_isolatethread_t *thread, const cha
  *
  * It includes the default endpoints of dxfg_v4_DXEndpoint_getInstance(), dxfg_v4_DXFeed_getInstance(),
  * dxfg_v4_DXPublisher_getInstance() and dxfg_v4_OnDemandService_getInstance(). The handles of the objects stay valid
- * and must be released as usual.
+ * and must be released as usual. Since 3.21.0 the function first cancels the history requests
+ * (dxfg_v4_HistoryEndpoint_getTimeSeriesPromise()) and the reads of instrument profiles
+ * (dxfg_v4_InstrumentProfileReader_readFromFilePromise() and its variants) in flight, which closes their connections,
+ * and stops the threads of the default pools of these requests; a later request starts its pool again.
  *
  * Call it before graal_tear_down_isolate() (or before the process exits): the threads of an open endpoint
  * ("DXEndpoint-DXExecutorThread-N", etc.) do not stop on `Thread.interrupt()`, so graal_tear_down_isolate()
@@ -89,8 +92,8 @@ int32_t dxfg_v4_system_release_property(graal_isolatethread_t *thread, const cha
  * The function blocks the calling thread until the endpoints are terminated: do not call it from a listener of an
  * endpoint, it would wait for the notification that is calling it. The endpoints and connections created after the
  * call are not closed by it. The function is a function of the SDK: there is no QD method that it calls. For an
- * endpoint with the executor of dxfg_v4_ExecutorBaseOnConcurrentLinkedQueue_new(), it runs the tasks of that executor on
- * the calling thread while it waits, as dxfg_v4_DXEndpoint_closeAndAwaitTermination() does.
+ * endpoint with the executor of dxfg_v4_ExecutorBaseOnConcurrentLinkedQueue_new(), it runs the tasks of that executor
+ * on the calling thread while it waits, as dxfg_v4_DXEndpoint_closeAndAwaitTermination() does.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error (also if
@@ -113,13 +116,15 @@ int32_t dxfg_v4_system_close_all_and_await_termination(graal_isolatethread_t *th
  * the instrument profile connections created since the previous one and waits for those endpoints; with nothing to
  * close, it returns #DXFG_EXECUTE_SUCCESSFULLY at once.
  *
- * Only the listeners of the `dxfg_*Listener_new` functions are stopped. These callbacks are not listeners and are still
- * called after the function returns: the handlers of dxfg_v4_Promise_whenDone() and dxfg_v4_Promise_whenDoneAsync()
- * when a promise completes, the functions of dxfg_v4_Object_finalize() when an object is collected, and the filters of
- * dxfg_v4_DayFilter_new(), dxfg_v4_DayFilter_newWithUserData(), dxfg_v4_SessionFilter_new() and
- * dxfg_v4_SessionFilter_newWithUserData() when a search uses them. Keep their user data until they cannot be called
- * anymore: a promise handler or a finalizer until it has run (it runs once) or the isolate is torn down, a filter until
- * its last handle is released.
+ * Only the listeners of the `dxfg_*Listener_new` functions and dxfg_v4_PromiseHandler_new() are stopped, including the
+ * stoppable promise handlers, finalizers and filters of dxfg_v4_PromiseHandler_new(), dxfg_v4_FinalizeListener_new(),
+ * dxfg_v4_DayFilterListener_new() and dxfg_v4_SessionFilterListener_new(). These callbacks are not listeners and are
+ * still called after the function returns: the handlers of dxfg_v4_Promise_whenDone() and
+ * dxfg_v4_Promise_whenDoneAsync() when a promise completes, the functions of dxfg_v4_Object_finalize() when an object
+ * is collected, and the filters of dxfg_v4_DayFilter_new(), dxfg_v4_DayFilter_newWithUserData(),
+ * dxfg_v4_SessionFilter_new() and dxfg_v4_SessionFilter_newWithUserData() when a search uses them. Keep their user
+ * data until they cannot be called anymore: a promise handler or a finalizer until it has run (it runs once) or the
+ * isolate is torn down, a filter until its last handle is released.
  *
  * The function acts on the isolate of `thread` only. Another isolate of the process keeps its listeners and endpoints,
  * and a new isolate created afterwards works from the start, also after graal_tear_down_isolate() of this one. The
@@ -247,16 +252,53 @@ int32_t dxfg_v4_system_shutdown(graal_isolatethread_t *thread);
 #define DXFG_V4_FEATURE_BUILD_INFO "build_info"
 
 /**
- * @brief The name of the feature "tape writer" (dxfg_v4_tape.h: dxfg_v4_tape_writer_open(),
- * dxfg_v4_tape_writer_write_batch() and the other functions of the group @ref V4_Tape) for
- * dxfg_v4_system_is_feature_supported().
+ * @brief The name of the feature "tape writer" (dxfg_v4_qtp_writer.h: dxfg_v4_qtp_writer_open(),
+ * dxfg_v4_qtp_writer_write_batch() and the other functions of the group @ref V4_Qtp, and the deprecated group
+ * @ref V4_Tape) for dxfg_v4_system_is_feature_supported().
  *
- * The tape writer needs no isolate: dxfg_v4_tape_is_available() gives the same answer without one. The iOS builds of
- * the library have no writer and do not report the feature.
+ * The writer needs no isolate: dxfg_v4_qtp_is_available() gives the same answer without one. Every build of the
+ * library has the writer, the iOS ones included.
  * @experimental
  * @since 3.20.0
  */
 #define DXFG_V4_FEATURE_TAPE_WRITER "tape_writer"
+
+/**
+ * @brief The name of the feature "message connector control" (dxfg_v4_message_connector.h:
+ * dxfg_v4_MessageConnector_start(), dxfg_v4_MessageConnector_stop(), dxfg_v4_MessageConnector_stopAndWait(),
+ * dxfg_v4_MessageConnector_restart(), dxfg_v4_MessageConnector_reconnect(),
+ * dxfg_v4_MessageConnector_getReconnectDelay(), dxfg_v4_MessageConnector_setReconnectDelay()) for
+ * dxfg_v4_system_is_feature_supported().
+ * @since 3.21.0
+ */
+#define DXFG_V4_FEATURE_MESSAGE_CONNECTOR_CONTROL "message_connector_control"
+
+/**
+ * @brief The name of the feature "ORCS request timeouts" (dxfg_v4_orcs.h:
+ * dxfg_v4_PriceLevelService_setRequestSendingTimeout(), dxfg_v4_PriceLevelService_setRequestRunningTimeout()) for
+ * dxfg_v4_system_is_feature_supported().
+ *
+ * With it dxfg_v4_PriceLevelService_close() also cancels the requests in progress.
+ * @since 3.21.0
+ */
+#define DXFG_V4_FEATURE_ORCS_REQUEST_TIMEOUTS "orcs_request_timeouts"
+
+/**
+ * @brief The name of the feature "IPF symbol filter" (dxfg_v4_ipf.h: dxfg_v4_IPFSymbolFilter_create() and the other
+ * functions of #dxfg_v4_ipf_symbol_filter_t) for dxfg_v4_system_is_feature_supported().
+ * @since 3.21.0
+ */
+#define DXFG_V4_FEATURE_IPF_SYMBOL_FILTER "ipf_symbol_filter"
+
+/**
+ * @brief The name of the feature "IPF read promise" (dxfg_v4_ipf.h:
+ * dxfg_v4_InstrumentProfileReader_readFromFilePromise(),
+ * dxfg_v4_InstrumentProfileReader_readFromFileWithUserAndPasswordPromise(),
+ * dxfg_v4_InstrumentProfileReader_readFromFileWithTokenPromise(),
+ * dxfg_v4_Promise_List_InstrumentProfile_getResult()) for dxfg_v4_system_is_feature_supported().
+ * @since 3.21.0
+ */
+#define DXFG_V4_FEATURE_IPF_READ_PROMISE "ipf_read_promise"
 
 /**
  * @brief The key of dxfg_v4_system_get_build_info() for the version of QDS that the library is built with, e.g.

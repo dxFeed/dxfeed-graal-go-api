@@ -89,12 +89,14 @@ typedef struct dxfg_v4_feed_filter_listener_t {
  *
  * It is called after the filter of a tracker to which the listener is added has been updated; the tracker returns the
  * new version with dxfg_v4_DXFeedFilterTracker_getCurrentFilter(). Fast updates may come as one call. It is called on
- * a thread of the SDK that updates the filter (e.g. the thread that reloads the IPF of an `ipf[...]` expression), never
- * on the thread that adds the listener. The function may call any function of the SDK on that thread, including
+ * a thread of the SDK that updates the filter (e.g. the thread that reloads the IPF of an `ipf[...]` expression), or
+ * on the thread that updates the same filter with dxfg_v4_IPFSymbolFilter_update() or
+ * dxfg_v4_IPFSymbolFilter_forceUpdate(), before these functions return. Adding a listener never calls it. The function
+ * may call any function of the SDK on that thread, including
  * dxfg_v4_DXFeedFilterTracker_addListener() and dxfg_v4_DXFeedFilterTracker_removeListener() of its own tracker and
  * the release of its own listener; it should return quickly, since the next update waits for it.
  *
- * @param[in] thread The current GraalVM Isolate's thread (the thread of the SDK that calls the function).
+ * @param[in] thread The current GraalVM Isolate's thread (the thread that calls the function).
  * @param[in] user_data The user data given to dxfg_v4_DXFeedFilterListener_new().
  * @experimental
  * @since 3.13.0

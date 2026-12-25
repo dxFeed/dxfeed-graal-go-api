@@ -37,7 +37,7 @@ func TestGetOrder(t *testing.T) {
 	}
 }
 
-// javaOrderSources are the predefined order sources of the Java API of QDS 3.359 (OrderSource): the name, the ID and
+// javaOrderSources are the predefined order sources of the Java API of QDS 3.360 (OrderSource): the name, the ID and
 // the flags (1 Order, 2 AnalyticOrder, 4 OtcMarketsOrder, 8 SpreadOrder publishable, 16 full order book).
 var javaOrderSources = []struct {
 	name  string
@@ -108,6 +108,10 @@ var javaOrderSources = []struct {
 	{"boss", 1651471219, 1},
 	{"NEO", 5129551, 1},
 	{"neo", 7234927, 1},
+	{"TSX", 5526360, 17},
+	{"tsx", 7631736, 1},
+	{"TSXV", 1414748246, 17},
+	{"tsxv", 1953724534, 1},
 }
 
 // TestOrderSourcesMatchJava checks that the Go API predefines exactly the order sources of the Java API, with the same

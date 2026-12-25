@@ -40,6 +40,11 @@ The Java system properties configure the SDK as a whole: the logging, the dxLink
 endpoints. `api.SetSystemProperty` sets one and `api.GetSystemProperty` reads it. Some properties are read only once,
 when the SDK first needs them: set those at the start of the program, before the endpoints are created.
 
+The endpoints of all roles take the defaults of their properties, such as `dxfeed.wildcard.enable` or
+`dxfeed.aggregationPeriod`, from the system properties; before SDK 3.21.0 `api.StreamFeed`, `api.StreamPublisher` and
+`api.LocalHub` ignored them. A property set on the builder wins over the system property. The address properties do not
+connect an endpoint of these three roles.
+
 ## Isolate arguments
 
 The SDK runs in a Graal isolate that the first call of the API creates. `api.SetIsolateArguments` sets its arguments

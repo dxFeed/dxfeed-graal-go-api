@@ -11,6 +11,7 @@
 
 #include "dxfg_ipf.h"
 #include "dxfg_v4_common.h"
+#include "dxfg_v4_feed.h"
 #include "dxfg_v4_javac.h"
 
 #ifdef __cplusplus
@@ -67,6 +68,32 @@ typedef dxfg_instrument_profile2_t dxfg_v4_instrument_profile_data_t;
 typedef dxfg_instrument_profile2_list_t dxfg_v4_instrument_profile_data_list;
 
 /**
+ * @brief A handle of a Java Promise object whose result is a list of instrument profiles; release it with
+ * dxfg_v4_JavaObjectHandler_release().
+ *
+ * It is returned by dxfg_v4_InstrumentProfileReader_readFromFilePromise() and its variants. Read the result with
+ * dxfg_v4_Promise_List_InstrumentProfile_getResult().
+ * @since 3.21.0
+ */
+typedef struct dxfg_v4_promise_instrument_profiles_t {
+    /** The base structure: the promise. Pass `&promise->base` to the dxfg_v4_Promise_* functions. */
+    dxfg_v4_promise_t base;
+} dxfg_v4_promise_instrument_profiles_t;
+
+/**
+ * @brief A handle of a filter that accepts the symbols of an instrument profile source; release it with
+ * dxfg_v4_JavaObjectHandler_release().
+ *
+ * Create it with dxfg_v4_IPFSymbolFilter_create(). The functions of the filter can be called from any thread.
+ *
+ * Java: `com.dxfeed.ipf.filter.IPFSymbolFilter` of QD.
+ * @since 3.21.0
+ */
+typedef struct dxfg_v4_ipf_symbol_filter_t {
+    /** The base handle. */
+    dxfg_java_object_handler handler;
+} dxfg_v4_ipf_symbol_filter_t;
+/**
  * @brief Creates an instrument profile connection to an address that pushes the profiles into a collector.
  *
  * The address is `<host>:<port>` of a server, a URL, or a file path. The clause `[update=<period>]` can be added at the
@@ -91,6 +118,9 @@ int32_t dxfg_v4_InstrumentProfileConnection_createConnection(graal_isolatethread
  * @brief Returns the address of the connection, without the additional options given as a part of it.
  *
  * Java: `InstrumentProfileConnection.getAddress()`.
+ *
+ * Unlike the address of a message connector, it is not masked: the user and the password of a URL stay as they were
+ * given. Do not log it as is.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] connection The connection handle.
@@ -686,6 +716,132 @@ int32_t dxfg_v4_InstrumentProfileReader_readFromFileWithTokenAsHandles(
  */
 int32_t dxfg_v4_InstrumentProfileReader_resolveSourceURL(graal_isolatethread_t *thread, const char *address,
                                                          DXFG_OUT const char **url);
+
+/**
+ * @brief Starts reading the instrument profiles from an address with the given timeouts and returns the promise of the
+ * result, without blocking the calling thread.
+ *
+ * The read is the one of dxfg_v4_InstrumentProfileReader_readFromFileAsHandles(): the same addresses, compression
+ * formats and errors. It needs no reader, so the last modification time and the completeness of the source are not
+ * available. The timeouts apply to this read only: the timeouts of QD's `URLInputStream`, which the other reads use,
+ * stay as they are. The promise completes with the list of the profiles (read it with
+ * dxfg_v4_Promise_List_InstrumentProfile_getResult()), or exceptionally when the connection, the reading or the parsing
+ * fails or a timeout expires.
+ *
+ * The reads run on threads of the SDK, at most 16 at once, further reads wait for a free thread. Cancelling the promise
+ * (dxfg_v4_Promise_cancel(), also the timeout of dxfg_v4_Promise_awaitWithTimeout() or
+ * dxfg_v4_Promise_awaitWithoutException()) aborts the read: the connection is closed, the thread is freed and a result
+ * that arrives later is dropped. The cancel does not block the calling thread. It ends a read that waits for the server
+ * or reads the response at once; a read that resolves the host name or connects ends when that step ends, by the
+ * connect timeout at the latest (with no connect timeout, by the one of the system). Through a proxy, the set-up of the
+ * tunnel of an HTTPS connection ends by the timeouts. dxfg_v4_system_shutdown() cancels the reads in flight.
+ *
+ * A redirect of an HTTP source is followed within the same protocol; the credentials are not sent to another host or
+ * port. A handler added by dxfg_v4_Promise_whenDone() is called by the thread of the read when it ends, or by the
+ * cancelling thread when the promise is cancelled.
+ *
+ * Java: `InstrumentProfileReader.readFromFile(String)`; the promise and the timeouts are functions of the SDK.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] address The address, a UTF-8 string; must not be NULL.
+ * @param[in] connectTimeoutInMilliseconds The timeout for establishing each connection, in milliseconds; 0 means no
+ * timeout. A negative value fails with `IllegalArgumentException`.
+ * @param[in] readTimeoutInMilliseconds The timeout for each read of the response, in milliseconds: the read fails when
+ * the server sends nothing for this long, the duration of the whole read is not limited; 0 means no timeout. A
+ * negative value fails with `IllegalArgumentException`.
+ * @param[out] promise The pointer to the variable that receives the promise (release its handle with
+ * dxfg_v4_JavaObjectHandler_release(); the read goes on without it). Pass it to the dxfg_v4_Promise_* functions as
+ * `&result->base`; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_InstrumentProfileReader_readFromFilePromise(graal_isolatethread_t *thread, const char *address,
+                                                            int32_t connectTimeoutInMilliseconds,
+                                                            int32_t readTimeoutInMilliseconds,
+                                                            DXFG_OUT dxfg_v4_promise_instrument_profiles_t **promise);
+
+/**
+ * @brief Starts reading the instrument profiles from an address with basic authentication credentials and the given
+ * timeouts and returns the promise of the result, without blocking the calling thread.
+ *
+ * It is dxfg_v4_InstrumentProfileReader_readFromFilePromise() with a user and a password, which take precedence over
+ * the authentication information of the URL.
+ *
+ * Java: `InstrumentProfileReader.readFromFile(String, String, String)`; the promise and the timeouts are functions of
+ * the SDK.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] address The address, a UTF-8 string; must not be NULL.
+ * @param[in] user The user name of the basic authentication, a UTF-8 string, or NULL.
+ * @param[in] password The password of the basic authentication, a UTF-8 string, or NULL.
+ * @param[in] connectTimeoutInMilliseconds The timeout for establishing each connection, in milliseconds; 0 means no
+ * timeout. A negative value fails with `IllegalArgumentException`.
+ * @param[in] readTimeoutInMilliseconds The timeout for each read of the response, in milliseconds: the read fails when
+ * the server sends nothing for this long, the duration of the whole read is not limited; 0 means no timeout. A
+ * negative value fails with `IllegalArgumentException`.
+ * @param[out] promise The pointer to the variable that receives the promise (release its handle with
+ * dxfg_v4_JavaObjectHandler_release(); the read goes on without it). Pass it to the dxfg_v4_Promise_* functions as
+ * `&result->base`; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_InstrumentProfileReader_readFromFileWithUserAndPasswordPromise(
+    graal_isolatethread_t *thread, const char *address, const char *user, const char *password,
+    int32_t connectTimeoutInMilliseconds, int32_t readTimeoutInMilliseconds,
+    DXFG_OUT dxfg_v4_promise_instrument_profiles_t **promise);
+
+/**
+ * @brief Starts reading the instrument profiles from an address with token credentials and the given timeouts and
+ * returns the promise of the result, without blocking the calling thread.
+ *
+ * It is dxfg_v4_InstrumentProfileReader_readFromFilePromise() with a token, which takes precedence over the
+ * authentication information of the URL.
+ *
+ * Java: `InstrumentProfileReader.readFromFile(String, AuthToken)`; the promise and the timeouts are functions of the
+ * SDK.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] address The address, a UTF-8 string; must not be NULL.
+ * @param[in] token The token handle, or NULL. It can be released after the call.
+ * @param[in] connectTimeoutInMilliseconds The timeout for establishing each connection, in milliseconds; 0 means no
+ * timeout. A negative value fails with `IllegalArgumentException`.
+ * @param[in] readTimeoutInMilliseconds The timeout for each read of the response, in milliseconds: the read fails when
+ * the server sends nothing for this long, the duration of the whole read is not limited; 0 means no timeout. A
+ * negative value fails with `IllegalArgumentException`.
+ * @param[out] promise The pointer to the variable that receives the promise (release its handle with
+ * dxfg_v4_JavaObjectHandler_release(); the read goes on without it). Pass it to the dxfg_v4_Promise_* functions as
+ * `&result->base`; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_InstrumentProfileReader_readFromFileWithTokenPromise(
+    graal_isolatethread_t *thread, const char *address, dxfg_v4_auth_token_t *token,
+    int32_t connectTimeoutInMilliseconds, int32_t readTimeoutInMilliseconds,
+    DXFG_OUT dxfg_v4_promise_instrument_profiles_t **promise);
+
+/**
+ * @brief Returns the result of a promise of a list of instrument profiles.
+ *
+ * Every call returns a new list of new handles of the same profiles. If the promise has no result (it is not done,
+ * completed exceptionally or was cancelled), the result is an empty list (`size` is 0, `elements` is NULL), which must
+ * be released as well: use dxfg_v4_Promise_hasResult() to tell the cases apart.
+ *
+ * Java: `Promise.getResult()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] promise The promise of a list of instrument profiles; must not be NULL.
+ * @param[out] instrumentProfileList The pointer to the variable that receives the list of the instrument profiles
+ * (release it and the profiles in it with dxfg_v4_instrument_profile_list_release()); must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_Promise_List_InstrumentProfile_getResult(
+    graal_isolatethread_t *thread, dxfg_v4_promise_instrument_profiles_t *promise,
+    DXFG_OUT dxfg_v4_instrument_profile_list **instrumentProfileList);
 
 /**
  * @brief Reads and returns the instrument profiles from an input stream.
@@ -2542,6 +2698,204 @@ int32_t dxfg_v4_instrument_profile_data_release(graal_isolatethread_t *thread,
  */
 int32_t dxfg_v4_instrument_profile_data_list_release(graal_isolatethread_t *thread,
                                                      dxfg_v4_instrument_profile_data_list* instrument_profiles);
+
+/**
+ * @brief Reads an instrument profile source and creates a filter that accepts its symbols.
+ *
+ * The specification is `ipf[<address>]` or `ipf[<address>,<option>,...]`, as in a filter of a feed or of an address, or
+ * only the part in the brackets. The address is a URL, a file path or `<host>:<port>` (see
+ * dxfg_v4_InstrumentProfileReader_resolveSourceURL()). The options are `update=<period>` (for example `update=1h`; it
+ * makes the filter dynamic), `schedule=<trading hours>` (no update during the trading sessions, needs `update`; with an
+ * empty value, the trading hours of the profiles), `user=<name>` and `password=<password>`. In `ipf[...]` a backslash
+ * escapes the next character, so a Windows path needs `\\` or `/` there; without `ipf[...]` a backslash is a part of
+ * the path, so an address with a comma or an unpaired bracket needs `ipf[...]` with these characters escaped.
+ *
+ * All the users of a dynamic filter with the same specification in the isolate (this function, a feed filter, a filter
+ * of an address) share it: they see the updates of each other (a tracker of a feed filter only while it has a listener,
+ * see dxfg_v4_DXFeedFilterTracker_getCurrentFilter()). The user and the password are not a part of the comparison. A
+ * filter without `update` is a separate one for each call. A dynamic filter updates on its own only while a feed, an
+ * address or a listener of a feed filter uses it: a filter that has only this handle changes by
+ * dxfg_v4_IPFSymbolFilter_update() and dxfg_v4_IPFSymbolFilter_forceUpdate(). After a failure the next call with the
+ * same specification reads the source again.
+ *
+ * The filter uses the default scheme of the isolate. The function blocks the calling thread while it reads the source:
+ * the timeouts are the ones of QD's `URLInputStream` (30 seconds for the connect and 60 seconds for each read, or the
+ * system properties `com.devexperts.io.URLInputStream.connectTimeout` and
+ * `com.devexperts.io.URLInputStream.readTimeout` at the start of the isolate) and it cannot be cancelled. To only read
+ * the profiles with own timeouts and a cancel, use dxfg_v4_InstrumentProfileReader_readFromFilePromise().
+ *
+ * Java: `IPFSymbolFilter.create(DataScheme, String)`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] spec The specification, a UTF-8 string; must not be NULL.
+ * @param[out] filter The pointer to the variable that receives the filter (release it with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_create(graal_isolatethread_t *thread, const char *spec,
+                                       DXFG_OUT dxfg_v4_ipf_symbol_filter_t **filter);
+
+/**
+ * @brief Checks the source of a filter and reads it again if its last modification time has changed or is unknown.
+ *
+ * The function does nothing during a trading session of the option `schedule`. If the source cannot be read, the filter
+ * keeps its symbols and the function fails; the reason is in the log. For a filter with the option `schedule` such a
+ * failure is not reported, because it cannot be told from a skipped update: compare
+ * dxfg_v4_IPFSymbolFilter_getLastChecked() instead. It blocks the calling thread like dxfg_v4_IPFSymbolFilter_create()
+ * and calls the listeners of the feed filters that share the filter (dxfg_v4_feed_filter_listener_func) on it.
+ *
+ * Java: `IPFSymbolFilter.update()`; the report of the failure is a function of the SDK.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_update(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter);
+
+/**
+ * @brief Reads the source of a filter again, whatever its last modification time and the option `schedule` are.
+ *
+ * The new symbols apply to all the users of the same dynamic filter in the isolate, see
+ * dxfg_v4_IPFSymbolFilter_create(). If the source cannot be read, the filter keeps its symbols and the function fails;
+ * the reason is in the log. A check of the same dynamic filter by its automatic update at that moment can hide the
+ * failure. The function blocks the calling thread like dxfg_v4_IPFSymbolFilter_create() and calls the listeners of the
+ * feed filters that share the filter (dxfg_v4_feed_filter_listener_func) on it.
+ *
+ * Java: `IPFSymbolFilter.forceUpdate()`; the report of the failure is a function of the SDK.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_forceUpdate(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter);
+
+/**
+ * @brief Returns the number of the symbols of a filter.
+ *
+ * Java: `IPFSymbolFilter.getNumberOfSymbols()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @param[out] numberOfSymbols The pointer to the variable that receives the number of the symbols;
+ * must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_getNumberOfSymbols(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter,
+                                                   DXFG_OUT int32_t *numberOfSymbols);
+
+/**
+ * @brief Returns the last modification time of the source that a filter has read.
+ *
+ * Java: `IPFSymbolFilter.getLastModified()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @param[out] lastModified The pointer to the variable that receives the time in milliseconds since the Unix epoch, or
+ * 0 if it is unknown;
+ * must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_getLastModified(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter,
+                                                DXFG_OUT int64_t *lastModified);
+
+/**
+ * @brief Returns the time when the symbols of a filter were read.
+ *
+ * An update that finds the same symbols keeps this time.
+ *
+ * Java: `IPFSymbolFilter.getLastLoaded()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @param[out] lastLoaded The pointer to the variable that receives the time in milliseconds since the Unix epoch;
+ * must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_getLastLoaded(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter,
+                                              DXFG_OUT int64_t *lastLoaded);
+
+/**
+ * @brief Returns the time of the last successful check of the source of a filter.
+ *
+ * Every read of the source and every update that finds it unchanged is a check.
+ *
+ * Java: `IPFSymbolFilter.getLastChecked()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @param[out] lastChecked The pointer to the variable that receives the time in milliseconds since the Unix epoch;
+ * must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_getLastChecked(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter,
+                                               DXFG_OUT int64_t *lastChecked);
+
+/**
+ * @brief Returns the update period of a filter, the option `update`.
+ *
+ * Java: `IPFSymbolFilter.getUpdateMillis()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @param[out] updateMillis The pointer to the variable that receives the period in milliseconds, or 0 if the filter is
+ * not dynamic;
+ * must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_getUpdateMillis(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter,
+                                                DXFG_OUT int64_t *updateMillis);
+
+/**
+ * @brief Checks whether a filter is dynamic: it has the option `update` with a period above zero.
+ *
+ * Java: `IPFSymbolFilter.isDynamic()`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @param[out] dynamic The pointer to the variable that receives 1 if the filter is dynamic, 0 if it is not;
+ * must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_isDynamic(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter,
+                                          DXFG_OUT int32_t *dynamic);
+
+/**
+ * @brief Checks whether a filter accepts a symbol.
+ *
+ * The filter accepts the symbols of the source, also with attributes (`AAPL{=d}` for `AAPL`), and the wildcard symbol
+ * `*`.
+ *
+ * Java: `IPFSymbolFilter.accept(QDContract, DataRecord, int, String)`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] filter The filter handle; must not be NULL.
+ * @param[in] symbol The symbol, a UTF-8 string; must not be NULL.
+ * @param[out] accepted The pointer to the variable that receives 1 if the filter accepts the symbol, 0 if it does not;
+ * must not be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_IPFSymbolFilter_accept(graal_isolatethread_t *thread, dxfg_v4_ipf_symbol_filter_t *filter,
+                                       const char *symbol, DXFG_OUT int32_t *accepted);
 
 /** @} */ // end of V4_InstrumentProfile
 

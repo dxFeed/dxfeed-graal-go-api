@@ -330,6 +330,10 @@ int32_t                     dxfg_DXEndpoint_Builder_supportsProperty(graal_isola
  * connects automatically on creation if `dxfeed.address` (feed) or `dxpublisher.address` (publisher) is set; the
  * endpoints of the other roles do not.
  *
+ * An endpoint of every role takes the properties that its builder does not set from the system properties (see
+ * dxfg_system_set_property()); before 3.21.0 the endpoints of the roles #DXFG_ENDPOINT_ROLE_STREAM_FEED,
+ * #DXFG_ENDPOINT_ROLE_STREAM_PUBLISHER and #DXFG_ENDPOINT_ROLE_LOCAL_HUB ignored the system properties.
+ *
  * Java: `DXEndpoint.Builder.build()`.
  *
  * @deprecated Use dxfg_v4_DXEndpoint_Builder_build().

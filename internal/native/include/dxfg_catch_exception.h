@@ -28,6 +28,12 @@ extern "C" {
  * dxfg_common.h for #DXFG_EXECUTE_FAIL) and stores the Java exception that caused the failure for the thread that
  * called it. dxfg_get_and_clear_thread_exception_t() returns the stored exception as a dxfg_exception_t, and
  * dxfg_Exception_release() releases it.
+ *
+ * The texts of an exception (`message` and `print_stack_trace`, of the exception and of its causes) have the
+ * credentials masked as `****` (since 3.21.0): the values of `user=`, `password=`, `login=`, `token=`, `authToken=` and
+ * `auth=`, and the userinfo of `scheme://user:password@host` and of `scheme://user:password`. QD puts the address given
+ * to a connect into the message of an exception about it, e.g. `Port number format error in "host:1[password=****`.
+ * The masking is best effort: a secret under another key passes. The class names and the frames are not masked.
  * @{
  */
 
@@ -84,12 +90,13 @@ typedef struct dxfg_exception_t {
     /** The canonical name of the exception class (for example `java.lang.IllegalArgumentException`), a UTF-8
      * null-terminated string; NULL if the class has no canonical name (for example, an anonymous class). */
     const char *class_name;
-    /** The detail message of the exception (a UTF-8 null-terminated string), NULL if the exception has no message. */
+    /** The detail message of the exception (a UTF-8 null-terminated string), the credentials masked; NULL if the
+     * exception has no message. */
     const char *message;
     /**
      * The printed stack trace of the exception (a UTF-8 null-terminated string): the output of Java's
      * `printStackTrace()` without its first line (the class name and the message, see `class_name` and `message`).
-     * The lines of the frames and the "Caused by" sections of the causes follow.
+     * The lines of the frames and the "Caused by" sections of the causes follow. The credentials are masked.
      */
     const char *print_stack_trace;
     /** The stack trace of this exception (not of its causes); never NULL, an empty list if the exception has no

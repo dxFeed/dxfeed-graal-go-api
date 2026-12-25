@@ -46,7 +46,7 @@ var ErrLoginRequestAnswered = errors.New("dxfeed: the login request is already a
 //
 // # Experimental
 //
-// The login handler is experimental in the Graal Native SDK and in the Go API: it may change or be removed in a
+// The login handler is experimental in the Go API: it may change or be removed in a
 // minor release.
 type LoginHandler struct {
 	name   string

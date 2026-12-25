@@ -56,14 +56,42 @@ int32_t dxfg_v4_Tools_parseSymbols(graal_isolatethread_t *thread, const char* sy
  * the isolate, is terminated with the exit code 0 if the tools succeeded and 1 if they failed, so the function does
  * not return to the caller. Use it only from a process that is a launcher of a tool.
  *
- * Limit of the `connect` tool with a tape (`-t <file>`) and the stream or history contract (`-c stream`, `-c history`):
- * when the tape falls behind the incoming data, `connect` drops the oldest records it has not written yet and goes on.
- * QDS gives that tool no way to wait for the tape instead. The drops show up only in the log, as "Stream buffer
- * overflow - N records skipped" and as a non-zero `Dropped:` in the statistics of `-s`; the tool does not fail. The
- * default ticker contract has no such buffer: it keeps the latest value of each record by design. A text tape
- * (`[format=text]`) is formatted several times slower in the library than on the JVM, so it falls behind at a much
- * lower feed rate than the Java QDS tools. To record a fast feed, use a binary tape, which is faster, or the Java QDS
- * tools, and check the log for skipped records.
+ * Tapes without losses. The `connect` tool with a tape (`-t <file>`) writes the tape from the buffer of the agent of
+ * its endpoint. With the stream or history contract (`-c stream`, `-c history`) that buffer holds up to 1000000
+ * records by default; when the tape falls behind and the buffer is full, `connect` drops the oldest records and goes
+ * on. The drops show up only in the log, as "Stream buffer overflow - N records skipped" and as a non-zero `Dropped:`
+ * in the statistics of `-s`; the tool does not fail. The system property
+ * `com.devexperts.qd.impl.matrix.Agent.MaxBufferSize` sets the size of the buffer: a `-D` argument before the name of
+ * the tool (`-Dcom.devexperts.qd.impl.matrix.Agent.MaxBufferSize=5000000 connect ...`) or dxfg_system_set_property()
+ * before the call. Each buffered record takes about 250 to 350 bytes of memory (a full buffer of 1000000 records
+ * added about 320 MB to the process in a measurement), and a larger buffer only rides out bursts: a tape slower than
+ * the feed fills any buffer. The default ticker contract has no such buffer: it
+ * keeps the latest value of each record by design. A text tape (`[format=text]`) is formatted several times slower in
+ * the library than on the JVM, so it falls behind at a much lower feed rate than the Java QDS tools.
+ *
+ * Two tools record without losses: they write on the reading thread of the connection, so a tape that falls behind
+ * holds the reading instead of dropping records.
+ * - `dump -t <file>` records what a source sends: a file or a tape, or the data that a publisher pushes to the
+ *   address. It has all the tape options of QDS (`.gz`, `.zip`, split files).
+ * - `record <address> <records> <symbols> -t <file>`, a tool of the SDK (`Qds help record`), records the data of a
+ *   subscription, with `-c ticker`, `-c stream` or `-c history` as `connect` has; use `-c stream` to record every
+ *   event of a stream. It writes with the tape writer of the SDK (see @ref V4_Tape): binary, text, csv or blob, the
+ *   options `time` and `saveAs`, `.gz`, `.zip` and split files, and the records of the default scheme that the writer
+ *   has. A record pattern leaves out the records that the writer does not have (Message, Configuration)
+ *   with a warning; an explicit one is an error. The run ends when the sources end (a `file:` source), after
+ *   `--stop-after <period>`, on Ctrl+C or SIGTERM (Ctrl+Break too on Windows), or with the exit code 1 when the tape
+ *   fails; except on a tape failure the tape is drained and closed, and the exit code is 0. A second Ctrl+C or SIGTERM
+ *   while it stops ends the process at once. The clone form `record <address> <subscription-address> -t <file>`
+ *   takes the subscription from the peers that connect to the subscription address, as `connect` does: it records
+ *   the union of their subscription, of the collectors of `-c`, follows its changes, and sends the peers no data. A
+ *   library whose tape writer is not available refuses the tool at start.
+ *
+ *   While `record` runs, the library has its own handler of SIGINT, SIGTERM and, on Windows, SIGBREAK, for the whole
+ *   process: it takes these signals over from the handlers of the application (of a Go or .NET host too) and gives
+ *   them back when the run ends. A signal that the process ignores stays ignored.
+ *
+ * The source must not drop either, or the loss only moves to it: record from a `STREAM_PUBLISHER` endpoint, a tape or
+ * a file, or a feed server that has room for a slow client. A slow tape makes the source wait.
  *
  * Java: `Tools.main(String[])`.
  *

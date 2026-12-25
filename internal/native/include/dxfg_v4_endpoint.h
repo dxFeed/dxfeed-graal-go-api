@@ -190,6 +190,10 @@ int32_t dxfg_v4_DXEndpoint_Builder_supportsProperty(graal_isolatethread_t *threa
  * connects automatically on creation if `dxfeed.address` (feed) or `dxpublisher.address` (publisher) is set; the
  * endpoints of the other roles do not.
  *
+ * An endpoint of every role takes the properties that its builder does not set from the system properties (see
+ * dxfg_system_set_property()); before 3.21.0 the endpoints of the roles #DXFG_ENDPOINT_ROLE_STREAM_FEED,
+ * #DXFG_ENDPOINT_ROLE_STREAM_PUBLISHER and #DXFG_ENDPOINT_ROLE_LOCAL_HUB ignored the system properties.
+ *
  * Java: `DXEndpoint.Builder.build()`.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
@@ -708,7 +712,6 @@ int32_t dxfg_v4_PropertyChangeListener_new(graal_isolatethread_t *thread,
 
 /**
  * @brief The handle of a login handler (dxfg_v4_LoginHandler_new()).
- * @experimental
  * @since 3.20.0
  */
 typedef struct dxfg_v4_login_handler_t {
@@ -718,7 +721,6 @@ typedef struct dxfg_v4_login_handler_t {
 
 /**
  * @brief The handle of a login request: a server asked a login handler for a token (dxfg_v4_login_handler_func).
- * @experimental
  * @since 3.20.0
  */
 typedef struct dxfg_v4_login_request_t {
@@ -743,7 +745,6 @@ typedef struct dxfg_v4_login_request_t {
  * `LOGIN Required` for the first login or `Access denied` when the server rejected the token; `UNAUTHORIZED` for a
  * dxLink server (`dxlink:` addresses), which sends it both at the first login and after a rejected token.
  * @param[in] user_data The user data given to dxfg_v4_LoginHandler_new().
- * @experimental
  * @since 3.20.0
  */
 typedef void (*dxfg_v4_login_handler_func)(graal_isolatethread_t *thread, dxfg_v4_login_request_t *request,
@@ -794,10 +795,8 @@ typedef void (*dxfg_v4_login_handler_func)(graal_isolatethread_t *thread, dxfg_v
  * dxfg_v4_JavaObjectHandler_release()); must not be NULL.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
  * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
- * @experimental
  * @since 3.20.0
  */
-DXFG_EXPERIMENTAL
 int32_t dxfg_v4_LoginHandler_new(graal_isolatethread_t *thread, const char *name, dxfg_v4_auth_token_t *initial_token,
                                  dxfg_v4_login_handler_func user_func, void *user_data,
                                  DXFG_OUT dxfg_v4_login_handler_t **handler);
@@ -818,10 +817,8 @@ int32_t dxfg_v4_LoginHandler_new(graal_isolatethread_t *thread, const char *name
  * @param[in] token The new current token or NULL to clear it; the SDK keeps the token, the handle stays the caller's.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
  * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
- * @experimental
  * @since 3.20.0
  */
-DXFG_EXPERIMENTAL
 int32_t dxfg_v4_LoginHandler_setToken(graal_isolatethread_t *thread, dxfg_v4_login_handler_t *handler,
                                       dxfg_v4_auth_token_t *token);
 
@@ -840,10 +837,8 @@ int32_t dxfg_v4_LoginHandler_setToken(graal_isolatethread_t *thread, dxfg_v4_log
  * request unanswered.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
  * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
- * @experimental
  * @since 3.20.0
  */
-DXFG_EXPERIMENTAL
 int32_t dxfg_v4_LoginRequest_complete(graal_isolatethread_t *thread, dxfg_v4_login_request_t *request,
                                       dxfg_v4_auth_token_t *token);
 
@@ -861,10 +856,8 @@ int32_t dxfg_v4_LoginRequest_complete(graal_isolatethread_t *thread, dxfg_v4_log
  * @param[in] message The message for the log, a NUL-terminated UTF-8 string or NULL; it must not contain a secret.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
  * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
- * @experimental
  * @since 3.20.0
  */
-DXFG_EXPERIMENTAL
 int32_t dxfg_v4_LoginRequest_fail(graal_isolatethread_t *thread, dxfg_v4_login_request_t *request,
                                   const char *message);
 

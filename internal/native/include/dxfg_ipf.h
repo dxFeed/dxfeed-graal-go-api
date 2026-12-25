@@ -219,6 +219,9 @@ dxfg_ipf_connection_t*                        dxfg_InstrumentProfileConnection_c
  *
  * Java: `InstrumentProfileConnection.getAddress()`.
  *
+ * Unlike the address of a message connector, it is not masked: the user and the password of a URL stay as they were
+ * given. Do not log it as is.
+ *
  * @deprecated Use dxfg_v4_InstrumentProfileConnection_getAddress().
  *
  * @param[in] thread The current GraalVM Isolate's thread.

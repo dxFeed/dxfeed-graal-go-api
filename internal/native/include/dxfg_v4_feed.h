@@ -774,12 +774,13 @@ int32_t dxfg_v4_Promise_completeExceptionally(graal_isolatethread_t *thread, dxf
  * @brief Adds a handler that is called when the promise is done.
  *
  * The handler is called exactly once: when the promise completes normally, completes exceptionally or is cancelled.
- * There is no way to remove it. If the promise is already done, the handler is called before the function returns, by
- * the calling thread. Otherwise it is called by the thread that completes or cancels the promise. For the promises of
- * the feed requests it is a thread of the executor of the endpoint of the feed; for the others it is the thread that
- * called dxfg_v4_Promise_cancel(), dxfg_v4_Promise_EventType_complete(), etc., or the thread that waits with
- * dxfg_v4_Promise_awaitWithTimeout() when its timeout cancels the promise. Use dxfg_v4_Promise_whenDoneAsync() to run
- * the handler on a given executor.
+ * There is no way to remove it, and it is called even after dxfg_v4_NativeListener_deactivateAll() and
+ * dxfg_v4_system_shutdown(); use dxfg_v4_Promise_whenDoneWithHandler() for a handler that can be stopped. If the
+ * promise is already done, the handler is called before the function returns, by the calling thread. Otherwise it is
+ * called by the thread that completes or cancels the promise. For the promises of the feed requests it is a thread of
+ * the executor of the endpoint of the feed; for the others it is the thread that called dxfg_v4_Promise_cancel(),
+ * dxfg_v4_Promise_EventType_complete(), etc., or the thread that waits with dxfg_v4_Promise_awaitWithTimeout() when its
+ * timeout cancels the promise. Use dxfg_v4_Promise_whenDoneAsync() to run the handler on a given executor.
  *
  * The handler receives the pointer `promise` that is passed here: the SDK does not copy or release the structure, so it
  * must stay valid until the handler has been called. `user_data` is passed to the handler as is, the SDK does not use
@@ -803,8 +804,8 @@ int32_t dxfg_v4_Promise_whenDone(graal_isolatethread_t *thread, dxfg_v4_promise_
  *
  * As dxfg_v4_Promise_whenDone(), but the handler is never called by the calling thread or the thread that completes the
  * promise: it is called by a thread of the executor, as a task that the SDK gives to it. The handler is called exactly
- * once, and there is no way to remove it. The pointer `promise` must stay valid until the handler has been called, see
- * dxfg_v4_Promise_whenDone().
+ * once, and there is no way to remove it (use dxfg_v4_Promise_whenDoneAsyncWithHandler() for a handler that can be
+ * stopped). The pointer `promise` must stay valid until the handler has been called, see dxfg_v4_Promise_whenDone().
  *
  * The executor handle is only read during the call: the caller keeps it and may release it after the function returns
  * (the promise keeps the executor object).
@@ -824,6 +825,98 @@ int32_t dxfg_v4_Promise_whenDone(graal_isolatethread_t *thread, dxfg_v4_promise_
 int32_t dxfg_v4_Promise_whenDoneAsync(graal_isolatethread_t *thread, dxfg_v4_promise_t *promise,
                                       dxfg_v4_promise_handler_function promise_handler_function, void *user_data,
                                       dxfg_v4_executor_t* executor);
+
+/**
+ * @brief The handle of a promise handler (dxfg_v4_PromiseHandler_new()).
+ *
+ * Pass `&handler->handler` to dxfg_v4_NativeListener_deactivate() and dxfg_v4_JavaObjectHandler_release().
+ * @since 3.21.0
+ */
+typedef struct dxfg_v4_promise_handler_t {
+    /** The handle of the Java object. */
+    dxfg_java_object_handler handler;
+} dxfg_v4_promise_handler_t;
+
+/**
+ * @brief Creates a promise handler: a function with user data that the promises given to
+ * dxfg_v4_Promise_whenDoneWithHandler() and dxfg_v4_Promise_whenDoneAsyncWithHandler() call when they are done, until
+ * the handler is deactivated.
+ *
+ * Deactivating the handler with dxfg_v4_NativeListener_deactivate() or releasing its last handle with
+ * dxfg_v4_JavaObjectHandler_release() stops the calls and waits for a call of the function in progress on another
+ * thread: after it returns, the function is not running and is never called again, so the user data can be freed and
+ * the promises it was given to may be released. That includes a call already queued on the executor of
+ * dxfg_v4_Promise_whenDoneAsyncWithHandler() and a promise completed or cancelled on another thread. Deactivating it
+ * from inside its own function is allowed (the deactivation does not wait for that call). Do not hold the locks that
+ * the function may take while deactivating the handler: it may deadlock. dxfg_v4_NativeListener_deactivateAll() and
+ * dxfg_v4_system_shutdown() deactivate the handler as well.
+ *
+ * A deactivated handler stays among the handlers of the promises it was given to, but does nothing.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] user_func The function to call when a promise is done, see dxfg_v4_promise_handler_function; must not be
+ * NULL.
+ * @param[in] user_data The user data to pass to the function; the SDK does not use it. It must stay valid until the
+ * handler is deactivated.
+ * @param[out] handler The pointer to the variable that receives the handler (release its handle with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL. It is written on success only.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_PromiseHandler_new(graal_isolatethread_t *thread, dxfg_v4_promise_handler_function user_func,
+                                   void *user_data, DXFG_OUT dxfg_v4_promise_handler_t **handler);
+
+/**
+ * @brief Adds a handler that calls its function when the promise is done, unless the handler is deactivated before.
+ *
+ * As dxfg_v4_Promise_whenDone() (the same threads call the function, and if the promise is already done the function
+ * is called before this function returns, by the calling thread), but deactivating the handler stops the call (see
+ * dxfg_v4_PromiseHandler_new()). One handler may be given to many promises, and to one promise more than once: each
+ * time adds one call. Giving a handler that is already deactivated succeeds, and the function is not called.
+ *
+ * The function receives the pointer `promise` that is passed here: the SDK does not copy or release the structure, so
+ * it must stay valid until the function has been called or the handler is deactivated.
+ *
+ * Java: `Promise.whenDone(PromiseHandler)`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] promise The promise; must not be NULL.
+ * @param[in] handler The handler; must not be NULL. The caller keeps the handle.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error (also
+ * when `handler` is not a handler created by dxfg_v4_PromiseHandler_new(): `IllegalArgumentException`). Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_Promise_whenDoneWithHandler(graal_isolatethread_t *thread, dxfg_v4_promise_t *promise,
+                                            dxfg_v4_promise_handler_t *handler);
+
+/**
+ * @brief Adds a handler that calls its function on the given executor when the promise is done, unless the handler is
+ * deactivated before the call runs.
+ *
+ * As dxfg_v4_Promise_whenDoneAsync(), but deactivating the handler stops the call (see dxfg_v4_PromiseHandler_new()),
+ * also when the task of the call is already queued on the executor: the task checks the handler when it runs and does
+ * nothing if the handler is deactivated. The pointer `promise` must stay valid until the function has been called or
+ * the handler is deactivated, see dxfg_v4_Promise_whenDoneWithHandler().
+ *
+ * The executor handle is only read during the call: the caller keeps it and may release it after the function returns
+ * (the promise keeps the executor object).
+ *
+ * Java: `Promise.whenDoneAsync(PromiseHandler, Executor)`.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] promise The promise; must not be NULL.
+ * @param[in] handler The handler; must not be NULL. The caller keeps the handle.
+ * @param[in] executor The executor that calls the function, e.g. from dxfg_v4_Executors_newFixedThreadPool(); must not
+ * be NULL.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error (also
+ * when `handler` is not a handler created by dxfg_v4_PromiseHandler_new(): `IllegalArgumentException`). Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_Promise_whenDoneAsyncWithHandler(graal_isolatethread_t *thread, dxfg_v4_promise_t *promise,
+                                                 dxfg_v4_promise_handler_t *handler, dxfg_v4_executor_t *executor);
 
 /**
  * @brief Creates a promise that is already completed normally, with the given Java object as the result.
