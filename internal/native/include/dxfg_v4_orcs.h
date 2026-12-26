@@ -185,9 +185,61 @@ int32_t dxfg_v4_PriceLevelService_getQuotes(graal_isolatethread_t *thread, dxfg_
                                             DXFG_OUT dxfg_v4_event_type_list **quotes);
 
 /**
+ * @brief Sets how long a request may wait to be sent to the server.
+ *
+ * The wait includes the time without a connection. A request that is not sent in time fails with
+ * #DXFG_EXECUTE_FAIL; its exception is `com.devexperts.rmi.RuntimeRMIException` without a message, the cause of the
+ * exception tells the reason. The default is 60 seconds.
+ *
+ * The timeout applies to all the requests of the client (orders, quotes, order sources), the ones in progress on other
+ * threads included. It is checked from time to time, so a request can fail later than the timeout: by a second or by
+ * half of the smaller of the two timeouts (sending and running), whichever is longer.
+ *
+ * Java: `RMIClient.setRequestSendingTimeout(long)`, where 0 fails a request at once; here 0 means no limit.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] service The PriceLevelService.
+ * @param[in] timeoutInMillis The timeout in milliseconds, 0 means no limit; the call fails for a negative value.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_PriceLevelService_setRequestSendingTimeout(graal_isolatethread_t *thread,
+                                                           dxfg_v4_price_level_service_t *service,
+                                                           int64_t timeoutInMillis);
+
+/**
+ * @brief Sets how long a request that is sent to the server may wait for its result.
+ *
+ * A request without a result in time fails with #DXFG_EXECUTE_FAIL; its exception is
+ * `com.devexperts.rmi.RuntimeRMIException` without a message, the cause of the exception tells the reason.
+ *
+ * There is no limit by default: a request to a server that is connected but does not answer waits until the connection
+ * is lost or the client is closed.
+ *
+ * The timeout applies to all the requests of the client (orders, quotes, order sources), the ones in progress on other
+ * threads included. It is checked from time to time, so a request can fail later than the timeout: by a second or by
+ * half of the smaller of the two timeouts (sending and running), whichever is longer.
+ *
+ * Java: `RMIClient.setRequestRunningTimeout(long)`, where 0 fails a request at once; here 0 means no limit.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] service The PriceLevelService.
+ * @param[in] timeoutInMillis The timeout in milliseconds, 0 means no limit; the call fails for a negative value.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_PriceLevelService_setRequestRunningTimeout(graal_isolatethread_t *thread,
+                                                           dxfg_v4_price_level_service_t *service,
+                                                           int64_t timeoutInMillis);
+
+/**
  * @brief Closes the client of the price level service and its RMI endpoint.
  *
- * Do not use the client after the call; release its handle with dxfg_v4_JavaObjectHandler_release().
+ * It is also the way to cancel a request: since 3.21.0 the requests in progress on other threads, those that wait for
+ * the connection included, fail with #DXFG_EXECUTE_FAIL, and so does every later request. Release the handle of the
+ * client with dxfg_v4_JavaObjectHandler_release() after the requests have returned.
  *
  * Java: `PriceLevelServiceHolder.close()` (the SDK class that closes its `RMIEndpoint`).
  *

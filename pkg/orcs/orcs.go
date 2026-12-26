@@ -137,10 +137,9 @@ func (s *PriceLevelService) GetAuthOrderSource() (*AuthOrderSource, error) {
 	return newAuthOrderSource(data), nil
 }
 
-// Close closes the connection to the service, waits for the running requests and releases the client; later requests
-// fail. Closing the connection does not end a running request: Close returns when the request does, and a request to
-// an unreachable service fails after the request timeout of the SDK (a minute by default). Close may be called more
-// than once.
+// Close closes the connection to the service, waits for the running requests and releases the client. It cancels the
+// running requests, also those that wait for the connection: they return an error, as the later requests do. Close may
+// be called more than once.
 func (s *PriceLevelService) Close() error {
 	var err error
 	if !s.closed.Swap(true) {

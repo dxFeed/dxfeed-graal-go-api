@@ -59,7 +59,8 @@
         "duration_ms": {"type": ["integer", "null"], "minimum": 1},
         "nano_time": {"type": "boolean"},
         "isolate_arguments": {"type": "array", "items": {"type": "string"}},
-        "delivery": {"enum": ["listener", "poll", null]}
+        "delivery": {"enum": ["listener", "poll", null]},
+        "publisher": {"enum": ["endpoint", "native", null]}
       }
     },
     "start_epoch_ns": {"type": "integer", "minimum": 0},
@@ -140,7 +141,8 @@
       "properties": {
         "max_ns": {"type": "integer", "minimum": 0},
         "end_ns": {"type": "integer", "minimum": 0},
-        "growth_ns_per_s": {"type": ["integer", "null"]}
+        "growth_ns_per_s": {"type": ["integer", "null"]},
+        "timer_ns": {"type": ["integer", "null"], "minimum": 1}
       }
     },
     "symbols_seen": {"type": ["integer", "null"], "minimum": 0},
@@ -193,6 +195,28 @@
               "write_rtt_us": {"type": "integer", "minimum": 0}
             }
           }
+        }
+      }
+    },
+    "parts": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "state", "port", "sent", "conflated", "dropped_no_connection", "dropped_pressure",
+                     "filtered", "reconnects", "conflation_table_size", "error"],
+        "properties": {
+          "kind": {"enum": ["tape", "connect", "listen", "unknown"]},
+          "state": {"enum": ["open", "no_connection", "handshake", "streaming", "peer_rejects", "unknown"]},
+          "port": {"type": "integer", "minimum": 0},
+          "sent": {"type": "integer", "minimum": 0},
+          "conflated": {"type": "integer", "minimum": 0},
+          "dropped_no_connection": {"type": "integer", "minimum": 0},
+          "dropped_pressure": {"type": "integer", "minimum": 0},
+          "filtered": {"type": "integer", "minimum": 0},
+          "reconnects": {"type": "integer", "minimum": 0},
+          "conflation_table_size": {"type": "integer", "minimum": 0},
+          "error": {"type": ["string", "null"]}
         }
       }
     }

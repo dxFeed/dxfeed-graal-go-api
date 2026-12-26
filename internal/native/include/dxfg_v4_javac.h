@@ -86,6 +86,9 @@ typedef struct dxfg_v4_byte_list {
  *
  * It does not stop the callbacks of a listener: see dxfg_v4_NativeListener_deactivate() for that.
  *
+ * The registration cannot be cancelled and the function is called even after dxfg_v4_NativeListener_deactivateAll()
+ * and dxfg_v4_system_shutdown(). Use dxfg_v4_Object_finalizeWithListener() for a registration that can be stopped.
+ *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] handler The handle of the object to watch.
  * @param[in] finalize The function to call.
@@ -97,14 +100,76 @@ int32_t dxfg_v4_Object_finalize(graal_isolatethread_t *thread, dxfg_v4_java_obje
                                 dxfg_v4_finalize_function finalize, void *user_data);
 
 /**
+ * @brief The handle of a finalize listener (dxfg_v4_FinalizeListener_new()).
+ *
+ * Pass `&listener->handler` to dxfg_v4_NativeListener_deactivate() and dxfg_v4_JavaObjectHandler_release().
+ * @since 3.21.0
+ */
+typedef struct dxfg_v4_finalize_listener_t {
+    /** The handle of the Java object. */
+    dxfg_java_object_handler handler;
+} dxfg_v4_finalize_listener_t;
+
+/**
+ * @brief Creates a finalize listener: a function with user data that is called after the objects given to
+ * dxfg_v4_Object_finalizeWithListener() are garbage collected, until the listener is deactivated.
+ *
+ * The function is called as for dxfg_v4_Object_finalize(): by a daemon Java thread of the SDK that checks the collected
+ * objects about once a second, once for each registration (see dxfg_v4_finalize_function). That thread is shared by
+ * all the finalizers of the isolate: a function that blocks delays the other ones and a deactivation that waits for it.
+ *
+ * Deactivating the listener with dxfg_v4_NativeListener_deactivate() or releasing its last handle with
+ * dxfg_v4_JavaObjectHandler_release() cancels all its registrations that have not fired and waits for a call of the
+ * function in progress on another thread: after it returns, the function is not running and is never called again, so
+ * the user data can be freed. Deactivating it from inside its own function is allowed (the deactivation does not wait
+ * for that call). Do not hold the locks that the function may take while deactivating the listener: it may deadlock.
+ * dxfg_v4_NativeListener_deactivateAll() and dxfg_v4_system_shutdown() deactivate the listener as well.
+ *
+ * The registrations live while the listener is active: keep its handle as long as the calls are wanted.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] user_func The function to call; must not be NULL.
+ * @param[in] user_data The user data to pass to the function; the SDK does not use it. It must stay valid until the
+ * listener is deactivated.
+ * @param[out] listener The pointer to the variable that receives the listener (release its handle with
+ * dxfg_v4_JavaObjectHandler_release()); must not be NULL. It is written on success only.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_FinalizeListener_new(graal_isolatethread_t *thread, dxfg_v4_finalize_function user_func,
+                                     void *user_data, DXFG_OUT dxfg_v4_finalize_listener_t **listener);
+
+/**
+ * @brief Calls the function of the listener after the Java object is garbage collected, unless the listener is
+ * deactivated before.
+ *
+ * As dxfg_v4_Object_finalize(), but the registration belongs to the listener: deactivating the listener (see
+ * dxfg_v4_FinalizeListener_new()) cancels it. One listener may watch many objects, and an object may be given to it
+ * more than once: each registration calls the function once. An object given to a listener that is already
+ * deactivated is not watched, and the function returns success.
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] handler The handle of the object to watch; must not be NULL. The caller keeps it.
+ * @param[in] listener The listener; must not be NULL. The caller keeps the handle.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error (also
+ * when `listener` is not a listener created by dxfg_v4_FinalizeListener_new(): `IllegalArgumentException`). Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @since 3.21.0
+ */
+int32_t dxfg_v4_Object_finalizeWithListener(graal_isolatethread_t *thread, dxfg_v4_java_object_handler *handler,
+                                            dxfg_v4_finalize_listener_t *listener);
+
+/**
  * Frees the memory of the handle structure and releases the reference to the Java object. Do not use the handle after
  * that. Passing NULL does nothing.
  *
  * If the handle is the last handle (see dxfg_v4_JavaObjectHandler_clone()) of a listener created by a
- * `dxfg_*Listener_new` function, the listener is deactivated (see dxfg_v4_NativeListener_deactivate()): the function
- * waits for the listener's callbacks that are in progress on other threads and after it returns the listener's
- * function is not called anymore, so its user data can be freed. Remove the listener (e.g.
- * dxfg_v4_DXFeedSubscription_removeEventListener()) before releasing it, otherwise it stays added and does nothing.
+ * `dxfg_*Listener_new` function or dxfg_v4_PromiseHandler_new(), the listener is deactivated (see
+ * dxfg_v4_NativeListener_deactivate()): the function waits for the listener's callbacks that are in progress on other
+ * threads and after it returns the listener's function is not called anymore, so its user data can be freed. Remove
+ * the listener (e.g. dxfg_v4_DXFeedSubscription_removeEventListener()) before releasing it, otherwise it stays added
+ * and does nothing.
  *
  * Do not hold the locks that the listener's function may take while releasing the listener: it may deadlock.
  * Releasing a listener from its own callback is allowed (the function does not wait for that call).
@@ -118,9 +183,10 @@ int32_t dxfg_v4_JavaObjectHandler_release(graal_isolatethread_t *thread, dxfg_v4
 
 /**
  * Deactivates a listener created by a `dxfg_*Listener_new` function (e.g. dxfg_v4_DXFeedEventListener_new(),
- * dxfg_v4_PropertyChangeListener_new()) regardless of the number of its handles: waits for the listener's callbacks
- * that are in progress on other threads, after that the listener's function is not called anymore, so its user data
- * can be freed. The listener stays added where it was added, but does nothing, and cannot be activated again.
+ * dxfg_v4_PropertyChangeListener_new(), dxfg_v4_FinalizeListener_new()) or by dxfg_v4_PromiseHandler_new() regardless
+ * of the number of its handles: waits for the listener's callbacks that are in progress on other threads, after that
+ * the listener's function is not called anymore, so its user data can be freed. The listener stays added where it was
+ * added, but does nothing, and cannot be activated again.
  *
  * Releasing the last handle of the listener with dxfg_v4_JavaObjectHandler_release() deactivates it as well.
  * Do not hold the locks that the listener's function may take while deactivating the listener: it may deadlock.
@@ -145,10 +211,12 @@ int32_t dxfg_v4_NativeListener_deactivate(graal_isolatethread_t *thread, dxfg_v4
  * queues created afterwards are closed from the start.
  *
  * The handles of the listeners stay valid and must be released as usual. Use dxfg_v4_system_shutdown() to deactivate
- * the listeners and then close the endpoints. Only the listeners are deactivated: the handlers of
- * dxfg_v4_Promise_whenDone(), dxfg_v4_Promise_whenDoneAsync(), the finalizers of dxfg_v4_Object_finalize() and the
- * filters of dxfg_v4_SessionFilter_new(), dxfg_v4_SessionFilter_newWithUserData(), dxfg_v4_DayFilter_new() and
- * dxfg_v4_DayFilter_newWithUserData() are still called.
+ * the listeners and then close the endpoints. Only the listeners are deactivated, including the ones of
+ * dxfg_v4_FinalizeListener_new(), dxfg_v4_PromiseHandler_new(), dxfg_v4_DayFilterListener_new() and
+ * dxfg_v4_SessionFilterListener_new(). The handlers of dxfg_v4_Promise_whenDone(), dxfg_v4_Promise_whenDoneAsync(), the
+ * finalizers of dxfg_v4_Object_finalize() and the filters of dxfg_v4_SessionFilter_new(),
+ * dxfg_v4_SessionFilter_newWithUserData(), dxfg_v4_DayFilter_new() and dxfg_v4_DayFilter_newWithUserData() are still
+ * called.
  *
  * Calling it from a listener's callback is allowed (the function does not wait for that call), but not from the
  * callbacks of two threads at once: each would wait for the other. Do not hold the locks that the listeners' functions

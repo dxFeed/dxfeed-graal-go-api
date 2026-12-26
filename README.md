@@ -10,7 +10,7 @@ which was compiled with [GraalVM Native Image](https://www.graalvm.org/latest/re
 and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) (our flagman API).
 
 ![Build](https://github.com/dxFeed/dxfeed-graal-go-api/actions/workflows/build.yml/badge.svg)
-![Graal Native SDK](https://img.shields.io/badge/Graal%20Native%20SDK-v3.20.0-yellow)
+![Graal Native SDK](https://img.shields.io/badge/Graal%20Native%20SDK-v3.21.1-yellow)
 [![Go Reference](https://img.shields.io/badge/go.dev-reference-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api)
 ![Platform](https://img.shields.io/badge/platform-win--x64%20%7C%20linux--x64%20%7C%20linux--arm64%20%7C%20osx--x64%20%7C%20osx--arm64-lightgrey)
 [![Go](https://img.shields.io/badge/go_version-1.21-blueviolet)](https://go.dev/dl/)
@@ -331,7 +331,7 @@ A token in the address (`[login=entitle:token]`) stays the same until the next `
 the token from Go code instead: it keeps a current token that `SetToken` renews without a reconnect, and its function
 gets a request when the server asks for a token that the handler does not have or rejected the one it sent. The
 function runs on a goroutine of its own, so it may fetch a token over the network; it answers with `Complete` or
-`Fail`. The login handler is experimental in the Graal Native SDK and here.
+`Fail`. The login handler is experimental in the Go API.
 
 The program creates the handler with `api.NewLoginHandler(initialToken, fn)`, connects the endpoint to the address that
 `handler.Address("host:port")` returns (`host:port[login=callback:<name>]`) and closes the handler after the endpoint.
@@ -402,7 +402,7 @@ the feed. Each release has them built as archives on the
 * [nettest](cmd/tools/nettest.go)
   publishes (`p`) or receives (`c`) generated Trade, TimeAndSale or Quote events at a controlled rate and prints the
   rate and the lag, as the
-  [NetTest specification](https://github.com/dxFeed/dxfeed-graal-native-sdk/blob/v3.20.0/docs/wrapper-guide/nettest.md)
+  [NetTest specification](https://github.com/dxFeed/dxfeed-graal-native-sdk/blob/v3.21.1/docs/wrapper-guide/nettest.md)
   `nettest/1` of the SDK defines them, so that its output compares with the NetTest of the other APIs, such as
   `tools nettest p :7001 -S 1000 -r */100k -c stream` and `tools nettest c 127.0.0.1:7001 -S 1000 -c stream`;
   `c --delivery poll` takes the events from an event queue of each instance instead of a listener;
@@ -414,7 +414,8 @@ the feed. Each release has them built as archives on the
     starts up to 1 ms behind the system time and drifts from it by tens of microseconds a second
 * [qds](cmd/tools/qds.go)
   runs the QDS tools of the SDK with their command line in one argument, such as
-  `tools qds "connect demo.dxfeed.com:7300 Quote AAPL -stat 5s"`; without arguments it lists them
+  `tools qds "connect demo.dxfeed.com:7300 Quote AAPL -stat 5s"`; without arguments it lists them. Its tool `record`
+  writes the data of a subscription to a tape without losses
 
 Run a tool as `tools <tool> <address> <types> <symbols> [<options>]` (`nettest` and `qds` take the arguments shown
 above), or from a clone of this repository as

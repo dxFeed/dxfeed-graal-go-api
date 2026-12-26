@@ -158,6 +158,34 @@ func TestPriceLevelServiceCreateAndClose(t *testing.T) {
 	}
 }
 
+// TestPriceLevelServiceCloseCancelsRequest checks that Close ends a request that waits for the connection, long before
+// the request timeout of a minute.
+func TestPriceLevelServiceCloseCancelsRequest(t *testing.T) {
+	service, err := orcs.NewPriceLevelService(unreachable)
+	if err != nil {
+		t.Fatalf("NewPriceLevelService: %v", err)
+	}
+	result := make(chan error, 1)
+	go func() {
+		_, err := service.GetAuthOrderSource()
+		result <- err
+	}()
+	select {
+	case err := <-result:
+		t.Fatalf("GetAuthOrderSource returned before Close: %v", err)
+	case <-time.After(2 * time.Second):
+	}
+	start := time.Now()
+	if err := service.Close(); err != nil {
+		t.Errorf("Close: %v", err)
+	}
+	if err := <-result; err == nil {
+		t.Error("GetAuthOrderSource canceled by Close: no error")
+	}
+	if elapsed := time.Since(start); elapsed > 30*time.Second {
+		t.Errorf("Close took %v", elapsed)
+	}
+}
 func TestPriceLevelServiceNilArguments(t *testing.T) {
 	service, err := orcs.NewPriceLevelService(unreachable)
 	if err != nil {

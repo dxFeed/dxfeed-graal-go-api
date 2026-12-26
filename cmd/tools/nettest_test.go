@@ -72,6 +72,19 @@ func freePort(t *testing.T) string {
 	return strconv.Itoa(listener.Addr().(*net.TCPAddr).Port)
 }
 
+// waitListening waits until a producer started by startTools accepts connections on the port: a client that connects
+// before that tries again only after the reconnect delay of QDS, about 10 seconds.
+func waitListening(t *testing.T, port string) {
+	t.Helper()
+	for end := time.Now().Add(60 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+		if conn, err := net.DialTimeout("tcp", "127.0.0.1:"+port, time.Second); err == nil {
+			_ = conn.Close()
+			return
+		}
+	}
+	t.Fatalf("nothing listens on port %s", port)
+}
+
 // netTestRegexes reads the expressions of the output lines from the kit.
 func netTestRegexes(t *testing.T) map[string]*regexp.Regexp {
 	t.Helper()
@@ -156,7 +169,7 @@ func TestNetTestListenOptions(t *testing.T) {
 	port := freePort(t)
 	summary := filepath.Join(t.TempDir(), "c.json")
 	producer := startTools(t, "nettest p :"+port+"[bindAddr=127.0.0.1] -S 10 -r */1k --duration 6s")
-	time.Sleep(time.Second)
+	waitListening(t, port)
 	status, out := runTools(t, "nettest c 127.0.0.1:"+port+" -S 10 --duration 3s --summary "+summary)
 	if status != 0 {
 		t.Fatalf("consumer: status %d:\n%s", status, out)
@@ -200,7 +213,7 @@ func TestNetTestLoopback(t *testing.T) {
 	producerSummary, consumerSummary := filepath.Join(dir, "p.json"), filepath.Join(dir, "c.json")
 	producer := startTools(t, "nettest p :"+port+" -S 100 -r */5k -s 1s --duration 14s -c stream -n prod --summary "+
 		producerSummary)
-	time.Sleep(time.Second)
+	waitListening(t, port)
 	consumer := startTools(t, "nettest c 127.0.0.1:"+port+" -S 100 -C 2 -s 1s --duration 8s -c stream -n cons "+
 		"--warmup 2s --metrics-port 127.0.0.1:"+metricsPort+" --summary "+consumerSummary)
 	time.Sleep(4 * time.Second)
@@ -265,7 +278,7 @@ func TestNetTestQuotePoll(t *testing.T) {
 	producerSummary, consumerSummary := filepath.Join(dir, "p.json"), filepath.Join(dir, "c.json")
 	producer := startTools(t, "nettest p :"+port+" -S 100 -r */5k -s 1s --duration 10s -c stream --event Quote "+
 		"--summary "+producerSummary)
-	time.Sleep(time.Second)
+	waitListening(t, port)
 	status, out := runTools(t, "nettest c 127.0.0.1:"+port+" -S 100 -C 2 -s 1s --duration 4s -c stream --event quote "+
 		"--delivery poll --summary "+consumerSummary)
 	if status != 0 {
@@ -431,7 +444,7 @@ func TestNetTestNanoTime(t *testing.T) {
 			args += " -Ddxscheme.nanoTime=false"
 		}
 		producer := startTools(t, args)
-		time.Sleep(time.Second)
+		waitListening(t, port)
 		nanos := receiveTrades(t, "127.0.0.1:"+port, symbols, 2*time.Second)
 		nonzero := 0
 		for _, nano := range nanos {

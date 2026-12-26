@@ -113,7 +113,8 @@ typedef struct dxfg_logging_listener_t {
  * @param[in] thread_id The identifier of the Java thread that logged the message.
  * @param[in] logger_name The name of the logger, a NUL-terminated UTF-8 string (NULL if the logger has no name).
  * @param[in] message The text of the message without the time, the level and other parts of the layout, a
- * NUL-terminated UTF-8 string.
+ * NUL-terminated UTF-8 string. Since 3.21.0 the credentials in `message`, `exception` and `formatted_message` are
+ * masked as in the texts of an exception (see dxfg_exception_t).
  * @param[in] exception The exception that is logged with the message, or NULL if there is none. See
  * dxfg_exception_t.
  * @param[in] formatted_message The whole line that the logging system would write: the message with the time, the

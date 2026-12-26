@@ -208,6 +208,18 @@ var (
 
 	// Cboe NEO book. Record for price level book.
 	neoL2 = newOrderSourceName("neo", pubOrder)
+
+	// Toronto Stock Exchange.
+	tsxL3 = newOrderSourceName("TSX", pubOrder|fullOrderBook)
+
+	// Toronto Stock Exchange. Record for price level book.
+	tsxL2 = newOrderSourceName("tsx", pubOrder)
+
+	// TSX Venture Exchange.
+	tsxvL3 = newOrderSourceName("TSXV", pubOrder|fullOrderBook)
+
+	// TSX Venture Exchange. Record for price level book.
+	tsxvL2 = newOrderSourceName("tsxv", pubOrder)
 )
 
 // Default returns the default order source.
@@ -528,4 +540,24 @@ func NeoL3() *Source {
 // NeoL2 returns the NEO order source (price level book).
 func NeoL2() *Source {
 	return neoL2
+}
+
+// TsxL3 returns the TSX order source (individual orders).
+func TsxL3() *Source {
+	return tsxL3
+}
+
+// TsxL2 returns the TSX order source (price level book).
+func TsxL2() *Source {
+	return tsxL2
+}
+
+// TsxvL3 returns the TSXV order source (individual orders).
+func TsxvL3() *Source {
+	return tsxvL3
+}
+
+// TsxvL2 returns the TSXV order source (price level book).
+func TsxvL2() *Source {
+	return tsxvL2
 }

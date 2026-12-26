@@ -95,10 +95,12 @@ that of the QDS tools, 0 if they succeed and 1 if they fail; a wrong option give
 
 A tape of connect with the stream or history contract (connect -c stream ... -t <file>) drops the oldest records not
 yet written when it falls behind the incoming data, and goes on: the log has "records skipped" lines and a Dropped:
-counter. The QDS tools have no option that makes them wait for the tape.
+counter. For a tape without losses use record: it writes the data of a subscription and makes the source wait when the
+tape falls behind.
 
 Samples:
   tools qds "connect demo.dxfeed.com:7300 Quote AAPL -stat 5s"
+  tools qds "record demo.dxfeed.com:7300 TimeAndSale AAPL -c stream -t tape.qds"
   tools qds "help connect"
 `
 

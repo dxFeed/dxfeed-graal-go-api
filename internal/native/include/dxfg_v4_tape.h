@@ -4,7 +4,7 @@
 /**
  * @file
  * @brief The QD tape writer: QD tapes written by native code without an isolate (see the group @ref V4_Tape).
- * Experimental.
+ * Experimental and deprecated: use the QTP writer of dxfg_v4_qtp_writer.h.
  */
 
 #ifndef DXFG_V4_TAPE_H
@@ -19,8 +19,13 @@
 extern "C" {
 #endif
 
-/** @defgroup V4_Tape Tape writer (v4, experimental)
+/** @defgroup V4_Tape Tape writer (v4, experimental, deprecated)
  *  @brief QD tapes written by native code, without an isolate and without the QD pipeline.
+ *
+ *  Deprecated since 3.21.0: the QTP writer (@ref V4_Qtp, `dxfg_v4_qtp_writer.h`) has the same functions under the
+ *  prefixes `dxfg_v4_qtp_` and `dxfg_v4_qtp_writer_`, the same types and codes under the names `dxfg_v4_qtp_` and
+ *  `DXFG_V4_QTP_`, and writes to the network too. Each function of this group calls its QTP one, so a tape written by
+ *  either group has the same bytes.
  *
  *  The writer is C++ code inside the library: its functions take no `graal_isolatethread_t`, need no isolate and run
  *  no Java code, so a call costs a few nanoseconds. It writes the tapes of the default dxFeed scheme of the QD version
@@ -140,10 +145,12 @@ typedef struct dxfg_v4_tape_writer_t dxfg_v4_tape_writer_t;
  *
  * @param[out] available 1 when the library has the writer, else 0. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `available` is NULL.
+ * @deprecated Use dxfg_v4_qtp_is_available().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_is_available()")
 int32_t dxfg_v4_tape_is_available(DXFG_OUT int32_t *available);
 
 /**
@@ -153,25 +160,29 @@ int32_t dxfg_v4_tape_is_available(DXFG_OUT int32_t *available);
  * @param[out] version The version, a NUL-terminated string of the library: it is not released and stays valid while
  * the library is loaded. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `version` is NULL.
+ * @deprecated Use dxfg_v4_qtp_get_qd_version().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_get_qd_version()")
 int32_t dxfg_v4_tape_get_qd_version(DXFG_OUT const char **version);
 
 /**
- * @brief Returns the number of the records that the writer writes: the records of the default dxFeed scheme, except
- * those with a field of a serial type that the writer does not support (`Message` and `Configuration`, whose fields
- * are serialized Java objects).
+ * @brief Returns the number of the records that the writer writes: the records of the default dxFeed scheme, `Message`
+ * and `Configuration` included (their fields of the serial type `SERIAL_OBJECT` take the bytes of a serialized Java
+ * object, dxfg_v4_tape_writer_set_bytes(), and only a binary tape writes them).
  *
  * The records are numbered from 0 to the number minus 1, in the order of the scheme.
  *
  * @param[out] count The number of the records. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `count` is NULL.
+ * @deprecated Use dxfg_v4_qtp_get_record_count().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_get_record_count()")
 int32_t dxfg_v4_tape_get_record_count(DXFG_OUT int32_t *count);
 
 /**
@@ -182,10 +193,12 @@ int32_t dxfg_v4_tape_get_record_count(DXFG_OUT int32_t *count);
  * library is loaded. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `record` is out of range or `name`
  * is NULL.
+ * @deprecated Use dxfg_v4_qtp_get_record_name().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_get_record_name()")
 int32_t dxfg_v4_tape_get_record_name(int32_t record, DXFG_OUT const char **name);
 
 /**
@@ -196,10 +209,12 @@ int32_t dxfg_v4_tape_get_record_name(int32_t record, DXFG_OUT const char **name)
  * @param[out] count The number of the fields. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `record` is out of range or
  * `count` is NULL.
+ * @deprecated Use dxfg_v4_qtp_get_field_count().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_get_field_count()")
 int32_t dxfg_v4_tape_get_field_count(int32_t record, DXFG_OUT int32_t *count);
 
 /**
@@ -211,25 +226,32 @@ int32_t dxfg_v4_tape_get_field_count(int32_t record, DXFG_OUT int32_t *count);
  * library is loaded. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `record` or `field` is out of
  * range or `name` is NULL.
+ * @deprecated Use dxfg_v4_qtp_get_field_name().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_get_field_name()")
 int32_t dxfg_v4_tape_get_field_name(int32_t record, int32_t field, DXFG_OUT const char **name);
 
 /**
  * @brief Returns the serial type of a field of a record: the identifier of the QD serial type
  * (`SerialFieldType.getId()`), e.g. 120 for `WIDE_DECIMAL` or 56 for `TIME_SECONDS`.
  *
+ * It is the type of the default scheme. A writer opened with `dxscheme.bat=millis` writes the Bid and Ask times as
+ * `TIME_MILLIS`: dxfg_v4_tape_writer_get_field_serial_type() tells the type of a field for a writer.
+ *
  * @param[in] record The number of the record, from 0 to dxfg_v4_tape_get_record_count() minus 1.
  * @param[in] field The number of the field, from 0 to dxfg_v4_tape_get_field_count() minus 1.
  * @param[out] serialType The identifier of the serial type. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `record` or `field` is out of
  * range or `serialType` is NULL.
+ * @deprecated Use dxfg_v4_qtp_get_field_serial_type().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_get_field_serial_type()")
 int32_t dxfg_v4_tape_get_field_serial_type(int32_t record, int32_t field, DXFG_OUT int32_t *serialType);
 
 /**
@@ -239,10 +261,12 @@ int32_t dxfg_v4_tape_get_field_serial_type(int32_t record, int32_t field, DXFG_O
  * @param[out] record The number of the record. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when the writer has no such record or
  * `name` or `record` is NULL.
+ * @deprecated Use dxfg_v4_qtp_find_record().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_find_record()")
 int32_t dxfg_v4_tape_find_record(const char *name, DXFG_OUT int32_t *record);
 
 /**
@@ -253,16 +277,62 @@ int32_t dxfg_v4_tape_find_record(const char *name, DXFG_OUT int32_t *record);
  *  - `format`: `binary` (the default) or `text` (a line per record, its times in the local time zone and its lines
  *    ended as on the platform: CR LF on Windows, LF elsewhere, as QD writes them). A symbol or a string value that
  *    ends in a backslash (`\`) is written as QD writes it, but the text reader of QD then fails on its line, so such
- *    values need the binary format to be read back;
+ *    values need the binary format to be read back. Also `csv` and `blob:<record>:<symbol>`, as
+ *    dxfg_v4_qtp_writer_open() describes them;
  *  - `time`: how the times of the records go into the tape: `message` (heartbeat messages, the default of the binary
- *    format), `none`, or `field` (the fields `EventTime` and `EventSequence` in front of the fields of each record,
- *    the default of the text format);
- *  - `saveAs`: `raw_data`;
- *  - `opt`: the options of the protocol, `hs` (the default: the event flags are written) or empty (they are not).
+ *    format), `none`, `field` (the fields `EventTime` and `EventSequence` in front of the fields of each record, the
+ *    default of the text format), `long` or `text` (a time file next to the tape, as QD writes it: a line
+ *    `<time>:<position>` for each new time, the time in milliseconds for `long` or in the text format of QD in the local
+ *    time zone for `text`, the position of the first byte of that time in the tape (uncompressed, counted from its
+ *    first byte), the lines ended as on the platform). The time file is the name of the tape with `.time` instead of
+ *    its extension, before the extension of its compression if any (`quotes.qds.gz` → `quotes.time.gz`), compressed as
+ *    the tape; a tape whose extension is `.time` is an error with `long` and `text`. `long` and `text` since 3.21.0;
+ *  - `saveAs`: the message type of QD that the header of the tape names, in any case, as the option `saveAs` of QD
+ *    takes it: `raw_data` (the default), `ticker_data`, `stream_data` or `history_data` write the records as data
+ *    messages of that type; another type (such as `history_add_subscription` or `heartbeat`) only goes into the
+ *    header, and the records stay `RAW_DATA`, as QD writes the `RAW_DATA` it receives. A reader of QD gives the data
+ *    of `ticker_data`, `stream_data` or `history_data` to that contract only (see the option `readAs` of a `file:`
+ *    address). An unknown name is an error that lists the names. Values other than `raw_data` since 3.21.0;
+ *  - `opt`: the options of the protocol, `hs` (the default: the event flags are written) or empty (they are not);
+ *  - `dxscheme.bat`: the precision of the Bid and Ask times (`BidTime` and `AskTime` of `Quote`, its regional records
+ *    such as `Quote&Q`, and `MarketMaker`), as the property `dxscheme.bat` of QD selects it: `seconds` (the default:
+ *    `TIME_SECONDS`, set with dxfg_v4_tape_writer_set_int()) or `millis` (`TIME_MILLIS`, set with
+ *    dxfg_v4_tape_writer_set_long()), in any case. The tape describes these fields with the type, as QD with this
+ *    property writes it; dxfg_v4_tape_writer_get_field_serial_type() tells the type of each field. QD itself takes the
+ *    property from the endpoint, not from the address of the tape. Since 3.21.0;
+ *  - `compression`: `none`, `gzip` or `zip` in any case, the last two optionally with the level of deflate, `[level=N]`
+ *    of 0 to 9 (e.g. `quotes.qds[compression=zip[level=1]]`), as the option of QD. Without it a file name that ends in
+ *    `.gz` or `.zip` in any case compresses the tape. A gzip file is written as QD writes it, and a zip file has one
+ *    entry, named after the file without `.zip` (in lower case only) and dated by the local time of the open. The
+ *    compressed bytes reach the file within about a second, as QD flushes them (a sync flush of deflate); the close
+ *    ends the file. The deflate stream itself depends on when it is flushed, so it may differ from that of QD; the
+ *    data and the other fields of the file do not. A zip file after 2099 lacks the extended time of the entry that the
+ *    JDK adds. Since 3.21.0;
+ *  - `split`: a split tape, a file for each period of the times of the records, as the option of QD: a time period of
+ *    QD (`1h`, `15m`, `30s`, `1.5s`, `1d`, `P1DT12H`, a number of seconds, or `inf` for one file), not 0. The file
+ *    name must have one timestamp marker `~`, which each file has replaced
+ *    by its time in the local time zone, `yyyyMMdd-HHmmss+hhmm` (e.g. `quotes-~.qds` → `quotes-20261130-083000-0330.qds`);
+ *    a `~` in a file name without `split` is an error, and so are two of them. The first file is created with the
+ *    first record and named by its time, as QD names it; a record at or after the next multiple of the period (from
+ *    the epoch) ends the file and starts the next one, named by that multiple, with the header, the descriptions of
+ *    the records and (`time=message`) the time again; names are at least a second apart. A record back in time stays
+ *    in the current file. A file open for twice the period with no batch in progress is closed by the file thread
+ *    (QD closes it too); the next record starts a new file named by its time, with the records described again
+ *    (QD does not describe them again unless a period ends). Each file has its own time file with `long` and `text`.
+ *    Since 3.21.0;
+ *  - `tmpDir`: a directory for the files while they are written (created if missing), each moved to its place when
+ *    it closes, as QD does; the whole value is trimmed, and an empty one is none. Since 3.21.0;
+ *  - `storageTime` and `storageSize` (with `split` only): the files of the tape to keep, as QD keeps them: whenever a
+ *    file closes and at the close of the writer, the files of the tape in its directory (those named by its name and
+ *    a time) are sorted by their times, and the older ones are deleted (each with its time file) that the newest ones
+ *    leave out of `storageTime` (a time period) before the current time or of `storageSize` bytes (a number with an
+ *    optional `k`, `M`, `G`, `T`, or `Ki`, `Mi`, `Gi`, `Ti` for powers of 1024, in any case, or `max`); the newest
+ *    file is always kept. A file that cannot be deleted stays. Since 3.21.0.
  *
- * Another option or another value is an error, and so is a file name that QD treats in its own way: a compressed one
- * (`.gz`, `.zip`) and one with the `~` marker of split tapes. The file is created now, so a wrong path fails here; no
- * byte is written before the first record.
+ * Another option or another value is an error. The file of a tape that is not split is created now (with its time
+ * file first), so a wrong path fails here; no byte is written before the first record. A split tape creates its files
+ * on the file thread: a file that cannot be created or moved fails the writer, as an error of the file does. The
+ * directory of the tape must exist (QD creates it).
  *
  * @param[in] address The address of the tape, a NUL-terminated UTF-8 string; must not be NULL.
  * @param[out] error The buffer for the message of an error of this call, or NULL. On error it gets the message,
@@ -271,10 +341,12 @@ int32_t dxfg_v4_tape_find_record(const char *name, DXFG_OUT int32_t *record);
  * @param[out] writer The writer; release it with dxfg_v4_tape_writer_release(). It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error: a NULL `address` or
  * `writer`, a malformed address, an unsupported option or value, a file that cannot be created or no memory.
+ * @deprecated Use dxfg_v4_qtp_writer_open().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_open()")
 int32_t dxfg_v4_tape_writer_open(const char *address, char *error, int32_t errorSize,
                                  DXFG_OUT dxfg_v4_tape_writer_t **writer);
 
@@ -289,10 +361,12 @@ int32_t dxfg_v4_tape_writer_open(const char *address, char *error, int32_t error
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success, #DXFG_V4_TAPE_RECORD_DISCARDED (1) when a record was open, or
  * #DXFG_EXECUTE_FAIL (-1) on error: a NULL `writer` or an error of the file thread, now or before
  * (dxfg_v4_tape_writer_get_error() tells which).
+ * @deprecated Use dxfg_v4_qtp_writer_close().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_close()")
 int32_t dxfg_v4_tape_writer_close(dxfg_v4_tape_writer_t *writer);
 
 /**
@@ -301,10 +375,12 @@ int32_t dxfg_v4_tape_writer_close(dxfg_v4_tape_writer_t *writer);
  *
  * @param[in] writer The writer, or NULL (then the function does nothing).
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0).
+ * @deprecated Use dxfg_v4_qtp_writer_release().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_release()")
 int32_t dxfg_v4_tape_writer_release(dxfg_v4_tape_writer_t *writer);
 
 /**
@@ -318,10 +394,12 @@ int32_t dxfg_v4_tape_writer_release(dxfg_v4_tape_writer_t *writer);
  * @param[out] code The code of the error, one of the `DXFG_V4_TAPE_ERROR_` macros (#DXFG_V4_TAPE_ERROR_NONE without
  * an error). It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) when `writer` or `code` is NULL.
+ * @deprecated Use dxfg_v4_qtp_writer_get_error().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_get_error()")
 int32_t dxfg_v4_tape_writer_get_error(dxfg_v4_tape_writer_t *writer, char *message, int32_t messageSize,
                                       DXFG_OUT int32_t *code);
 
@@ -338,10 +416,12 @@ int32_t dxfg_v4_tape_writer_get_error(dxfg_v4_tape_writer_t *writer, char *messa
  * @param[out] field The number of the field for this writer. It is written on success only.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error
  * (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT): a NULL argument, a record out of range or no such field.
+ * @deprecated Use dxfg_v4_qtp_writer_find_field().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_find_field()")
 int32_t dxfg_v4_tape_writer_find_field(dxfg_v4_tape_writer_t *writer, int32_t record, const char *name,
                                        DXFG_OUT int32_t *field);
 
@@ -364,12 +444,40 @@ int32_t dxfg_v4_tape_writer_find_field(dxfg_v4_tape_writer_t *writer, int32_t re
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error
  * (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT): a NULL `writer`, a record out of range, a negative `count`, a NULL `names`
  * or `fields` with a `count`, or a name that is not a field of the record or is NULL.
+ * @deprecated Use dxfg_v4_qtp_writer_find_fields().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_find_fields()")
 int32_t dxfg_v4_tape_writer_find_fields(dxfg_v4_tape_writer_t *writer, int32_t record, const char *const *names,
                                         int32_t count, DXFG_OUT int32_t *fields);
+
+/**
+ * @brief Returns the serial type of a field of a record as this writer writes it: the identifier of the QD serial type
+ * (`SerialFieldType.getId()`), e.g. 56 for `TIME_SECONDS` or 152 for `TIME_MILLIS`.
+ *
+ * The field is numbered as the setters of this writer number it (dxfg_v4_tape_writer_find_field()): with
+ * `time=field`, `EventTime` (0) is `TIME_SECONDS` and `EventSequence` (1) is `SEQUENCE`. The type follows the scheme
+ * of the writer: with `dxscheme.bat=millis` the Bid and Ask times are `TIME_MILLIS`, which
+ * dxfg_v4_tape_get_field_serial_type() (the default scheme) does not tell. Like dxfg_v4_tape_writer_find_field(), it
+ * changes nothing in the writer but the last error on failure, so it can be called with a record open or after
+ * dxfg_v4_tape_writer_close().
+ *
+ * @param[in] writer The writer; must not be NULL.
+ * @param[in] record The number of the record, from 0 to dxfg_v4_tape_get_record_count() minus 1.
+ * @param[in] field The number of the field for this writer.
+ * @param[out] serialType The identifier of the serial type. It is written on success only.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error
+ * (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT): a NULL `writer` or `serialType`, or a record or field out of range.
+ * @deprecated Use dxfg_v4_qtp_writer_get_field_serial_type().
+ * @experimental
+ * @since 3.21.0
+ */
+DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_get_field_serial_type()")
+int32_t dxfg_v4_tape_writer_get_field_serial_type(dxfg_v4_tape_writer_t *writer, int32_t record, int32_t field,
+                                                  DXFG_OUT int32_t *serialType);
 
 /**
  * @brief Opens a record: its fields start as 0 (null for the strings) until they are set.
@@ -392,10 +500,12 @@ int32_t dxfg_v4_tape_writer_find_fields(dxfg_v4_tape_writer_t *writer, int32_t r
  * (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT), a record already open (#DXFG_V4_TAPE_ERROR_INVALID_STATE: that record then
  * fails at its end), a closed writer (#DXFG_V4_TAPE_ERROR_INVALID_STATE), an error of the file thread
  * (#DXFG_V4_TAPE_ERROR_IO or #DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY) or no memory (#DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY).
+ * @deprecated Use dxfg_v4_qtp_writer_begin_record().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_begin_record()")
 int32_t dxfg_v4_tape_writer_begin_record(dxfg_v4_tape_writer_t *writer, int32_t record, const char *symbol,
                                          int32_t symbolLength, int32_t eventFlags, int64_t timeMillis);
 
@@ -413,10 +523,12 @@ int32_t dxfg_v4_tape_writer_begin_record(dxfg_v4_tape_writer_t *writer, int32_t 
  * open or a closed writer (#DXFG_V4_TAPE_ERROR_INVALID_STATE), a field out of range, a field of another serial type or
  * a value out of range (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT: the record then fails at its end), or an error of the
  * file thread (#DXFG_V4_TAPE_ERROR_IO or #DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY).
+ * @deprecated Use dxfg_v4_qtp_writer_set_int().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_set_int()")
 int32_t dxfg_v4_tape_writer_set_int(dxfg_v4_tape_writer_t *writer, int32_t field, int32_t value);
 
 /**
@@ -428,10 +540,12 @@ int32_t dxfg_v4_tape_writer_set_int(dxfg_v4_tape_writer_t *writer, int32_t field
  * @param[in] value The value.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error, as
  * dxfg_v4_tape_writer_set_int().
+ * @deprecated Use dxfg_v4_qtp_writer_set_long().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_set_long()")
 int32_t dxfg_v4_tape_writer_set_long(dxfg_v4_tape_writer_t *writer, int32_t field, int64_t value);
 
 /**
@@ -443,10 +557,12 @@ int32_t dxfg_v4_tape_writer_set_long(dxfg_v4_tape_writer_t *writer, int32_t fiel
  * @param[in] raw The raw value of the WideDecimal.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error, as
  * dxfg_v4_tape_writer_set_int().
+ * @deprecated Use dxfg_v4_qtp_writer_set_wide_decimal().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_set_wide_decimal()")
 int32_t dxfg_v4_tape_writer_set_wide_decimal(dxfg_v4_tape_writer_t *writer, int32_t field, int64_t raw);
 
 /**
@@ -463,10 +579,12 @@ int32_t dxfg_v4_tape_writer_set_wide_decimal(dxfg_v4_tape_writer_t *writer, int3
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error, as
  * dxfg_v4_tape_writer_set_int(): a field of another serial type is #DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT and the record
  * then fails at its end.
+ * @deprecated Use dxfg_v4_qtp_writer_set_double().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_set_double()")
 int32_t dxfg_v4_tape_writer_set_double(dxfg_v4_tape_writer_t *writer, int32_t field, double value);
 
 /**
@@ -483,12 +601,40 @@ int32_t dxfg_v4_tape_writer_set_double(dxfg_v4_tape_writer_t *writer, int32_t fi
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error, as
  * dxfg_v4_tape_writer_set_int(), and also a negative length, a NULL `value` with a length or a string that is not
  * valid UTF-8 (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT) and no memory (#DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY).
+ * @deprecated Use dxfg_v4_qtp_writer_set_string().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_set_string()")
 int32_t dxfg_v4_tape_writer_set_string(dxfg_v4_tape_writer_t *writer, int32_t field, const char *value,
                                        int32_t length);
+
+/**
+ * @brief Sets a `SERIAL_OBJECT` field of the open record (the field `Message` of the record Message, `Configuration`
+ * of Configuration) from the bytes of the serialized object: what `Marshalled.getBytes()` of QD gives for an object
+ * marshalled by `Marshaller.SERIALIZATION` (the Java serialization of the object, which QD reads back by
+ * `Marshalled.getObject()`). The writer writes the size and the bytes as QD does and does not read them.
+ *
+ * Only a binary tape (format=binary, the default) writes these records: a text tape fails their
+ * dxfg_v4_tape_writer_begin_record() (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT), as QD writes the text of the object
+ * there.
+ *
+ * @param[in] writer The writer; must not be NULL.
+ * @param[in] field The number of the field for this writer (dxfg_v4_tape_writer_find_field()).
+ * @param[in] data The bytes, copied by the call. NULL with the size 0 is the null object of QD (the value of the field
+ * when it is not set); a non-NULL `data` with the size 0 is an empty array.
+ * @param[in] size The number of the bytes, 0 or more.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on success or #DXFG_EXECUTE_FAIL (-1) on error, as
+ * dxfg_v4_tape_writer_set_int(), and also a negative size, NULL `data` with a size, a field of another serial type
+ * (#DXFG_V4_TAPE_ERROR_INVALID_ARGUMENT) and no memory (#DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY).
+ * @deprecated Use dxfg_v4_qtp_writer_set_bytes().
+ * @experimental
+ * @since 3.21.0
+ */
+DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_set_bytes()")
+int32_t dxfg_v4_tape_writer_set_bytes(dxfg_v4_tape_writer_t *writer, int32_t field, const void *data, int32_t size);
 
 /**
  * @brief Ends the open record and writes it into the tape, or, when a call inside it failed, drops it and returns the
@@ -499,10 +645,12 @@ int32_t dxfg_v4_tape_writer_set_string(dxfg_v4_tape_writer_t *writer, int32_t fi
  * open or a closed writer (#DXFG_V4_TAPE_ERROR_INVALID_STATE), the error of a call inside the record, an error of the
  * file thread (#DXFG_V4_TAPE_ERROR_IO or #DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY) or no memory
  * (#DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY).
+ * @deprecated Use dxfg_v4_qtp_writer_end_record().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_end_record()")
 int32_t dxfg_v4_tape_writer_end_record(dxfg_v4_tape_writer_t *writer);
 
 /**
@@ -517,10 +665,12 @@ int32_t dxfg_v4_tape_writer_end_record(dxfg_v4_tape_writer_t *writer);
  * open (#DXFG_V4_TAPE_ERROR_INVALID_STATE: that record then fails at its end), a closed writer
  * (#DXFG_V4_TAPE_ERROR_INVALID_STATE) or an error of the file thread (#DXFG_V4_TAPE_ERROR_IO or
  * #DXFG_V4_TAPE_ERROR_OUT_OF_MEMORY).
+ * @deprecated Use dxfg_v4_qtp_writer_end_batch().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_end_batch()")
 int32_t dxfg_v4_tape_writer_end_batch(dxfg_v4_tape_writer_t *writer);
 
 /**
@@ -533,6 +683,9 @@ int32_t dxfg_v4_tape_writer_end_batch(dxfg_v4_tape_writer_t *writer);
  * - A string: `string` points to its UTF-8 bytes and `value` is their number (from 0 to `INT32_MAX`, no NUL needed).
  *   The field takes it as dxfg_v4_tape_writer_set_string() does: a `UTF_CHAR_ARRAY`, `UTF_CHAR` or `SHORT_STRING`
  *   field.
+ * - The bytes of a serialized object, for a `SERIAL_OBJECT` field (since 3.21.0): `string` points to the bytes and
+ *   `value` is their number (from 0 to `INT32_MAX`). The field takes them as dxfg_v4_tape_writer_set_bytes() does;
+ *   `string` NULL with `value` 0 is the null object, and any other number is an error for this field.
  *
  * A `UTF_CHAR_ARRAY` field has two values without characters:
  * - the empty string: a non-NULL `string` (any valid pointer, e.g. `""`) and `value` 0;
@@ -666,10 +819,12 @@ _Static_assert(offsetof(dxfg_v4_tape_record_t, values) == 48, "the layout of dxf
  * call as a whole or an error of the file thread. dxfg_v4_tape_writer_get_error() then returns the error of the first
  * record that failed, with its index in the message, the error of the call, or the error of the file thread, which
  * stays.
+ * @deprecated Use dxfg_v4_qtp_writer_write_batch().
  * @experimental
  * @since 3.20.0
  */
 DXFG_EXPERIMENTAL
+DXFG_DEPRECATED("use dxfg_v4_qtp_writer_write_batch()")
 int32_t dxfg_v4_tape_writer_write_batch(dxfg_v4_tape_writer_t *writer, const dxfg_v4_tape_record_t *records,
                                         int32_t count, DXFG_OUT int32_t *errors, DXFG_OUT int32_t *failedCount);
 
