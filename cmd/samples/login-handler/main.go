@@ -4,7 +4,7 @@
 // Command login-handler connects through a login handler and prints the quotes of a symbol until Ctrl+C or the end of
 // -duration. The handler has no initial token, so the server asks for one: the function of the handler gets the
 // request, obtains a token and completes the request. It is asked again when the server rejects the token; a token
-// renewed with SetToken is sent without asking. The login handler is experimental.
+// renewed with SetToken is sent without asking.
 //
 // Without -address the sample starts a local publisher that requires the user and the password and publishes the
 // quotes of the symbol, so it runs offline:
