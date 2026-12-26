@@ -14,7 +14,7 @@ import (
 )
 
 // Version is the release of the dxFeed Graal Native SDK whose headers are in internal/native/include.
-const Version = "3.21.0"
+const Version = "3.21.1"
 
 // LibraryName is the name of the native library without the platform prefix and extension,
 // as passed to the linker with -l.
@@ -30,16 +30,16 @@ type Archive struct {
 
 // Archives maps a Go platform (GOOS/GOARCH) to the SDK archive for it.
 var Archives = map[string]Archive{
-	"windows/amd64": {"graal-native-sdk-3.21.0-amd64-windows.zip",
-		"a6fc3ae976389b13694c0ac626dfa3632c322b5f9fb3a6500ea89dd1d851843c"},
-	"linux/amd64": {"graal-native-sdk-3.21.0-amd64-linux.zip",
-		"aad27ff5fee66d1e15ec84e2abcbe49055aed3bf8080664dea21d059d904a3c2"},
-	"linux/arm64": {"graal-native-sdk-3.21.0-aarch64-linux.zip",
-		"6e3ca018f3189665411264883e43fab021b351758e3926527be11a2d1c12a684"},
-	"darwin/arm64": {"graal-native-sdk-3.21.0-aarch64-osx.zip",
-		"8783287eb0573227a25e97edf77c1d04d9a9eec5a3c5b65f4d27ba310a5fabe8"},
-	"darwin/amd64": {"graal-native-sdk-3.21.0-x86_64-osx.zip",
-		"bbb71a665487027e7055d2c387ac197b18c69d23ecccf2e0c50879f6596551b3"},
+	"windows/amd64": {"graal-native-sdk-3.21.1-amd64-windows.zip",
+		"96628a881db60ed800b6c7bd34c55b7f90604d6ddf407d48a9f73f2f69b919c9"},
+	"linux/amd64": {"graal-native-sdk-3.21.1-amd64-linux.zip",
+		"5f9c184e96d81f357af09ef7d4d25a8409fe109b4dc5ef3a8ca9454c66f453d8"},
+	"linux/arm64": {"graal-native-sdk-3.21.1-aarch64-linux.zip",
+		"07e74a60ceb8707c36a4c5348b01125ce85f4ac6bdd2e259ba15f8e1649979e9"},
+	"darwin/arm64": {"graal-native-sdk-3.21.1-aarch64-osx.zip",
+		"686e7bf868038c3abddda40ba5293e53baccabc3a424253d8a9ddcf7ea6968e5"},
+	"darwin/amd64": {"graal-native-sdk-3.21.1-x86_64-osx.zip",
+		"d1040dc38dcd51375a2613c3b8640355a9dc0d64dbe7ba16579ad9721cd2ed0f"},
 }
 
 // DownloadURL returns the address of an archive of the pinned SDK release.

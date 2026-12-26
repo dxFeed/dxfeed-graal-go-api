@@ -1,4 +1,4 @@
-* **\[MDAPI-823]\[GO]** The API is built against the dxFeed Graal Native SDK 3.21.0 with QDS 3.360; install the library
+* **\[MDAPI-823]\[GO]** The API is built against the dxFeed Graal Native SDK 3.21.1 with QDS 3.360; install the library
   with `go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk`.
   * The endpoints of the roles `StreamFeed`, `StreamPublisher` and `LocalHub` take the defaults of their properties from
     the system properties, as the endpoints of the other roles do; before, they ignored them. A program that sets a
