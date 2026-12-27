@@ -331,7 +331,7 @@ A token in the address (`[login=entitle:token]`) stays the same until the next `
 the token from Go code instead: it keeps a current token that `SetToken` renews without a reconnect, and its function
 gets a request when the server asks for a token that the handler does not have or rejected the one it sent. The
 function runs on a goroutine of its own, so it may fetch a token over the network; it answers with `Complete` or
-`Fail`. The login handler is experimental in the Go API.
+`Fail`.
 
 The program creates the handler with `api.NewLoginHandler(initialToken, fn)`, connects the endpoint to the address that
 `handler.Address("host:port")` returns (`host:port[login=callback:<name>]`) and closes the handler after the endpoint.

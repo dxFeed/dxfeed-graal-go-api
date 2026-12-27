@@ -18,18 +18,10 @@ import (
 
 // ErrLoginHandlerClosed is returned by the methods of a closed LoginHandler and by the answers to its requests after
 // the close. Check it with errors.Is.
-//
-// # Experimental
-//
-// This error belongs to the login handler, which is experimental: it may change or be removed in a minor release.
 var ErrLoginHandlerClosed = errors.New("dxfeed: the login handler is closed")
 
 // ErrLoginRequestAnswered is returned by an answer to a LoginRequest that is already answered. Check it with
 // errors.Is.
-//
-// # Experimental
-//
-// This error belongs to the login handler, which is experimental: it may change or be removed in a minor release.
 var ErrLoginRequestAnswered = errors.New("dxfeed: the login request is already answered")
 
 // LoginHandler is a source of the tokens of the connections of an endpoint that can renew a token without a restart
@@ -38,16 +30,15 @@ var ErrLoginRequestAnswered = errors.New("dxfeed: the login request is already a
 // The handler keeps a current token: the initial one, the last one given to SetToken or the token of the last
 // completed request. A new connection and a login request of a server send the current token, if it differs from the
 // token sent before, without calling the function of the handler. The function is called when there is no current
-// token or the server rejected the token that was sent; the reason of the request tells which ("LOGIN Required",
-// "Access denied", "UNAUTHORIZED" for dxLink). A connection that is already authorized keeps its token until it
-// connects again: call DXEndpoint.Reconnect after SetToken to switch at once.
+// token or the server rejected the token that was sent; the reason of the request tells which ("LOGIN Required" or
+// "Access denied"). A connection that is already authorized keeps its token until it connects again: call
+// DXEndpoint.Reconnect after SetToken to switch at once.
+//
+// A dxLink server gives the reason "UNAUTHORIZED" both at the first login and after a rejected token, so the function
+// is also called when a connection is made again with an unchanged token. Answer with the same token only when it is
+// known to be still valid; otherwise get a new one or fail the request.
 //
 // Close the handler when it is no longer needed: it is not closed by the garbage collector.
-//
-// # Experimental
-//
-// The login handler is experimental in the Go API: it may change or be removed in a
-// minor release.
 type LoginHandler struct {
 	name   string
 	fn     func(*LoginRequest)
@@ -64,10 +55,6 @@ type LoginHandler struct {
 // LoginRequest is a request of a server for a token, passed to the function of a LoginHandler. Answer it once with
 // Complete or Fail, from any goroutine, during the call of the function or later. A request that is not answered
 // stays pending until the handler is closed, which fails it.
-//
-// # Experimental
-//
-// The login handler is experimental: this type may change or be removed in a minor release.
 type LoginRequest struct {
 	handler *LoginHandler
 	reason  string
@@ -82,10 +69,6 @@ var loginHandlerCount atomic.Uint64
 // NewLoginHandler creates a login handler with the initial token (nil for none) and the function that gets its login
 // requests. The function runs on a goroutine of its own for each request, so it may block, for example to fetch a
 // token over HTTP; a panic of the function is logged and fails its request.
-//
-// # Experimental
-//
-// The login handler is experimental: this function may change or be removed in a minor release.
 func NewLoginHandler(initial *auth.Token, fn func(request *LoginRequest)) (*LoginHandler, error) {
 	if fn == nil {
 		return nil, errors.New("dxfeed: the function of a login handler is nil")
@@ -119,10 +102,6 @@ func authorization(token *auth.Token) *string {
 // handler added to its properties ("host:port[login=callback:<name>]"). It takes one address of a QTP or dxLink
 // server; a group of addresses ("(a)(b)"), a file or tape address and an address that already has a login property
 // are errors.
-//
-// # Experimental
-//
-// The login handler is experimental: this method may change or be removed in a minor release.
 func (l *LoginHandler) Address(address string) (string, error) {
 	if l.closed.Load() {
 		return "", ErrLoginHandlerClosed
@@ -157,10 +136,8 @@ func (l *LoginHandler) Address(address string) (string, error) {
 
 // SetToken replaces the current token of the handler; nil clears it, so the next connection or login request calls
 // the function. A connection that is already authorized keeps working and sends the new token when it connects again.
-//
-// # Experimental
-//
-// The login handler is experimental: this method may change or be removed in a minor release.
+// Do not clear the token of a live connection: if its server asks for a login again, the SDK can fail that request
+// without calling the function.
 func (l *LoginHandler) SetToken(token *auth.Token) error {
 	l.native.RLock()
 	defer l.native.RUnlock()
@@ -174,10 +151,6 @@ func (l *LoginHandler) SetToken(token *auth.Token) error {
 // new requests, and an endpoint can no longer connect to its address. The connections already made through the
 // handler keep working; a later login request of their servers fails. Close may be called from the function of the
 // handler; later calls do nothing.
-//
-// # Experimental
-//
-// The login handler is experimental: this method may change or be removed in a minor release.
 func (l *LoginHandler) Close() error {
 	if !l.closed.CompareAndSwap(false, true) {
 		return nil
@@ -237,10 +210,6 @@ func (d loginDispatcher) OnLoginRequest(request *native.LoginRequestHandle, reas
 
 // Reason returns the text of the server, for example "LOGIN Required" for the first login or "Access denied" when
 // the server rejected the token.
-//
-// # Experimental
-//
-// The login handler is experimental: this method may change or be removed in a minor release.
 func (r *LoginRequest) Reason() string {
 	return r.reason
 }
@@ -249,10 +218,6 @@ func (r *LoginRequest) Reason() string {
 // of the handler unless SetToken or another request changed the current token after this request was made. A nil
 // token is an error and leaves the request pending. An answer after the first one returns ErrLoginRequestAnswered,
 // after the close of the handler ErrLoginHandlerClosed.
-//
-// # Experimental
-//
-// The login handler is experimental: this method may change or be removed in a minor release.
 func (r *LoginRequest) Complete(token *auth.Token) error {
 	if token == nil {
 		return errors.New("dxfeed: the token of a login request is nil")
@@ -266,10 +231,6 @@ func (r *LoginRequest) Complete(token *auth.Token) error {
 // secret. The connection stays without data until the server closes it; to try again sooner, call SetToken and
 // DXEndpoint.Reconnect. An answer after the first one returns ErrLoginRequestAnswered, after the close of the handler
 // ErrLoginHandlerClosed.
-//
-// # Experimental
-//
-// The login handler is experimental: this method may change or be removed in a minor release.
 func (r *LoginRequest) Fail(message string) error {
 	return r.answer(func(request *native.LoginRequestHandle) error {
 		return request.Fail(message)
