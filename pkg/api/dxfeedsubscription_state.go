@@ -120,7 +120,7 @@ func (s *DXFeedSubscription) SetExecutor(executor Executor) error {
 }
 
 // TotalDroppedEvents returns the number of the events that were dropped because of a buffer overflow since the
-// subscription was created. It is experimental in the SDK and may change.
+// subscription was created.
 func (s *DXFeedSubscription) TotalDroppedEvents() (int64, error) {
 	return s.sub.TotalDroppedEvents()
 }
