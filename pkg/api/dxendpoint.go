@@ -143,7 +143,8 @@ func (e *DXEndpoint) Password(password string) error {
 
 // Reconnect drops the connections of the endpoint and connects again to the same address, switching to another
 // address of a multi-address connection. It does nothing if the endpoint is not connected with Connect or is
-// disconnected with Disconnect.
+// disconnected with Disconnect, and it leaves a connector stopped with MessageConnector.Stop as it is. To reconnect
+// one of several connectors, use MessageConnector.Reconnect.
 func (e *DXEndpoint) Reconnect() error {
 	return e.endpointHandle.Reconnect()
 }

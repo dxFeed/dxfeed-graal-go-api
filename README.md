@@ -450,7 +450,8 @@ The C++ samples and their Go ports:
   is a simple demonstration of how to subscribe to `Order` events of one source with
   an `IndexedEventSubscriptionSymbol` and to track the connection state
 - [x] [EndpointReconnect](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/endpoint-reconnect/main.go)
-  is a simple demonstration of how to watch the connectors and the connection errors of an endpoint and to reconnect it
+  is a simple demonstration of how to watch the connectors and the connection errors of an endpoint, to reconnect it and
+  to stop and start one of its connectors
 - [x] [Auth](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/auth/main.go)
   is a simple demonstration of how to connect with an authorization token and renew it periodically
 - [x] [LoginHandler](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/login-handler/main.go)

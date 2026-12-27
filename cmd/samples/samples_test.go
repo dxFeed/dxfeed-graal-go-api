@@ -176,6 +176,22 @@ func TestPublishAndRequestProfile(t *testing.T) {
 	}
 }
 
+// TestEndpointReconnectPause runs endpoint-reconnect with -pause: it stops the connector and starts it again, and the
+// connector connects.
+func TestEndpointReconnectPause(t *testing.T) {
+	dir := t.TempDir()
+	program := build(t, dir, "endpoint-reconnect")
+	p := startPublisher(t, dir)
+	address := "127.0.0.1:" + p.port
+	out := run(t, dir, program, "-address", address, "-reconnect", "2s", "-pause", "500ms", "-duration", "5s")
+	_, afterStop, stopped := strings.Cut(out, "stopping "+address)
+	_, afterStart, started := strings.Cut(afterStop, "starting "+address)
+	if !stopped || !started || len(lines(afterStop, ": DISCONNECTED")) == 0 ||
+		len(lines(afterStart, ": CONNECTED")) == 0 {
+		t.Errorf("the connector is not stopped and connected again:\n%s", out)
+	}
+}
+
 // TestLoginHandlerSample runs login-handler with its local publisher: the function of the handler answers the first
 // login request, and the quotes come.
 func TestLoginHandlerSample(t *testing.T) {

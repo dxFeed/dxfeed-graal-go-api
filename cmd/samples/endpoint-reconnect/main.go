@@ -6,10 +6,16 @@
 //
 //	go run ./cmd/samples/endpoint-reconnect -address demo.dxfeed.com:7300 -reconnect 20s -duration 1m
 //
+// With -pause it controls the connectors one by one instead: on each tick of the timer it stops the next connector for
+// that time, while the connectors of the other addresses go on.
+//
+//	go run ./cmd/samples/endpoint-reconnect -address "(host1:7300)(host2:7300)" -reconnect 20s -pause 5s
+//
 // An address where nothing listens, such as 127.0.0.1:1, shows the connection errors.
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
@@ -43,17 +49,21 @@ func main() {
 	user := flag.String("user", "", "the user name, for the services that require credentials")
 	password := flag.String("password", "", "the password, for the services that require credentials")
 	reconnect := flag.Duration("reconnect", 20*time.Second, "how often to reconnect")
+	pause := flag.Duration("pause", 0, "stop one connector for this time instead of reconnecting the endpoint")
 	duration := flag.Duration("duration", time.Minute, "how long to run")
 	flag.Parse()
-	if err := run(*address, *user, *password, *reconnect, *duration); err != nil {
+	if err := run(*address, *user, *password, *reconnect, *pause, *duration); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(address, user, password string, reconnect, duration time.Duration) error {
+func run(address, user, password string, reconnect, pause, duration time.Duration) error {
 	if reconnect <= 0 {
 		return fmt.Errorf("the reconnect period must be positive: %v", reconnect)
+	}
+	if pause < 0 {
+		return fmt.Errorf("the pause must not be negative: %v", pause)
 	}
 	endpoint, err := api.NewEndpointBuilder().
 		WithRole(api.Feed).
@@ -84,18 +94,60 @@ func run(address, user, password string, reconnect, duration time.Duration) erro
 
 	ticker := time.NewTicker(reconnect)
 	defer ticker.Stop()
-	stop := time.After(duration)
-	for {
+	ctx, cancel := context.WithTimeout(context.Background(), duration)
+	defer cancel()
+	for i := 0; ; i++ {
+		if ctx.Err() != nil {
+			return printSummary(endpoint)
+		}
 		select {
 		case <-ticker.C:
+			if pause > 0 {
+				if err := pauseConnector(ctx, endpoint, i, pause); err != nil {
+					return err
+				}
+				continue
+			}
 			fmt.Println("reconnecting")
 			if err := endpoint.Reconnect(); err != nil {
 				return err
 			}
-		case <-stop:
+		case <-ctx.Done():
 			return printSummary(endpoint)
 		}
 	}
+}
+
+// pauseConnector stops the connector number i of the endpoint, counted around, and starts it again after the pause or
+// when ctx ends. A stopped connector starts only through its own object: endpoint.Reconnect would leave it stopped.
+func pauseConnector(ctx context.Context, endpoint *api.DXEndpoint, i int, pause time.Duration) error {
+	connectors, err := endpoint.MessageConnectors()
+	if err != nil {
+		return err
+	}
+	defer func() {
+		for _, c := range connectors {
+			_ = c.Close()
+		}
+	}()
+	if len(connectors) == 0 {
+		return nil
+	}
+	connector := connectors[i%len(connectors)]
+	info, err := connector.Info()
+	if err != nil {
+		return err
+	}
+	fmt.Printf("stopping %s for %v\n", info.Address, pause)
+	if err := connector.Stop(); err != nil {
+		return err
+	}
+	select {
+	case <-time.After(pause):
+	case <-ctx.Done():
+	}
+	fmt.Printf("starting %s\n", info.Address)
+	return connector.Start()
 }
 
 func printSummary(endpoint *api.DXEndpoint) error {
