@@ -727,6 +727,9 @@ The C++ samples and their Go ports:
 - [x] [InstrumentProfileConnection](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/ipf/live/InstrumentProfileConnection.html)
   connects to an instrument profile URL and reads instrument profiles with support of streaming live updates
 
+- [x] [IPFSymbolFilter](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf#IPFSymbolFilter)
+  accepts the symbols of an instrument profile file or URL, also with attributes, and updates them from the source
+
 - [x] [Schedule](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/schedule/Schedule.html)
   provides API to retrieve and explore various exchanges’ trading schedules and different financial instrument classes
   ([Java API sample](https://github.com/devexperts/QD/blob/master/dxfeed-samples/src/main/java/com/dxfeed/sample/schedule/ScheduleSample.java))
