@@ -9,7 +9,6 @@ package native
 import "C"
 import (
 	"errors"
-	"sync"
 	"unsafe"
 )
 
@@ -19,10 +18,7 @@ var ErrMessageConnectorClosed = errors.New("dxfeed: the message connector object
 // MessageConnectorHandle holds a handle of a message connector of the SDK. Its methods may be called from several
 // goroutines, also together with Close: the last running call releases the handle then.
 type MessageConnectorHandle struct {
-	mu     sync.Mutex
-	self   Handler
-	calls  int // the calls that use the handle now
-	closed bool
+	*sharedHandle
 }
 
 // MessageConnectors returns a handle of each message connector of the endpoint, in the order of Connectors.
@@ -50,7 +46,7 @@ func (e *DXEndpointHandle) MessageConnectors() ([]*MessageConnectorHandle, error
 				(*C.dxfg_v4_java_object_handler)(unsafe.Pointer(c)), &clone)); err != nil {
 				return err
 			}
-			result = append(result, &MessageConnectorHandle{self: NewJavaHandle(unsafe.Pointer(clone))})
+			result = append(result, &MessageConnectorHandle{newSharedHandle(unsafe.Pointer(clone), ErrMessageConnectorClosed)})
 		}
 		return nil
 	})
@@ -63,55 +59,10 @@ func (e *DXEndpointHandle) MessageConnectors() ([]*MessageConnectorHandle, error
 	return result, nil
 }
 
-// Close releases the handle, or leaves it to the last running call. It does not wait for the calls, since a
-// StopAndWait may take long. Later calls do nothing.
-func (h *MessageConnectorHandle) Close() error {
-	h.mu.Lock()
-	h.closed = true
-	idle := h.calls == 0
-	h.mu.Unlock()
-	if !idle {
-		return nil
-	}
-	return h.self.Free()
-}
-
-// acquire keeps the handle valid until the matching release.
-func (h *MessageConnectorHandle) acquire() error {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	if h.closed {
-		return ErrMessageConnectorClosed
-	}
-	h.calls++
-	return nil
-}
-
-// release ends a call; the last one after Close releases the handle.
-func (h *MessageConnectorHandle) release() error {
-	h.mu.Lock()
-	h.calls--
-	last := h.closed && h.calls == 0
-	h.mu.Unlock()
-	if !last {
-		return nil
-	}
-	return h.self.Free()
-}
-
 // use runs call with the connector, which stays valid until call returns.
 func (h *MessageConnectorHandle) use(call func(*isolateThread, *C.dxfg_v4_message_connector_t) error) error {
-	if err := h.acquire(); err != nil {
-		return err
-	}
-	return h.run(call)
-}
-
-// run runs call with the connector acquired before and releases it.
-func (h *MessageConnectorHandle) run(call func(*isolateThread, *C.dxfg_v4_message_connector_t) error) (err error) {
-	defer func() { err = errors.Join(err, h.release()) }()
-	return executeInIsolateThread(func(thread *isolateThread) error {
-		return call(thread, (*C.dxfg_v4_message_connector_t)(h.self.Ptr()))
+	return h.sharedHandle.use(func(thread *isolateThread, ptr unsafe.Pointer) error {
+		return call(thread, (*C.dxfg_v4_message_connector_t)(ptr))
 	})
 }
 
@@ -146,8 +97,9 @@ func (h *MessageConnectorHandle) PrepareStopAndWait() (func() error, error) {
 		return nil, err
 	}
 	return func() error {
-		return h.run(func(thread *isolateThread, c *C.dxfg_v4_message_connector_t) error {
-			return checkStatus(thread, C.dxfg_v4_MessageConnector_stopAndWait(thread.ptr, c))
+		return h.run(func(thread *isolateThread, ptr unsafe.Pointer) error {
+			return checkStatus(thread, C.dxfg_v4_MessageConnector_stopAndWait(thread.ptr,
+				(*C.dxfg_v4_message_connector_t)(ptr)))
 		})
 	}, nil
 }

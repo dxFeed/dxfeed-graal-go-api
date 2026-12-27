@@ -8,4 +8,6 @@
 // token; [WriteToFile] writes them. The profiles are [events.InstrumentProfile] values. Their standard fields have
 // getters and setters; [GetField], [SetField] and the numeric and date variants read and write any field by name in
 // the IPF text form, the custom fields included, and [InstrumentProfileField] lists the standard fields.
+//
+// An [IPFSymbolFilter] tells whether a symbol belongs to a file or a URL with profiles.
 package ipf
