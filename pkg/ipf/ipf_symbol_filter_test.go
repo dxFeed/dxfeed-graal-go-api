@@ -232,7 +232,9 @@ func TestIPFSymbolFilterHTTP(t *testing.T) {
 
 func TestIPFSymbolFilterUnknownModificationTime(t *testing.T) {
 	s := startIPFServer(t, "AAPL")
+	s.mu.Lock()
 	s.modified = time.Time{}
+	s.mu.Unlock()
 	f := newFilter(t, "ipf["+s.URL+"/p.ipf]")
 	if got, err := f.LastModified(); err != nil || !got.IsZero() {
 		t.Errorf("LastModified() = %v, %v; want the zero time", got, err)
