@@ -11,11 +11,15 @@
 //		Build()
 //	...
 //	events, err := endpoint.GetTimeSeries(eventcodes.Candle, osub.Candle(candle.NewCandleSymbol("AAPL{=d}")), from, to)
+//
+// GetTimeSeriesContext is the same request with a context that cancels it.
 package candlewebservice
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"math"
 	"sync"
 	"time"
 
@@ -83,10 +87,11 @@ type HistoryEndpointBuilder struct {
 	address, userName, password, authToken *string
 	compression                            Compression
 	format                                 Format
+	connectTimeout, readTimeout            *time.Duration
 }
 
 // NewHistoryEndpointBuilder returns a builder with the zip compression and the binary format; the address, the user
-// name, the password and the authentication token are not set.
+// name, the password, the authentication token and the timeouts are not set.
 func NewHistoryEndpointBuilder() *HistoryEndpointBuilder {
 	return &HistoryEndpointBuilder{compression: CompressionZip, format: FormatBinary}
 }
@@ -141,9 +146,26 @@ func (b *HistoryEndpointBuilder) WithFormat(format Format) *HistoryEndpointBuild
 	return b
 }
 
+// WithConnectTimeout sets how long a request may establish the connection to the service; 0 means no limit but the one
+// of the system, and a part of a millisecond is rounded up. Without it the timeout is 30 seconds or the value of the system property
+// com.devexperts.io.URLInputStream.connectTimeout.
+func (b *HistoryEndpointBuilder) WithConnectTimeout(timeout time.Duration) *HistoryEndpointBuilder {
+	b.connectTimeout = &timeout
+	return b
+}
+
+// WithReadTimeout sets how long the service may send nothing before a request fails; it does not limit the duration of
+// the whole request, which the context of GetTimeSeriesContext does. 0 means no limit, and a part of a millisecond is
+// rounded up. Without it the timeout is 60 seconds or the value of the system property
+// com.devexperts.io.URLInputStream.readTimeout.
+func (b *HistoryEndpointBuilder) WithReadTimeout(timeout time.Duration) *HistoryEndpointBuilder {
+	b.readTimeout = &timeout
+	return b
+}
+
 // Build creates an endpoint with the current settings; later changes of the builder do not affect it. It fails when
-// the address is not set or empty, or the compression or the format is unknown. Close the endpoint when it is no
-// longer needed.
+// the address is not set or empty, the compression or the format is unknown, or a timeout is negative or longer than
+// math.MaxInt32 milliseconds (almost 25 days). Close the endpoint when it is no longer needed.
 func (b *HistoryEndpointBuilder) Build() (*HistoryEndpoint, error) {
 	if b.address == nil || *b.address == "" {
 		return nil, errors.New("candlewebservice: the address of the history endpoint is not set")
@@ -154,13 +176,23 @@ func (b *HistoryEndpointBuilder) Build() (*HistoryEndpoint, error) {
 	if b.format < FormatText || b.format > FormatBinary {
 		return nil, fmt.Errorf("candlewebservice: unknown format %v", b.format)
 	}
+	connectTimeout, err := timeoutMillis("connect", b.connectTimeout)
+	if err != nil {
+		return nil, err
+	}
+	readTimeout, err := timeoutMillis("read", b.readTimeout)
+	if err != nil {
+		return nil, err
+	}
 	handle, err := native.NewHistoryEndpointHandle(native.HistoryEndpointSettings{
-		Address:     b.address,
-		UserName:    b.userName,
-		Password:    b.password,
-		AuthToken:   b.authToken,
-		Compression: int32(b.compression),
-		Format:      int32(b.format),
+		Address:        b.address,
+		UserName:       b.userName,
+		Password:       b.password,
+		AuthToken:      b.authToken,
+		Compression:    int32(b.compression),
+		Format:         int32(b.format),
+		ConnectTimeout: connectTimeout,
+		ReadTimeout:    readTimeout,
 	})
 	if err != nil {
 		return nil, err
@@ -168,11 +200,29 @@ func (b *HistoryEndpointBuilder) Build() (*HistoryEndpoint, error) {
 	return &HistoryEndpoint{handle: handle, address: *b.address, compression: b.compression, format: b.format}, nil
 }
 
+// timeoutMillis returns the timeout in milliseconds, nil if it is not set.
+func timeoutMillis(name string, timeout *time.Duration) (*int32, error) {
+	if timeout == nil {
+		return nil, nil
+	}
+	millis, err := native.TimeoutMillis(*timeout, math.MaxInt32)
+	if err != nil {
+		return nil, fmt.Errorf("candlewebservice: %s timeout: %w", name, err)
+	}
+	result := int32(millis)
+	return &result, nil
+}
+
+var errClosed = errors.New("candlewebservice: the history endpoint is closed")
+
 // HistoryEndpoint downloads time series events from the dxFeed candle web service; create it with
 // NewHistoryEndpointBuilder. It may be used from several goroutines; Close waits for the running requests.
 type HistoryEndpoint struct {
-	// mu is held for reading by the requests and for writing by Close, so the handle is not released under a request.
-	mu          sync.RWMutex
+	// mu guards closed and the start of a request against Close. The requests do not hold it while they run: a request
+	// that starts while Close waits would wait too, whatever its context says.
+	mu          sync.Mutex
+	closed      bool
+	running     sync.WaitGroup
 	handle      *native.HistoryEndpointHandle
 	address     string
 	compression Compression
@@ -195,20 +245,56 @@ func (e *HistoryEndpoint) Format() Format { return e.format }
 // does not support yet is skipped. The result may be empty.
 func (e *HistoryEndpoint) GetTimeSeries(code eventcodes.EventCode, symbol osub.Symbol, from, to time.Time) ([]any,
 	error) {
-	if symbol == nil {
-		return nil, errors.New("candlewebservice: the symbol is nil")
+	if err := e.start(symbol, from, to); err != nil {
+		return nil, err
 	}
-	if to.Before(from) {
-		return nil, fmt.Errorf("candlewebservice: the time range ends (%v) before it starts (%v)", to, from)
-	}
-	e.mu.RLock()
-	defer e.mu.RUnlock()
+	defer e.running.Done()
 	return e.handle.TimeSeries(code.NativeCode(), symbol, from.UnixMilli(), to.UnixMilli())
 }
 
-// Close waits for the running GetTimeSeries calls and releases the endpoint; later GetTimeSeries calls fail. Close may
-// be called more than once.
+// GetTimeSeriesContext is GetTimeSeries that ends with the context: when the context is done first, it cancels the
+// request and returns the error of the context at once; a context that is done already makes no request.
+//
+// The cancel closes the connection to the service. Only a request that resolves the host name or connects goes on in
+// the background until that step ends, by the connect timeout at the latest; one that sets up the tunnel of a proxy
+// for HTTPS goes on until the timeouts. So keep the timeouts above 0 even if each request has a context: at most 16 of
+// these requests run at once in a process, those in the background included, and further ones wait for their turn or
+// for the end of their context.
+//
+// api.Shutdown cancels the running requests: they return api.ErrShutdown, and so do the later ones.
+func (e *HistoryEndpoint) GetTimeSeriesContext(ctx context.Context, code eventcodes.EventCode, symbol osub.Symbol, from,
+	to time.Time) ([]any, error) {
+	if err := e.start(symbol, from, to); err != nil {
+		return nil, err
+	}
+	defer e.running.Done()
+	return e.handle.TimeSeriesContext(ctx, code.NativeCode(), symbol, from.UnixMilli(), to.UnixMilli())
+}
+
+// start checks the arguments of a request and counts it as running, unless the endpoint is closed.
+func (e *HistoryEndpoint) start(symbol osub.Symbol, from, to time.Time) error {
+	if symbol == nil {
+		return errors.New("candlewebservice: the symbol is nil")
+	}
+	if to.Before(from) {
+		return fmt.Errorf("candlewebservice: the time range ends (%v) before it starts (%v)", to, from)
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.closed {
+		return errClosed
+	}
+	e.running.Add(1)
+	return nil
+}
+
+// Close waits for the running requests and releases the endpoint; the requests after it fail. It does not cancel the
+// running requests: the context of GetTimeSeriesContext does. Close may be called more than once.
 func (e *HistoryEndpoint) Close() error {
+	e.mu.Lock()
+	e.closed = true
+	e.mu.Unlock()
+	e.running.Wait()
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return e.handle.Free()

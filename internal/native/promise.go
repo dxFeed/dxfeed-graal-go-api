@@ -10,6 +10,7 @@ extern void OnPromiseDone(graal_isolatethread_t *thread, dxfg_promise_t *promise
 */
 import "C"
 import (
+	"context"
 	"errors"
 	"log"
 	"sync"
@@ -227,6 +228,25 @@ func (p *PromiseHandle) Done() <-chan struct{} {
 // for a promise of a list. It must be called after Done is closed.
 func (p *PromiseHandle) Result() (interface{}, error) {
 	return p.result, p.err
+}
+
+// await waits until the promise is done and returns its result. When the context is done first, it cancels the promise
+// and returns the error of the context; an outcome that is there at the same moment wins.
+func (p *PromiseHandle) await(ctx context.Context) (interface{}, error) {
+	select {
+	case <-p.done:
+		return p.Result()
+	case <-ctx.Done():
+	}
+	select {
+	case <-p.done:
+		return p.Result()
+	default:
+	}
+	if err := p.Cancel(); err != nil {
+		log.Printf("dxfeed: cancel a request: %v", err)
+	}
+	return nil, ctx.Err()
 }
 
 // IsCancelled reports whether a done promise was cancelled. It must be called after Done is closed.
