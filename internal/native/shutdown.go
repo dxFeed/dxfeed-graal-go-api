@@ -13,7 +13,7 @@ import (
 )
 
 // ErrShutdown is returned by the calls that would register a Go callback with the SDK after Shutdown: the SDK never
-// calls a listener created after its shutdown.
+// calls a listener created after its shutdown. The requests that the shutdown cancels return it too.
 var ErrShutdown = errors.New("native: the SDK is shut down")
 
 // shutdownStarted is set by the first Shutdown, before the SDK call; it is never cleared.

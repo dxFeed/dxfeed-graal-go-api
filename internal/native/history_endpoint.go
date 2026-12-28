@@ -9,6 +9,7 @@ package native
 */
 import "C"
 import (
+	"context"
 	"errors"
 	"unsafe"
 )
@@ -18,12 +19,18 @@ type HistoryEndpointSettings struct {
 	Address, UserName, Password, AuthToken *string
 	// Compression and Format are the values of dxfg_history_endpoint_compression_t and dxfg_history_endpoint_format_t.
 	Compression, Format int32
+	// ConnectTimeout and ReadTimeout are in milliseconds, 0 for no limit; nil keeps the timeout of QD.
+	ConnectTimeout, ReadTimeout *int32
 }
 
 // HistoryEndpointHandle holds a native history endpoint.
 type HistoryEndpointHandle struct {
 	self Handler
+	// promises are the requests of TimeSeriesContext that run.
+	promises promiseSet
 }
+
+var errHistoryEndpointClosed = errors.New("native: the history endpoint is closed")
 
 // NewHistoryEndpointHandle builds a history endpoint with the settings; release it with Free.
 func NewHistoryEndpointHandle(settings HistoryEndpointSettings) (*HistoryEndpointHandle, error) {
@@ -70,6 +77,18 @@ func NewHistoryEndpointHandle(settings HistoryEndpointSettings) (*HistoryEndpoin
 			C.dxfg_v4_history_endpoint_format_t(settings.Format))); err != nil {
 			return err
 		}
+		if t := settings.ConnectTimeout; t != nil {
+			if err := checkStatus(thread, C.dxfg_v4_HistoryEndpoint_Builder_withConnectTimeout(thread.ptr, builder,
+				C.int32_t(*t))); err != nil {
+				return err
+			}
+		}
+		if t := settings.ReadTimeout; t != nil {
+			if err := checkStatus(thread, C.dxfg_v4_HistoryEndpoint_Builder_withReadTimeout(thread.ptr, builder,
+				C.int32_t(*t))); err != nil {
+				return err
+			}
+		}
 		return checkStatus(thread, C.dxfg_v4_HistoryEndpoint_Builder_build(thread.ptr, builder, &endpoint))
 	})
 	if err != nil {
@@ -83,7 +102,7 @@ func NewHistoryEndpointHandle(settings HistoryEndpointSettings) (*HistoryEndpoin
 func (h *HistoryEndpointHandle) TimeSeries(clazz int32, symbol any, from, to int64) ([]interface{}, error) {
 	ptr := (*C.dxfg_v4_history_endpoint_t)(h.self.Ptr())
 	if ptr == nil {
-		return nil, errors.New("native: the history endpoint is closed")
+		return nil, errHistoryEndpointClosed
 	}
 	cSymbol, err := newCSymbol(symbol)
 	if err != nil {
@@ -106,6 +125,50 @@ func (h *HistoryEndpointHandle) TimeSeries(clazz int32, symbol any, from, to int
 		return nil
 	})
 	return result, err
+}
+
+// TimeSeriesContext is TimeSeries that the end of the context cancels: the SDK closes the connection then, and the
+// error is the one of the context. The shutdown of the SDK cancels the request too: the error is ErrShutdown.
+func (h *HistoryEndpointHandle) TimeSeriesContext(ctx context.Context, clazz int32, symbol any, from,
+	to int64) ([]interface{}, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if err := checkNotShutdown(); err != nil {
+		return nil, err
+	}
+	ptr := (*C.dxfg_v4_history_endpoint_t)(h.self.Ptr())
+	if ptr == nil {
+		return nil, errHistoryEndpointClosed
+	}
+	cSymbol, err := newCSymbol(symbol)
+	if err != nil {
+		return nil, err
+	}
+	defer freeCSymbol(cSymbol)
+	var promise *PromiseHandle
+	err = executeInIsolateThread(func(thread *isolateThread) error {
+		var p *C.dxfg_v4_promise_events_t
+		if err := checkStatus(thread, C.dxfg_v4_HistoryEndpoint_getTimeSeriesPromise(thread.ptr, ptr,
+			C.dxfg_v4_event_clazz_t(clazz), cSymbol, C.int64_t(from), C.int64_t(to), &p)); err != nil {
+			return err
+		}
+		var err error
+		promise, err = newPromise(thread, &h.promises, &p.base, promiseOfEvents)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	result, err := promise.await(ctx)
+	if errors.Is(err, ErrPromiseCancelled) && IsShutdown() {
+		return nil, ErrShutdown
+	}
+	events, _ := result.([]interface{})
+	if len(events) == 0 {
+		return nil, err // as TimeSeries
+	}
+	return events, err
 }
 
 // Free releases the endpoint once; later calls do nothing.

@@ -745,7 +745,7 @@ The C++ samples and their Go ports:
   provides on-demand historical tick data replay controls
   ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/ondemand-replay/main.go))
 - [x] [HistoryEndpoint](https://github.com/dxFeed/dxfeed-graal-cxx-api/blob/main/include/dxfeed_graal_cpp_api/candlewebservice/HistoryEndpoint.hpp)
-  downloads candles and other time series events from the candle web service
+  downloads candles and other time series events from the candle web service, with timeouts and cancellation by a context
   ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/candle-data-download/main.go))
 - [x] [PriceLevelService](https://github.com/dxFeed/dxfeed-graal-cxx-api/blob/main/include/dxfeed_graal_cpp_api/orcs/PriceLevelService.hpp)
   requests the price levels (orders) and the quotes from the ORCS price level service and checks them

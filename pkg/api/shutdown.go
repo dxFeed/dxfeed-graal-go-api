@@ -8,8 +8,9 @@ import "github.com/dxfeed/dxfeed-graal-go-api/internal/native"
 // ErrShutdown is returned after [Shutdown] by the calls that would give the SDK a new Go callback: creating an
 // endpoint (it has a connection state listener), adding an event, subscription change or message connector listener,
 // creating an event queue or a login handler, setting a log listener and the like. The SDK never calls a listener
-// created after its shutdown, so the Go API refuses it at once. The other calls, closing and releasing the objects
-// among them, work as before.
+// created after its shutdown, so the Go API refuses it at once. Shutdown also cancels the requests of
+// candlewebservice.HistoryEndpoint.GetTimeSeriesContext: they return it, and so do the later ones. The other calls,
+// closing and releasing the objects among them, work as before.
 var ErrShutdown = native.ErrShutdown
 
 // Shutdown stops the SDK at the end of a program: it deactivates all listeners and event queues, so that no listener
