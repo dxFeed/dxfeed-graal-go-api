@@ -13,7 +13,8 @@ import (
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
 )
 
-// ErrPromiseCancelled is the error of a promise that was cancelled, by Cancel or by the context of Await.
+// ErrPromiseCancelled is the error of a promise that was cancelled, by Cancel or by the context of Await, and of a
+// history or Instrument Profile request that [CloseAllAndAwaitTermination] cancelled.
 var ErrPromiseCancelled = native.ErrPromiseCancelled
 
 // ErrPromiseNotDone is returned by Promise.Result for a promise that is not done yet.

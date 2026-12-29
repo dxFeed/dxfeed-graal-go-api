@@ -161,9 +161,7 @@ func (h *HistoryEndpointHandle) TimeSeriesContext(ctx context.Context, clazz int
 		return nil, err
 	}
 	result, err := promise.await(ctx)
-	if errors.Is(err, ErrPromiseCancelled) && IsShutdown() {
-		return nil, ErrShutdown
-	}
+
 	events, _ := result.([]interface{})
 	if len(events) == 0 {
 		return nil, err // as TimeSeries

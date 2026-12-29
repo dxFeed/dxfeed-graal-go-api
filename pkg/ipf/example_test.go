@@ -4,9 +4,11 @@
 package ipf_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf"
@@ -24,6 +26,21 @@ func ExampleInstrumentProfileReader_ReadFromFile() {
 	var javaErr common.JavaError
 	fmt.Println(errors.As(err, &javaErr), javaErr.ClassName != "")
 	// Output: true true
+}
+
+// A request reads the profiles with timeouts, and the end of its context cancels it.
+func ExampleInstrumentProfileRequest() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	profiles, err := ipf.NewInstrumentProfileRequest("testdata/profiles.ipf").
+		WithConnectTimeout(5 * time.Second).
+		WithReadTimeout(10 * time.Second).
+		Read(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(*profiles[0].Symbol())
+	// Output: TEST
 }
 
 // A filter tells whether a symbol belongs to an instrument profile source. With the option update, a feed that uses the

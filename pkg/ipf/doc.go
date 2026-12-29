@@ -5,7 +5,8 @@
 // (IPF).
 //
 // An [InstrumentProfileReader] reads profiles from a file or a URL, with a user and a password or an authorization
-// token; [WriteToFile] writes them. The profiles are [events.InstrumentProfile] values. Their standard fields have
+// token; [WriteToFile] writes them. An [InstrumentProfileRequest] reads them with timeouts and with a context that
+// cancels the read. The profiles are [events.InstrumentProfile] values. Their standard fields have
 // getters and setters; [GetField], [SetField] and the numeric and date variants read and write any field by name in
 // the IPF text form, the custom fields included, and [InstrumentProfileField] lists the standard fields.
 //
