@@ -749,7 +749,8 @@ The C++ samples and their Go ports:
   downloads candles and other time series events from the candle web service, with timeouts and cancellation by a context
   ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/candle-data-download/main.go))
 - [x] [PriceLevelService](https://github.com/dxFeed/dxfeed-graal-cxx-api/blob/main/include/dxfeed_graal_cpp_api/orcs/PriceLevelService.hpp)
-  requests the price levels (orders) and the quotes from the ORCS price level service and checks them
+  requests the price levels (orders) and the quotes from the ORCS price level service, with timeouts of the requests, and
+  checks them
   ([sample](https://github.com/dxFeed/dxfeed-graal-go-api/blob/main/cmd/samples/price-level-service-client/main.go))
 
 ## Contributing
