@@ -2721,8 +2721,9 @@ int32_t dxfg_v4_instrument_profile_data_list_release(graal_isolatethread_t *thre
  * The filter uses the default scheme of the isolate. The function blocks the calling thread while it reads the source:
  * the timeouts are the ones of QD's `URLInputStream` (30 seconds for the connect and 60 seconds for each read, or the
  * system properties `com.devexperts.io.URLInputStream.connectTimeout` and
- * `com.devexperts.io.URLInputStream.readTimeout` at the start of the isolate) and it cannot be cancelled. To only read
- * the profiles with own timeouts and a cancel, use dxfg_v4_InstrumentProfileReader_readFromFilePromise().
+ * `com.devexperts.io.URLInputStream.readTimeout`: set them before the first read of the isolate, a later change has no
+ * effect) and it cannot be cancelled. To only read the profiles with own timeouts and a cancel, use
+ * dxfg_v4_InstrumentProfileReader_readFromFilePromise().
  *
  * Java: `IPFSymbolFilter.create(DataScheme, String)`.
  *
