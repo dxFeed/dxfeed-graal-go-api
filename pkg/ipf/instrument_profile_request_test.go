@@ -283,20 +283,31 @@ func TestRequestManyCalls(t *testing.T) {
 }
 
 // TestRequestCancelAtTheEnd cancels reads around the moment when they end: each one returns either all the profiles or
-// the error of the context.
+// the error of the context. A cancelled read neither breaks another read of the same server, whose connections stay
+// alive here, nor keeps a local file open: Windows would not let the test remove it.
 func TestRequestCancelAtTheEnd(t *testing.T) {
 	data, err := os.ReadFile(profilesFile)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Not a file: the SDK may keep the file of a cancelled read open, and Windows does not remove an open file.
 	content := []byte(strings.Repeat(string(data), 100))
-	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(content) }))
-	// The cancel of a read may close a connection that another read has taken for reuse, see Read.
-	server.Config.SetKeepAlivesEnabled(false)
-	server.Start()
-	defer server.Close()
-	request := NewInstrumentProfileRequest(server.URL)
+	t.Run("server", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(content) }))
+		defer server.Close()
+		cancelAtTheEnd(t, server.URL)
+	})
+	t.Run("file", func(t *testing.T) {
+		file := filepath.Join(t.TempDir(), "profiles.ipf")
+		if err := os.WriteFile(file, content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		cancelAtTheEnd(t, file)
+	})
+}
+
+func cancelAtTheEnd(t *testing.T, address string) {
+	t.Helper()
+	request := NewInstrumentProfileRequest(address)
 	if _, err := request.Read(context.Background()); err != nil { // the first read takes longer
 		t.Fatal(err)
 	}

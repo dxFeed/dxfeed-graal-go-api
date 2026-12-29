@@ -77,11 +77,7 @@ func (r *InstrumentProfileRequest) WithReadTimeout(timeout time.Duration) *Instr
 // background until that step ends, by the connect timeout at the latest; one that sets up the tunnel of a proxy for
 // HTTPS goes on until the timeouts. So keep the timeouts above 0 even if each read has a context: at most 16 of these
 // reads run at once in a process, those in the background included, and further ones wait for their turn or for the end
-// of their context. After the cancel of a read of a local file the file may stay open until the garbage collection of
-// the SDK, so that Windows does not let it be removed or replaced.
-//
-// The cancel may also break another read of the same server that runs at the same time and reuses the connection: that
-// read fails with a java.net.SocketException ("Socket closed") and may be repeated.
+// of their context.
 //
 // api.Shutdown cancels the running reads: they return api.ErrShutdown, and so do the later ones.
 // api.CloseAllAndAwaitTermination cancels the running reads too: they return api.ErrPromiseCancelled.
