@@ -4,10 +4,15 @@
 package orcs_test
 
 import (
+	"errors"
+	"math"
 	"reflect"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
 	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/side"
@@ -186,6 +191,134 @@ func TestPriceLevelServiceCloseCancelsRequest(t *testing.T) {
 		t.Errorf("Close took %v", elapsed)
 	}
 }
+
+// TestPriceLevelServiceSendingTimeout checks that the sending timeout ends a request that waits for the connection,
+// long before the default of a minute, also when it is set while the request runs. The running timeout does not end
+// such a request; its own effect needs an RMI server.
+func TestPriceLevelServiceSendingTimeout(t *testing.T) {
+	const timeout = time.Second
+	for _, whileRunning := range []bool{false, true} {
+		service, err := orcs.NewPriceLevelService(unreachable)
+		if err != nil {
+			t.Fatalf("NewPriceLevelService: %v", err)
+		}
+		if err := service.SetRequestRunningTimeout(time.Millisecond); err != nil {
+			t.Errorf("SetRequestRunningTimeout: %v", err)
+		}
+		setTimeout := func() {
+			if err := service.SetRequestSendingTimeout(timeout); err != nil {
+				t.Errorf("SetRequestSendingTimeout: %v", err)
+			}
+		}
+		if whileRunning {
+			if err := service.SetRequestSendingTimeout(0); err != nil { // no limit
+				t.Errorf("SetRequestSendingTimeout(0): %v", err)
+			}
+		} else {
+			setTimeout()
+		}
+		start := time.Now()
+		result := make(chan error, 1)
+		go func() {
+			_, err := service.GetAuthOrderSource()
+			result <- err
+		}()
+		if whileRunning {
+			select {
+			case err := <-result:
+				t.Errorf("the request ended before the timeout was set: %v", err)
+				result <- err
+			case <-time.After(2 * timeout):
+			}
+			setTimeout()
+		}
+		select {
+		case err := <-result:
+			var javaErr common.JavaError
+			if !errors.As(err, &javaErr) || !strings.Contains(javaErr.StackTrace, "within timeout") {
+				t.Errorf("while running %v: error %v, stack trace %q; want the sending timeout", whileRunning, err,
+					javaErr.StackTrace)
+			}
+			if d := time.Since(start); d < timeout {
+				t.Errorf("while running %v: the request ended after %v, before the timeout", whileRunning, d)
+			}
+		case <-time.After(30 * time.Second):
+			t.Errorf("while running %v: the timeout did not end the request", whileRunning)
+		}
+		if err := service.Close(); err != nil {
+			t.Errorf("Close: %v", err)
+		}
+	}
+}
+
+// TestPriceLevelServiceConcurrentClose checks that calls of Close at the same moment all end while a request runs.
+func TestPriceLevelServiceConcurrentClose(t *testing.T) {
+	const services, closers = 100, 4
+	for i := 0; i < services; i++ {
+		service, err := orcs.NewPriceLevelService(unreachable)
+		if err != nil {
+			t.Fatalf("NewPriceLevelService: %v", err)
+		}
+		started := make(chan struct{})
+		var wg sync.WaitGroup
+		wg.Add(1 + closers)
+		go func() {
+			defer wg.Done()
+			close(started)
+			_, _ = service.GetAuthOrderSource()
+		}()
+		<-started
+		time.Sleep(5 * time.Millisecond) // the request takes the lock
+		start := make(chan struct{})
+		for j := 0; j < closers; j++ {
+			go func() {
+				defer wg.Done()
+				<-start
+				if err := service.Close(); err != nil {
+					t.Errorf("Close: %v", err)
+				}
+			}()
+		}
+		close(start)
+		done := make(chan struct{})
+		go func() {
+			wg.Wait()
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(30 * time.Second): // shorter than the default sending timeout
+			t.Fatalf("service %d: Close did not end the request", i)
+		}
+	}
+}
+
+func TestPriceLevelServiceTimeoutArguments(t *testing.T) {
+	service, err := orcs.NewPriceLevelService(unreachable)
+	if err != nil {
+		t.Fatalf("NewPriceLevelService: %v", err)
+	}
+	for name, set := range map[string]func(time.Duration) error{
+		"sending": service.SetRequestSendingTimeout,
+		"running": service.SetRequestRunningTimeout,
+	} {
+		for _, timeout := range []time.Duration{0, 1, time.Minute, math.MaxInt64} {
+			if err := set(timeout); err != nil {
+				t.Errorf("%s timeout %v: %v", name, timeout, err)
+			}
+		}
+		if err := set(-1); err == nil || !strings.Contains(err.Error(), name+" timeout") {
+			t.Errorf("negative %s timeout: error %v", name, err)
+		}
+	}
+	if err := service.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if service.SetRequestSendingTimeout(time.Second) == nil || service.SetRequestRunningTimeout(time.Second) == nil {
+		t.Error("a timeout after Close: no error")
+	}
+}
+
 func TestPriceLevelServiceNilArguments(t *testing.T) {
 	service, err := orcs.NewPriceLevelService(unreachable)
 	if err != nil {

@@ -149,6 +149,31 @@ func (h *PriceLevelServiceHandle) AuthOrderSource() (AuthOrderSourceData, error)
 	return data, err
 }
 
+// SetRequestSendingTimeout sets how long a request of the client may wait to be sent, in milliseconds; 0 is no limit.
+func (h *PriceLevelServiceHandle) SetRequestSendingTimeout(millis int64) error {
+	ptr := h.ptr()
+	if ptr == nil {
+		return errPriceLevelServiceClosed
+	}
+	return executeInIsolateThread(func(thread *isolateThread) error {
+		return checkStatus(thread, C.dxfg_v4_PriceLevelService_setRequestSendingTimeout(thread.ptr, ptr,
+			C.int64_t(millis)))
+	})
+}
+
+// SetRequestRunningTimeout sets how long a request that is sent may wait for its result, in milliseconds; 0 is no
+// limit.
+func (h *PriceLevelServiceHandle) SetRequestRunningTimeout(millis int64) error {
+	ptr := h.ptr()
+	if ptr == nil {
+		return errPriceLevelServiceClosed
+	}
+	return executeInIsolateThread(func(thread *isolateThread) error {
+		return checkStatus(thread, C.dxfg_v4_PriceLevelService_setRequestRunningTimeout(thread.ptr, ptr,
+			C.int64_t(millis)))
+	})
+}
+
 // Close closes the connection of the client; the handle stays valid until Free. It does nothing after Free.
 func (h *PriceLevelServiceHandle) Close() error {
 	ptr := h.ptr()

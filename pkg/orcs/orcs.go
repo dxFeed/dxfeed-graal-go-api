@@ -14,6 +14,7 @@ package orcs
 import (
 	"errors"
 	"fmt"
+	"math"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -35,7 +36,8 @@ type PriceLevelService struct {
 	mu     sync.RWMutex
 	handle *native.PriceLevelServiceHandle
 	// closed is set by the first Close before it closes the connection, so later requests fail at once.
-	closed atomic.Bool
+	closed    atomic.Bool
+	closeOnce sync.Once
 }
 
 // NewPriceLevelService creates a client of the price level service at the address of its RMI endpoint, such as
@@ -137,16 +139,51 @@ func (s *PriceLevelService) GetAuthOrderSource() (*AuthOrderSource, error) {
 	return newAuthOrderSource(data), nil
 }
 
+// SetRequestSendingTimeout sets how long a request may wait to be sent to the service, the time without a connection
+// included; a request that is not sent in time fails. The default is 60 seconds, 0 means no limit, and a part of a
+// millisecond is rounded up. It fails when the timeout is negative or the service is closed.
+//
+// The timeout applies to all the requests of the service, the running ones included. The SDK checks it from time to
+// time, so a request may fail later than the timeout: by a second or by half of the smaller of the two timeouts,
+// whichever is longer. The error is a common.JavaError; its StackTrace tells the reason, its message is empty. A single
+// request cannot be cancelled; Close cancels all of them.
+func (s *PriceLevelService) SetRequestSendingTimeout(timeout time.Duration) error {
+	return s.setTimeout("sending", timeout, (*native.PriceLevelServiceHandle).SetRequestSendingTimeout)
+}
+
+// SetRequestRunningTimeout sets how long a request that is sent to the service may wait for its result; a request
+// without a result in time fails. There is no limit by default: a request to a service that is connected but does not
+// answer waits until the connection is lost or Close is called. 0 means no limit too. The rest is as for
+// SetRequestSendingTimeout.
+func (s *PriceLevelService) SetRequestRunningTimeout(timeout time.Duration) error {
+	return s.setTimeout("running", timeout, (*native.PriceLevelServiceHandle).SetRequestRunningTimeout)
+}
+
+func (s *PriceLevelService) setTimeout(name string, timeout time.Duration,
+	set func(*native.PriceLevelServiceHandle, int64) error) error {
+	millis, err := native.TimeoutMillis(timeout, math.MaxInt64)
+	if err != nil {
+		return fmt.Errorf("orcs: request %s timeout: %w", name, err)
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed.Load() {
+		return errClosed
+	}
+	return set(s.handle, millis)
+}
+
 // Close closes the connection to the service, waits for the running requests and releases the client. It cancels the
 // running requests, also those that wait for the connection: they return an error, as the later requests do. Close may
 // be called more than once.
 func (s *PriceLevelService) Close() error {
 	var err error
-	if !s.closed.Swap(true) {
-		s.mu.RLock()
+	// Not under mu: a second Close that waits for the lock would block this one, and nothing would end the requests. It
+	// waits here instead, so the handle is not released under the call.
+	s.closeOnce.Do(func() {
+		s.closed.Store(true)
 		err = s.handle.Close()
-		s.mu.RUnlock()
-	}
+	})
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return errors.Join(err, s.handle.Free())
