@@ -5,6 +5,53 @@ Each version lists one item per Jira ticket. Changes merged since the last relea
 
 Versions before v0.4.0 were tagged without the `v` prefix, so Go tools see them only as pseudo-versions.
 
+## v1.4.0
+
+* **\[MDAPI-823]\[GO]** The API is built against the dxFeed Graal Native SDK 3.21.2 with QDS 3.360; install the library
+  with `go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk`.
+  * The endpoints of the roles `StreamFeed`, `StreamPublisher` and `LocalHub` take the defaults of their properties from
+    the system properties, as the endpoints of the other roles do; before, they ignored them. A program that sets a
+    system property such as `dxfeed.wildcard.enable` or `dxfeed.aggregationPeriod` and must keep these endpoints without
+    it sets the opposite value with `WithProperty`: a property of the builder wins.
+  * New order sources `order.TsxL3()`, `order.TsxL2()`, `order.TsxvL3()` and `order.TsxvL2()` (TSX, tsx, TSXV and tsxv)
+    of the Toronto Stock Exchange and the TSX Venture Exchange.
+  * `PriceLevelService.Close` cancels the running requests, which return an error; before, it waited until they ended.
+  * `HistoryEndpoint.GetTimeSeries` sends a symbol with `&`, `+`, `#`, `%` or a space correctly.
+  * The errors and the logs of the SDK show `****` in place of the passwords and tokens of an address. This is best
+    effort: a secret under an unusual key stays, and `InstrumentProfileConnection.Address` returns the address as it is.
+  * `tools qds` has the tool `record`, which writes the data of a subscription to a tape without losses.
+  * The library for Linux, Windows and macOS arm64 is faster and larger: about 94 MB instead of 55 MB.
+  * macOS x64 is deprecated in the SDK: SDK 3.22.0 will not support it.
+* **\[MDAPI-838]\[GO]** Timeouts and cancellation of requests that wait for a server.
+  * `candlewebservice`: `HistoryEndpoint.GetTimeSeriesContext` takes a context: its end cancels the request and closes the
+    connection. `WithConnectTimeout` and `WithReadTimeout` of the builder set the timeouts of the endpoint.
+  * `ipf`: `InstrumentProfileRequest` reads profiles with a context, connect and read timeouts, and with a user and a
+    password or a token. Unlike `InstrumentProfileReader`, it does not tell the last modification time or the
+    completeness of the source.
+  * `orcs`: `SetRequestSendingTimeout` and `SetRequestRunningTimeout` of `PriceLevelService` limit how long its requests
+    wait to be sent (60 seconds by default) and for the result (no limit by default). Calls of `Close` at the same moment
+    no longer block each other while a request runs.
+  * A request that starts while `HistoryEndpoint.Close` waits for the running ones fails at once instead of waiting too.
+* **\[MDAPI-839]\[GO]** Control of one message connector of an endpoint, such as the connection to one of several
+  addresses: `DXEndpoint.MessageConnectors` returns the connectors as `api.MessageConnector` objects with `Start`,
+  `Stop`, `StopAndWait`, `Restart`, `Reconnect`, `ReconnectDelay`, `SetReconnectDelay` and `Info`. Close each object.
+  * A stopped connector starts again only through its object: `DXEndpoint.Reconnect` and a `Connect` to the same
+    address leave it stopped.
+  * The `endpoint-reconnect` sample stops and starts the connectors one by one with `-pause`.
+  * `DXFeedSubscription.TotalDroppedEvents` is no longer described as experimental: it is stable in the SDK.
+* **\[MDAPI-840]\[GO]** The login handler is no longer experimental: `api.LoginHandler`, `api.LoginRequest`,
+  `api.NewLoginHandler`, `api.ErrLoginHandlerClosed` and `api.ErrLoginRequestAnswered` keep their names and signatures
+  in the minor releases, as the rest of the API does. Their behavior has not changed.
+  * The documentation tells when a dxLink server asks for a token again and why the token of a live connection should
+    not be cleared.
+* **\[MDAPI-841]\[GO]** `ipf.IPFSymbolFilter`: a filter that accepts the symbols of an instrument profile file or URL,
+  also with attributes such as `AAPL{=d}`. Create it with `ipf.NewIPFSymbolFilter("ipf[<address>,update=1h]")` and
+  close it when it is no longer needed.
+  * `Update` reads the source again if it has changed, `ForceUpdate` always. If it cannot be read, the filter keeps its
+    symbols and the call returns an error, except `Update` with the option `schedule`: compare `LastChecked`.
+  * A filter that no feed or address uses does not update on its own.
+  * `NumberOfSymbols`, `LastModified`, `LastLoaded`, `LastChecked`, `UpdatePeriod` and `IsDynamic` return its state.
+
 ## v1.3.0
 
 * **\[MDAPI-701]\[GO]** `TimeAndSale`, `Trade` and `TradeETH` (and `NuamTimeAndSale`, `NuamTrade`) have the trade ID:
