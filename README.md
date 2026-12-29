@@ -715,7 +715,8 @@ The C++ samples and their Go ports:
 
 - [x] [InstrumentProfileReader](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/ipf/InstrumentProfileReader.html) reads
   instrument profiles from the stream using Instrument Profile Format (IPF) from a file or a URL, with a user and a password
-  or an authorization token; fields are read and written by name in the IPF text form
+  or an authorization token, and with timeouts and cancellation by a context; fields are read and written by name in the
+  IPF text form
 
 - [x] [InstrumentProfileWriter](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/ipf/InstrumentProfileWriter.html) writes
   instrument profiles to a file in the IPF format

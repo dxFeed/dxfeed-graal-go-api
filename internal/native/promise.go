@@ -32,6 +32,9 @@ const (
 	promiseOfEvent promiseKind = iota
 	// promiseOfEvents is a promise of a list of events (dxfg_v4_promise_events_t).
 	promiseOfEvents
+	// promiseOfProfiles is a promise of a list of profiles (dxfg_v4_promise_instrument_profiles_t). Its result is the
+	// native list, which the caller releases.
+	promiseOfProfiles
 )
 
 // promiseOwner releases the native memory of one or more promises once all of them are done: a handle of its own, or
@@ -197,6 +200,13 @@ func (p *PromiseHandle) takeResult(thread *isolateThread) (interface{}, error) {
 			return nil, err
 		}
 		return takeEvent(thread, event)
+	case promiseOfProfiles:
+		var list *C.dxfg_v4_instrument_profile_list
+		if err := checkStatus(thread, C.dxfg_v4_Promise_List_InstrumentProfile_getResult(thread.ptr,
+			(*C.dxfg_v4_promise_instrument_profiles_t)(unsafe.Pointer(p.ptr)), &list)); err != nil {
+			return nil, err
+		}
+		return list, nil
 	default:
 		var list *C.dxfg_v4_event_type_list
 		if err := checkStatus(thread, C.dxfg_v4_Promise_List_EventType_getResult(thread.ptr,
@@ -231,22 +241,36 @@ func (p *PromiseHandle) Result() (interface{}, error) {
 }
 
 // await waits until the promise is done and returns its result. When the context is done first, it cancels the promise
-// and returns the error of the context; an outcome that is there at the same moment wins.
+// and returns the error of the context; an outcome that is there at the same moment wins. A promise that the shutdown
+// of the SDK cancelled returns ErrShutdown.
 func (p *PromiseHandle) await(ctx context.Context) (interface{}, error) {
+	if IsShutdown() {
+		// The request may have started after the shutdown cancelled the others: nothing else would end it.
+		if err := p.Cancel(); err != nil {
+			log.Printf("dxfeed: cancel a request: %v", err)
+		}
+	}
 	select {
 	case <-p.done:
-		return p.Result()
+		return p.requestResult()
 	case <-ctx.Done():
 	}
 	select {
 	case <-p.done:
-		return p.Result()
+		return p.requestResult()
 	default:
 	}
 	if err := p.Cancel(); err != nil {
 		log.Printf("dxfeed: cancel a request: %v", err)
 	}
 	return nil, ctx.Err()
+}
+
+func (p *PromiseHandle) requestResult() (interface{}, error) {
+	if p.cancelled && IsShutdown() {
+		return nil, ErrShutdown
+	}
+	return p.Result()
 }
 
 // IsCancelled reports whether a done promise was cancelled. It must be called after Done is closed.

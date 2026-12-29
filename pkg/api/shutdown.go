@@ -9,8 +9,8 @@ import "github.com/dxfeed/dxfeed-graal-go-api/internal/native"
 // endpoint (it has a connection state listener), adding an event, subscription change or message connector listener,
 // creating an event queue or a login handler, setting a log listener and the like. The SDK never calls a listener
 // created after its shutdown, so the Go API refuses it at once. Shutdown also cancels the requests of
-// candlewebservice.HistoryEndpoint.GetTimeSeriesContext: they return it, and so do the later ones. The other calls,
-// closing and releasing the objects among them, work as before.
+// candlewebservice.HistoryEndpoint.GetTimeSeriesContext and ipf.InstrumentProfileRequest.Read: they return it, and so do
+// the later ones. The other calls, closing and releasing the objects among them, work as before.
 var ErrShutdown = native.ErrShutdown
 
 // Shutdown stops the SDK at the end of a program: it deactivates all listeners and event queues, so that no listener
@@ -31,7 +31,9 @@ func Shutdown() error {
 // CloseAllAndAwaitTermination closes all endpoints, the default ones and the Instrument Profile connections included,
 // and waits until they terminate. Unlike [Shutdown], it does not stop the listeners: the listeners of the closed
 // endpoints get no more events, but new endpoints and listeners work as usual. The closed objects still need to be
-// closed or released as usual.
+// closed or released as usual. It also cancels the running requests of
+// candlewebservice.HistoryEndpoint.GetTimeSeriesContext and ipf.InstrumentProfileRequest.Read: they return
+// [ErrPromiseCancelled], and the later ones work as usual.
 //
 // It blocks until the endpoints terminate. Do not call it from a listener, an event handler or another callback of the
 // SDK, and not while holding a lock that such a callback takes: it may deadlock.
