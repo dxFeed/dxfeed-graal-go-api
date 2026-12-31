@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 )
 
 // CandlePriceAttributeKey is the key of the price type in a candle symbol string: "price".

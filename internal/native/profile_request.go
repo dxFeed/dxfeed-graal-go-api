@@ -54,7 +54,7 @@ import (
 	"log"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // ProfileRequest is a read of the instrument profiles from an address with timeouts.

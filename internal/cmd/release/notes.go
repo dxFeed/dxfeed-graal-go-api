@@ -24,6 +24,7 @@ var (
 	fragmentName = regexp.MustCompile(`^MDAPI-([1-9]\d*)\.md$`)
 	topItem      = regexp.MustCompile(`^\* \*\*\\\[MDAPI-(\d+)]\\\[GO](?:\\\[BREAKING])?\*\* \S`)
 	versionRe    = regexp.MustCompile(`^v?(\d+)\.(\d+)\.(\d+)$`)
+	modulePath   = regexp.MustCompile(`(?m)^module (\S+?)(?:/v(\d+))?\s*$`)
 )
 
 // fragment is one release-notes/MDAPI-NNN.md file: a single top-level item for its ticket.
@@ -147,6 +148,34 @@ func parseVersion(version string) ([3]int, bool) {
 		v[i], _ = strconv.Atoi(m[i+1])
 	}
 	return v, true
+}
+
+// checkModulePath checks that the module path in go.mod fits the major version of version: Go finds a version from v2
+// on only under a path with the suffix /vN, and v0 and v1 only under a path without it.
+func checkModulePath(root, version string) error {
+	v, ok := parseVersion(version)
+	if !ok {
+		return fmt.Errorf("version %q must look like v1.2.3", version)
+	}
+	mod, err := os.ReadFile(filepath.Join(root, "go.mod"))
+	if err != nil {
+		return err
+	}
+	m := modulePath.FindSubmatch(mod)
+	if m == nil {
+		return errors.New("go.mod has no module path")
+	}
+	path, want := string(m[1]), string(m[1])
+	if len(m[2]) > 0 {
+		path += "/v" + string(m[2])
+	}
+	if v[0] >= 2 {
+		want += "/v" + strconv.Itoa(v[0])
+	}
+	if path != want {
+		return fmt.Errorf("%s needs the module path %s, and go.mod has %s", version, want, path)
+	}
+	return nil
 }
 
 func less(a, b [3]int) bool {

@@ -17,16 +17,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/nettest"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/sdk"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/trade"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/nettest"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/sdk"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/quote"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/timeandsale"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/trade"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/ipf"
 )
 
 // The limits of the consumer: the events checked for the nanosecond part, the times without data and how often the

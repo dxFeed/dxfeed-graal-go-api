@@ -6,9 +6,9 @@ package mappers_test
 import (
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native/mappers"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/misc"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native/mappers"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/misc"
 )
 
 // TestNullAttachment checks that the mappers of Message and Configuration turn a NULL attachment into a nil one: since

@@ -12,9 +12,9 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
 )
 
 // newCSymbol builds a subscription symbol in C memory, so the SDK never sees Go memory; free it with freeCSymbol.

@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/side"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/orcs"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/side"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/orcs"
 )
 
 // unreachable is an address without a server; the client connects in the background, so creating it succeeds.

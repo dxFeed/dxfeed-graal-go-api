@@ -10,7 +10,7 @@ import (
 	// The zones of the tests do not depend on the zone database of the system.
 	_ "time/tzdata"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/dxtime"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/dxtime"
 )
 
 var moment = time.Date(2024, 5, 1, 10, 30, 0, 123e6, time.UTC)

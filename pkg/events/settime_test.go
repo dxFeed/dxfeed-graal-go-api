@@ -6,15 +6,15 @@ package events_test
 import (
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/greeks"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/misc"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/series"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/theoprice"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/trade"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/underlying"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/greeks"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/misc"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/series"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/theoprice"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/timeandsale"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/trade"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/underlying"
 )
 
 // SetTime packs the timestamp as (seconds << 32) | (millis << 22) | sequence.

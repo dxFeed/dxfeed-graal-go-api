@@ -55,7 +55,7 @@ func CheckVersion(libraryVersion string) error {
 	got, err := parseVersion(libraryVersion)
 	if err != nil || got[0] != want[0] || got[1] != want[1] || got[2] < want[2] {
 		return fmt.Errorf("dxFeed Graal Native SDK %q is loaded, but this API needs %d.%d.x not older than %s; "+
-			"install it with: go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk",
+			"install it with: go run github.com/dxfeed/dxfeed-graal-go-api/v2/cmd/install-sdk",
 			libraryVersion, want[0], want[1], Version)
 	}
 	return nil

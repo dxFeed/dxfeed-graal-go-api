@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
 )
 
 type stateRecorder struct {

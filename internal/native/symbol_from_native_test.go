@@ -7,9 +7,9 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
 )
 
 // TestGoSymbolRoundTrip converts symbols to C and back without the SDK.

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/profile"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/profile"
 )
 
 // IsShortSaleRestricted depends on the short sale restriction only, IsTradingHalted on the trading status only.

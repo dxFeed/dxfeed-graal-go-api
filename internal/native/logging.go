@@ -18,7 +18,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
 )
 
 // Log levels: the values of dxfg_logging_level_t.

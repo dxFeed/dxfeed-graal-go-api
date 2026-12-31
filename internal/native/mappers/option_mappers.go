@@ -11,8 +11,8 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/series"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/theoprice"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/series"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/theoprice"
 )
 
 // SeriesMapper maps the Series event.

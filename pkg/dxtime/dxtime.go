@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // Format is a format of the times. Its methods are safe for concurrent use. The zero value is not a format; use the

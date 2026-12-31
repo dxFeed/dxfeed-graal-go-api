@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  MODULE: github.com/dxfeed/dxfeed-graal-go-api
+  MODULE: github.com/dxfeed/dxfeed-graal-go-api/v2
 
 jobs:
   consumer:
@@ -33,7 +33,7 @@ jobs:
           - os: macos-15
             OS_NAME: osx-aarch64
     env:
-      API_VERSION: ${{ inputs.version || 'v0.0.0-ci' }}
+      API_VERSION: ${{ inputs.version || 'v2.0.0-ci' }}
     defaults:
       run:
         shell: bash

@@ -6,9 +6,9 @@ package api
 import (
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native/mappers"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/profile"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native/mappers"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/profile"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/quote"
 )
 
 // TestPublishFreesEvents checks that Publish frees the C memory of the published events.

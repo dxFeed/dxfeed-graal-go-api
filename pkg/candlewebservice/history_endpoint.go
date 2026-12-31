@@ -23,10 +23,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/auth"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/auth"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 )
 
 // Compression is the compression of the data that the service sends.

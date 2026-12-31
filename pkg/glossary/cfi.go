@@ -3,7 +3,7 @@
 
 package glossary
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 
 // emptyCFICode is the code of the empty CFI, which is the zero value.
 const emptyCFICode = "XXXXXX"

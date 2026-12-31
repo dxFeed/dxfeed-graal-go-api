@@ -13,10 +13,10 @@ import (
 	"os/signal"
 	"strings"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/profile"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/profile"
 )
 
 // profilePublisher publishes the profiles of the ":TEST" symbols that the clients subscribe to.

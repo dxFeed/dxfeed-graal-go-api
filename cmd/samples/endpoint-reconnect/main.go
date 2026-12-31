@@ -21,8 +21,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
 )
 
 // printConnector prints each change of a connector, with the newest error the first time it is seen.

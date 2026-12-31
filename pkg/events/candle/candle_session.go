@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 )
 
 // CandleSessionAttributeKey is the key of the session in a candle symbol string: "tho", which stands for "trading

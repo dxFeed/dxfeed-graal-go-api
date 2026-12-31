@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/javautil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/javautil"
 )
 
 // CandlePriceLevelAttributeKey is the key of the price level in a candle symbol string: "pl".

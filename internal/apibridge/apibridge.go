@@ -6,7 +6,7 @@
 // them.
 package apibridge
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 
 var (
 	// FeedHandle returns the native feed of a *api.DXFeed, or nil for a nil feed.

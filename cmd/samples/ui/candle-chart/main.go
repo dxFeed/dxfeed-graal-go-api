@@ -24,8 +24,8 @@ import (
 
 	"github.com/dxfeed/dxfeed-graal-go-api/cmd/samples/ui/internal/chartwidget"
 	"github.com/dxfeed/dxfeed-graal-go-api/cmd/samples/ui/internal/source"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/model"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/model"
 )
 
 var (

@@ -19,10 +19,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/quote"
 )
 
 // GranularityAttributeKey is the key of the candle symbol attribute of the granularity, such as "AAPL{=d,gr=s}": the

@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/side"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/model"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/side"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/model"
 )
 
 // The scenarios follow the C++ and Java API tests of IndexedTxModel: the events are published through a local hub

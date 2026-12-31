@@ -6,7 +6,7 @@ package order_test
 import (
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
 )
 
 // Time and sequence live in timeSequence, as in Java and C++; the index (order source and ID) must not change.

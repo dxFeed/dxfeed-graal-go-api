@@ -3,7 +3,7 @@
 
 package order
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 
 // IcebergType is the type of an iceberg order.
 type IcebergType int32

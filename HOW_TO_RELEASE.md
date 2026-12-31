@@ -7,13 +7,17 @@ version, so `go get` sees it at once.
 
 ## Version numbers
 
-The module follows [semantic versioning](https://semver.org) and stays at v0 until the API is complete.
+The module follows [semantic versioning](https://semver.org).
 
 - **v0:** a breaking change raises the minor version (`v0.4.0` → `v0.5.0`); other changes raise the minor or the patch
   version. A breaking change is marked `[BREAKING]` in its release note
   ([format](release-notes/README.md#format)).
 - **v1 and later:** a breaking change raises the major version. Go requires a module path ending in `/vN` from v2 on
   (`github.com/dxfeed/dxfeed-graal-go-api/v2`), so a new major version changes the import path.
+  Before the release, a pull request changes the path in `go.mod`, the imports, the documentation,
+  `cmd/samples/ui/go.mod` and the [consumer](.github/workflows/consumer.yml) workflow; the nested module
+  `cmd/samples/ui` keeps its own path. `release api` and `release prepare` refuse a version that does not fit the
+  module path.
 
 Breaking, for packages outside `internal/`:
 
@@ -41,27 +45,28 @@ Tags `0.0.1`…`0.3.0` were made without the `v` prefix; they stay, and Go tools
    git switch main
    git pull --ff-only
    git fetch --tags
-   go run ./internal/cmd/release api v0.5.0
-   go run ./internal/cmd/release prepare v0.5.0 --dry-run
+   go run ./internal/cmd/release api v2.1.0
+   go run ./internal/cmd/release prepare v2.1.0 --dry-run
    ```
 
    `release api` compares the API with the previous release tag, as the Release workflow does, and fails when the
    version is too low for an incompatible change; it needs cgo set up as for a build.
 
-3. Prepare it: the command moves the fragments into `ReleaseNotes.md` under `## v0.5.0`, commits `Release v0.5.0` and
-   creates the tag `v0.5.0` locally.
+3. Prepare it: the command moves the fragments into `ReleaseNotes.md` under `## v2.1.0`, commits `Release v2.1.0` and
+   creates the tag `v2.1.0` locally.
 
    ```bash
-   go run ./internal/cmd/release prepare v0.5.0
+   go run ./internal/cmd/release prepare v2.1.0
    ```
 
 4. Check the commit, then push it and the tag together; `--atomic` pushes neither if `main` has moved on:
 
    ```bash
-   git push --atomic origin HEAD v0.5.0
+   git push --atomic origin HEAD v2.1.0
    ```
 
-5. Watch the Release workflow and check the GitHub Release and `go list -m github.com/dxfeed/dxfeed-graal-go-api@v0.5.0`.
+5. Watch the Release workflow and check the GitHub Release and
+   `go list -m github.com/dxfeed/dxfeed-graal-go-api/v2@v2.1.0`.
 
 To check a version's notes and archives without publishing, run the Release workflow by hand (`workflow_dispatch`)
 with the version; it skips the publish job.

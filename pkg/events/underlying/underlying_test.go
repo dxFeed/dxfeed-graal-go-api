@@ -5,15 +5,15 @@ package underlying_test
 
 import (
 	"context"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
 	"math"
 	"testing"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/underlying"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/underlying"
 )
 
 func TestUnderlyingLocalHub(t *testing.T) {

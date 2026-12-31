@@ -15,17 +15,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/diagnose"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/sdk"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/toolargs"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/trade"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/diagnose"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/sdk"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/toolargs"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/quote"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/trade"
 )
 
 const (

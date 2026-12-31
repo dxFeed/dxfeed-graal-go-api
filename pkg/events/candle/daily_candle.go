@@ -3,7 +3,7 @@
 
 package candle
 
-import "github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 
 // DailyCandle is a Candle of a daily period: it has every field of Candle and the event code DailyCandle.
 //

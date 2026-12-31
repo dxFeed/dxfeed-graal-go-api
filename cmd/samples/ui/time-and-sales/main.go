@@ -22,8 +22,8 @@ import (
 
 	"github.com/dxfeed/dxfeed-graal-go-api/cmd/samples/ui/internal/source"
 	"github.com/dxfeed/dxfeed-graal-go-api/cmd/samples/ui/internal/tns"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/model"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/timeandsale"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/model"
 )
 
 var (

@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/toolargs"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/toolargs"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
 )
 
 type Qds struct{}

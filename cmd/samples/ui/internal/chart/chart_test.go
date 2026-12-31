@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
 )
 
 func newCandle(open, high, low, close float64) *candle.Candle {

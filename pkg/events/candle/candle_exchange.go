@@ -3,7 +3,7 @@
 
 package candle
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 
 // CandleExchange is the exchange attribute of a candle symbol: the exchange code after "&" in the symbol, or the
 // composite exchange. The zero value is the composite exchange, the default.

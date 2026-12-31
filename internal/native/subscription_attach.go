@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native/mappers"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native/mappers"
 )
 
 // DXFeedTimeSeriesSubscription is a subscription created with DXFeedHandle.CreateTimeSeriesSubscription; its

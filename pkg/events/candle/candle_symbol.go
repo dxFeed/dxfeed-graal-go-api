@@ -3,7 +3,7 @@
 
 package candle
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 
 // CandleSymbol is the symbol of a candle event: a base symbol with optional attributes such as period, price type and
 // session, for example "AAPL&Q{=5m,price=bid}". The string form is normalized: the attributes are sorted by key, have

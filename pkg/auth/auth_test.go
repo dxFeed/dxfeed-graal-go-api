@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/auth"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/auth"
 )
 
 func TestBasicRoundTrip(t *testing.T) {

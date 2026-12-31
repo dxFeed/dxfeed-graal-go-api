@@ -3,7 +3,7 @@
 BIN_DIR := $(shell pwd)/bin
 GO_BUILD_TAGS := -tags origin
 GOOS := $(shell go env GOOS)
-TARGET := github.com/dxfeed/dxfeed-graal-go-api/cmd/tools
+TARGET := github.com/dxfeed/dxfeed-graal-go-api/v2/cmd/tools
 # The SDK that cmd/install-sdk installs into the user cache.
 SDK_DIR := $(shell go run ./cmd/install-sdk -print-dir)
 ifeq ($(SDK_DIR),)

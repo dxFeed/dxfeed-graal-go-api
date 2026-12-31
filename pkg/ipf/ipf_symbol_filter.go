@@ -8,7 +8,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // The filter owns a native object: close it.

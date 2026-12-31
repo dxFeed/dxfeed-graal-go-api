@@ -15,7 +15,7 @@ import (
 	"sort"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // checkProfiles returns an error for a nil profile or a string with a NUL character, which C would cut.

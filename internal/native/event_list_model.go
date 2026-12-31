@@ -13,7 +13,7 @@ import (
 	"errors"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
 )
 
 // EventListModelKind selects the model of the SDK behind an EventListModelHandle.

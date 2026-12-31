@@ -4,7 +4,7 @@
 package api
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // ErrBuildInfoUnsupported is wrapped by the error of [GetBuildInfo] when the loaded library does not give its build

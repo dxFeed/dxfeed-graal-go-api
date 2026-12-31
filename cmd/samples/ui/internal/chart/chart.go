@@ -8,7 +8,7 @@ package chart
 import (
 	"math"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
 )
 
 // Margin is the share of the price range left free above the highest high and below the lowest low.

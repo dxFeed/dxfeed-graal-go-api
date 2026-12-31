@@ -16,7 +16,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/javautil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/javautil"
 )
 
 const (

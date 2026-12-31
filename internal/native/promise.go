@@ -17,8 +17,8 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	goevents "github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	goevents "github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // ErrPromiseCancelled is the error of a promise that was cancelled.

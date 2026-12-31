@@ -3,7 +3,7 @@
 
 package candle
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 
 // CandleDataTypeAttributeKey is the key of the data type in a candle symbol string: "dt".
 const CandleDataTypeAttributeKey = "dt"

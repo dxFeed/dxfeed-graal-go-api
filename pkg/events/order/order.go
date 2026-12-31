@@ -4,8 +4,8 @@
 package order
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/formatutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/formatutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 )
 
 // Order is a snapshot of a limit order, quote or price level with an optional market maker.

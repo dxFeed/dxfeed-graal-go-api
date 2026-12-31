@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
 )
 
 // isolateArgsChild names the child test that a test of the isolate arguments runs in a new process: the isolate is

@@ -8,13 +8,13 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/formatutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/timeutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/side"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/formatutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/timeutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/side"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/timeandsale"
 )
 
 // The flags have the same layout as the flags of TimeAndSale.

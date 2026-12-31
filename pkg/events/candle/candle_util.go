@@ -6,7 +6,7 @@ package candle
 import (
 	"math"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 )
 
 // CandleSymbolAttribute is an attribute of a candle symbol: it knows how to set itself in a symbol string.

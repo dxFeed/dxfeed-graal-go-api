@@ -11,7 +11,7 @@ extern void OnStateChanged(graal_isolatethread_t *thread, dxfg_v4_endpoint_state
 import "C"
 import (
 	"errors"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
 	"sync"
 	"sync/atomic"
 	"unsafe"

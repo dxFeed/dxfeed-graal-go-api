@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
 	"os"
 	"sync"
 )

@@ -6,7 +6,7 @@ package candle_test
 import (
 	"fmt"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
 )
 
 // The symbol of a candle names the instrument and the aggregation: here 5-minute candles of the regular trading

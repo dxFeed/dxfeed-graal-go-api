@@ -8,7 +8,7 @@ import (
 	"log"
 	"log/slog"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/logging"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/logging"
 )
 
 // SetListener passes the log of the SDK to log/slog. The listener stays for the rest of the process, so this example

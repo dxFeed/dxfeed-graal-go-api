@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/auth"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/auth"
 )
 
 // A Basic token holds a user and a password; printing a token hides its value.

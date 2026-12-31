@@ -6,8 +6,8 @@ package api
 import (
 	"errors"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
 )
 
 // EndpointBuilder configures and builds endpoints, as DXEndpoint.Builder of the dxFeed Java API. Create it with

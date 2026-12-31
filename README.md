@@ -11,7 +11,7 @@ and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) 
 
 ![Build](https://github.com/dxFeed/dxfeed-graal-go-api/actions/workflows/build.yml/badge.svg)
 ![Graal Native SDK](https://img.shields.io/badge/Graal%20Native%20SDK-v4.0.0-yellow)
-[![Go Reference](https://img.shields.io/badge/go.dev-reference-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api)
+[![Go Reference](https://img.shields.io/badge/go.dev-reference-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/v2)
 ![Platform](https://img.shields.io/badge/platform-win--x64%20%7C%20linux--x64%20%7C%20linux--arm64%20%7C%20osx--arm64-lightgrey)
 [![Go](https://img.shields.io/badge/go_version-1.21-blueviolet)](https://go.dev/dl/)
 [![License](https://img.shields.io/badge/license-MPL--2.0-orange)](LICENSE)
@@ -113,10 +113,10 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/quote"
 )
 
 // listener turns a function into an event listener (common.EventListener).
@@ -183,7 +183,7 @@ func run() error {
 - [Configuration](docs/configuration.md): addresses and tokens, endpoint and system properties, isolate arguments,
   logging.
 - [Troubleshooting](docs/troubleshooting.md): build, start-up and connection problems.
-- [Go API reference](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/pkg/api) on pkg.go.dev, with the
+- [Go API reference](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api) on pkg.go.dev, with the
   package overviews and examples.
 
 Find more in our self-service dxFeed Knowledge Base:
@@ -268,8 +268,8 @@ The API is a cgo package: it needs a C compiler (see [Requirements](#requirement
 library. In short:
 
 ```bash
-go get github.com/dxfeed/dxfeed-graal-go-api@latest
-go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk
+go get github.com/dxfeed/dxfeed-graal-go-api/v2@latest
+go run github.com/dxfeed/dxfeed-graal-go-api/v2/cmd/install-sdk
 ```
 
 then set `CGO_LDFLAGS` (and `PATH` on Windows) as the installer prints. [docs/quick-start.md](docs/quick-start.md)
@@ -616,7 +616,7 @@ The C++ samples and their Go ports:
 
 ### Subscription Symbols
 
-- [x] [osub.String](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub#String)
+- [x] [osub.String](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub#String)
   is a string representation of the symbol; `osub.Strings` converts several strings at once
 
 - [x] [TimeSeriesSubscriptionSymbol](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/api/osub/TimeSeriesSubscriptionSymbol.html)
@@ -727,7 +727,7 @@ The C++ samples and their Go ports:
 - [x] [InstrumentProfileConnection](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/ipf/live/InstrumentProfileConnection.html)
   connects to an instrument profile URL and reads instrument profiles with support of streaming live updates
 
-- [x] [IPFSymbolFilter](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf#IPFSymbolFilter)
+- [x] [IPFSymbolFilter](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/ipf#IPFSymbolFilter)
   accepts the symbols of an instrument profile file or URL, also with attributes, and updates them from the source
 
 - [x] [Schedule](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/schedule/Schedule.html)

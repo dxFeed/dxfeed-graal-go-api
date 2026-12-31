@@ -9,12 +9,12 @@ import (
 	"math"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/parser"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/toolargs"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/parser"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/toolargs"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
 )
 
 type Connect struct{}

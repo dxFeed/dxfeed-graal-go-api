@@ -9,7 +9,7 @@ package mappers
 */
 import "C"
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
 	"unsafe"
 )
 

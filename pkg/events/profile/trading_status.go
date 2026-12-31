@@ -3,7 +3,7 @@
 
 package profile
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 
 // TradingStatus is the trading status of a security instrument.
 type TradingStatus int64

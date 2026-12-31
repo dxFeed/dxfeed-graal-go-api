@@ -3,7 +3,7 @@
 
 package glossary
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 
 // AdditionalUnderlyings are the underlyings of an option besides the main one, each with its shares per contract
 // (SPC), such as "FIS 53; US$ 45.46". The zero value has none.

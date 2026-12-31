@@ -66,6 +66,11 @@ func run(root string, args []string, out io.Writer) error {
 		if len(args) == 2 {
 			version = args[1]
 		}
+		if version != "" {
+			if err := checkModulePath(root, version); err != nil {
+				return err
+			}
+		}
 		report, err := apiCheck(root, version, "origin/main", runGorelease)
 		_, _ = io.WriteString(out, report)
 		if path := os.Getenv("GITHUB_STEP_SUMMARY"); path != "" {
@@ -98,6 +103,9 @@ func prepare(root, version string, dryRun bool, out io.Writer) error {
 		if status != "" {
 			return errors.New("the working tree has changes; commit or stash them first")
 		}
+	}
+	if err := checkModulePath(root, version); err != nil {
+		return err
 	}
 	if _, err := git(root, "rev-parse", "-q", "--verify", "refs/tags/"+version); err == nil {
 		return fmt.Errorf("tag %s already exists", version)

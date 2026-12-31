@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/quote"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/trade"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/quote"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/trade"
 )
 
 // receiveBatch is the number of events in a received batch, as in NetTest with --batch 100.

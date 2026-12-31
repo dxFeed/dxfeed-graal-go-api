@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // ErrEventQueueClosed is returned by Poll of an event queue that is closed: by its Close, or, for an EventQueue, by

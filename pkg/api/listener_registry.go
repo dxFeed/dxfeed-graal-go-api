@@ -7,8 +7,8 @@ import (
 	"log"
 	"sync"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
 )
 
 // listenerRegistry keeps the listeners added to a subscription with their native listeners of type N. An entry is in

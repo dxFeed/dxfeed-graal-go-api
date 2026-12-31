@@ -1,4 +1,4 @@
-module github.com/dxfeed/dxfeed-graal-go-api
+module github.com/dxfeed/dxfeed-graal-go-api/v2
 
 go 1.21
 

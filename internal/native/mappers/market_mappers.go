@@ -11,10 +11,10 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/marketmaker"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/optionsale"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/orderimbalance"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/marketmaker"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/optionsale"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/orderimbalance"
 )
 
 // OptionSaleMapper maps the OptionSale event.
