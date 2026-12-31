@@ -81,8 +81,8 @@ enum { __graal_create_isolate_params_version = 5 };
  *
  * The isolate arguments (`argc`, `argv`) are parsed like the command line of a native executable, and `argv[0]` (the
  * program name) is skipped:
- * - `-D<name>=<value>` sets a system property, as dxfg_system_set_property() does after the creation (for example the
- *   properties that must be set before the first endpoint is created);
+ * - `-D<name>=<value>` sets a system property, as dxfg_v4_system_set_property() does after the creation (for example
+ *   the properties that must be set before the first endpoint is created);
  * - `-Xmx<size>`, `-Xms<size>`, `-Xmn<size>` set the maximum, the initial and the young generation sizes of the heap
  *   (`64m`, `1g`);
  * - `-Xss<size>` sets the stack size of the threads that the isolate starts (`1m`);

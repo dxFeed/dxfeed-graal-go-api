@@ -10,9 +10,9 @@ which was compiled with [GraalVM Native Image](https://www.graalvm.org/latest/re
 and [dxFeed Java API](https://docs.dxfeed.com/dxfeed/api/overview-summary.html) (our flagman API).
 
 ![Build](https://github.com/dxFeed/dxfeed-graal-go-api/actions/workflows/build.yml/badge.svg)
-![Graal Native SDK](https://img.shields.io/badge/Graal%20Native%20SDK-v3.21.2-yellow)
+![Graal Native SDK](https://img.shields.io/badge/Graal%20Native%20SDK-v4.0.0-yellow)
 [![Go Reference](https://img.shields.io/badge/go.dev-reference-007d9c?logo=go&logoColor=white)](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api)
-![Platform](https://img.shields.io/badge/platform-win--x64%20%7C%20linux--x64%20%7C%20linux--arm64%20%7C%20osx--x64%20%7C%20osx--arm64-lightgrey)
+![Platform](https://img.shields.io/badge/platform-win--x64%20%7C%20linux--x64%20%7C%20linux--arm64%20%7C%20osx--arm64-lightgrey)
 [![Go](https://img.shields.io/badge/go_version-1.21-blueviolet)](https://go.dev/dl/)
 [![License](https://img.shields.io/badge/license-MPL--2.0-orange)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/dxFeed/dxfeed-graal-go-api)](https://github.com/dxFeed/dxfeed-graal-go-api/releases/latest)
@@ -250,10 +250,9 @@ x64 and arm64 (aarch64) are supported.
 
 | OS             | Version | Architectures |
 |----------------|---------|---------------|
-| [macOS][macOS] | 11+     | x64           |
 | [macOS][macOS] | 14+     | Arm64         |
 
-macOS x64 is supported by the SDK and by `install-sdk`, but this repository's CI does not run on it.
+Intel Macs (x64) are not supported: SDK 4.0.0 has no library for them. The last release for them is v1.4.0.
 
 [macOS]: https://support.apple.com/macos
 
@@ -402,7 +401,7 @@ the feed. Each release has them built as archives on the
 * [nettest](cmd/tools/nettest.go)
   publishes (`p`) or receives (`c`) generated Trade, TimeAndSale or Quote events at a controlled rate and prints the
   rate and the lag, as the
-  [NetTest specification](https://github.com/dxFeed/dxfeed-graal-native-sdk/blob/v3.21.2/docs/wrapper-guide/nettest.md)
+  [NetTest specification](https://github.com/dxFeed/dxfeed-graal-native-sdk/blob/v4.0.0/docs/wrapper-guide/nettest.md)
   `nettest/1` of the SDK defines them, so that its output compares with the NetTest of the other APIs, such as
   `tools nettest p :7001 -S 1000 -r */100k -c stream` and `tools nettest c 127.0.0.1:7001 -S 1000 -c stream`;
   `c --delivery poll` takes the events from an event queue of each instance instead of a listener;

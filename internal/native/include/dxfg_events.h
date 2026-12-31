@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief dxFeed Graal Native SDK Events functions and types declarations
+ * @brief dxFeed Graal Native SDK Events types declarations; the functions are in dxfg_v4_events.h
  */
 
 #ifndef DXFG_EVENTS_H
@@ -33,9 +33,9 @@ typedef enum dxfg_indexed_event_source_type_t {
 /**
  * @brief The source of indexed events.
  *
- * Create it with dxfg_IndexedEventSource_new() or dxfg_IndexedEventSource_new2(), release it with
- * dxfg_IndexedEventSource_release(). The sources that the SDK returns (for example, by
- * dxfg_IndexedEvent_getSource()) are released the same way.
+ * Create it with dxfg_v4_IndexedEventSource_new() or dxfg_v4_IndexedEventSource_newWithId(), release it with
+ * dxfg_v4_IndexedEventSource_release(). The sources that the SDK returns (for example, by
+ * dxfg_v4_IndexedEvent_getSource()) are released the same way.
  *
  * <a href="https://docs.dxfeed.com/dxfeed/api/com/dxfeed/event/IndexedEventSource.html">Javadoc</a>
  */
@@ -51,7 +51,7 @@ typedef struct dxfg_indexed_event_source_t {
 /**
  * @brief A list of event sources.
  *
- * The list returned by the SDK is released with dxfg_CList_IndexedEventSource_release().
+ * The list returned by the SDK is released with dxfg_v4_indexed_event_source_list_release().
  */
 typedef struct dxfg_indexed_event_source_list {
     /** The number of the elements. */
@@ -83,8 +83,9 @@ typedef enum dxfg_symbol_type_t {
  * dxfg_indexed_event_subscription_symbol_t and dxfg_time_series_subscription_symbol_t the pointer really points
  * to; cast the pointer to it to read the other fields.
  *
- * A symbol created by dxfg_Symbol_new() or returned by the SDK is released with dxfg_Symbol_release() (a list of
- * symbols with dxfg_CList_symbol_release()): that frees the structure, its strings and the nested symbols and sources.
+ * A symbol created by dxfg_v4_Symbol_new() or returned by the SDK is released with dxfg_v4_Symbol_release() (a list of
+ * symbols with dxfg_v4_symbol_list_release()): that frees the structure, its strings and the nested symbols and
+ * sources.
  */
 typedef struct dxfg_symbol_t {
     /** The kind of the symbol. */
@@ -161,7 +162,7 @@ typedef struct dxfg_time_series_subscription_symbol_t {
 /**
  * @brief A list of symbols.
  *
- * The list returned by the SDK (or passed by the SDK to a listener) is released with dxfg_CList_symbol_release().
+ * The list returned by the SDK (or passed by the SDK to a listener) is released with dxfg_v4_symbol_list_release().
  */
 typedef struct dxfg_symbol_list {
     /** The number of the elements. */
@@ -220,13 +221,13 @@ typedef enum dxfg_event_clazz_t {
  * cast the pointer to that structure to read the other fields.
  *
  * Who creates and releases an event:
- * - dxfg_EventType_new() creates an event that the caller owns; all its fields besides `clazz` and the symbol are
+ * - dxfg_v4_EventType_new() creates an event that the caller owns; all its fields besides `clazz` and the symbol are
  *   zero (not NaN).
  * - The SDK creates the events that it passes to a listener or returns as a result. An event passed to a listener
  *   belongs to the SDK: it is freed after the listener returns, copy what you need to keep. The events returned as
  *   a result belong to the caller.
- * - An event of either origin, and a list of events, is released with dxfg_EventType_release() and
- *   dxfg_CList_EventType_release(): that frees the structure together with all its strings (the `const char *`
+ * - An event of either origin, and a list of events, is released with dxfg_v4_EventType_release() and
+ *   dxfg_v4_event_type_list_release(): that frees the structure together with all its strings (the `const char *`
  *   fields, such as the event symbol).
  *
  * <a href="https://docs.dxfeed.com/dxfeed/api/com/dxfeed/event/EventType.html">Javadoc</a>
@@ -688,14 +689,15 @@ typedef struct dxfg_configuration_t {
  * string that passes both ways without loss.
  *
  * Memory:
- * - The events that the SDK gives to the caller (to a listener, from dxfg_DXFeed_getLastEvent(), a promise, etc.)
- *   own their strings: the SDK frees them with the event (after the listener returns, or with dxfg_EventType_release()
- *   and dxfg_CList_EventType_release()). Copy the attachment to keep it longer.
- * - The events that the caller allocates itself and passes to the SDK (dxfg_DXPublisher_publishEvents(), etc.) are
+ * - The events that the SDK gives to the caller (to a listener, from dxfg_v4_DXFeed_getLastEvent(), a promise, etc.)
+ *   own their strings: the SDK frees them with the event (after the listener returns, or with
+ *   dxfg_v4_EventType_release() and dxfg_v4_event_type_list_release()). Copy the attachment to keep it longer.
+ * - The events that the caller allocates itself and passes to the SDK (dxfg_v4_DXPublisher_publishEvents(), etc.) are
  *   only read: the SDK copies the attachment during the call, the caller allocates and frees it.
- * - dxfg_EventType_release() of an event created by dxfg_EventType_new() frees its strings with the SDK's allocator.
- *   If the caller sets the attachment of such an event to its own string, it resets the attachment to NULL before
- *   the release and frees the string itself (the allocators of the caller and of the SDK may differ, e.g. on Windows).
+ * - dxfg_v4_EventType_release() of an event created by dxfg_v4_EventType_new() frees its strings with the SDK's
+ *   allocator. If the caller sets the attachment of such an event to its own string, it resets the attachment to NULL
+ *   before the release and frees the string itself (the allocators of the caller and of the SDK may differ, e.g. on
+ *   Windows).
  */
 typedef struct dxfg_message_t {
     /** The base structure: the fields of dxfg_event_type_t. */
@@ -874,7 +876,7 @@ typedef struct dxfg_order_base_t {
 
     /**
      * The unique per-symbol index of the order, a non-negative number. The source of the order is stored in its
-     * highest bits, dxfg_IndexedEvent_getSource() returns it; see OrderBase.getIndex() in Java.
+     * highest bits, dxfg_v4_IndexedEvent_getSource() returns it; see OrderBase.getIndex() in Java.
      */
     int64_t index;
     /**
@@ -1206,7 +1208,7 @@ typedef struct dxfg_order_imbalance_t {
  * @brief A list of events.
  *
  * The list returned by the SDK (or passed by the SDK to a listener) is released with
- * dxfg_CList_EventType_release().
+ * dxfg_v4_event_type_list_release().
  */
 typedef struct dxfg_event_type_list {
     /** The number of the elements. */
@@ -1218,7 +1220,7 @@ typedef struct dxfg_event_type_list {
 /**
  * @brief A list of event classes.
  *
- * The list returned by the SDK is released with dxfg_CList_EventClazz_release().
+ * The list returned by the SDK is released with dxfg_v4_event_clazz_list_release().
  */
 typedef struct dxfg_event_clazz_list_t {
     /** The number of the elements. */
@@ -1228,207 +1230,8 @@ typedef struct dxfg_event_clazz_list_t {
 } dxfg_event_clazz_list_t;
 
 /**
- * Creates a symbol of the given type.
- *
- * Only #STRING, #CANDLE and #WILDCARD can be created here: for any other type the function fails.
- * For #CANDLE the string is parsed as a candle symbol (an invalid string is an error) and the symbol of the created
- * structure is its normalized string form. For #WILDCARD the string is ignored.
- *
- * @deprecated Use dxfg_v4_Symbol_new().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] symbol The symbol: a UTF-8 null-terminated string.
- * @param[in] symbolType The type of the symbol to create.
- * @return The symbol (release it with dxfg_Symbol_release()), or NULL on error. Use
- * dxfg_get_and_clear_thread_exception_t() to get the exception.
- *
- * Java: `CandleSymbol.valueOf(String)` for #CANDLE, `WildcardSymbol.ALL` for #WILDCARD.
- */
-DXFG_DEPRECATED("use dxfg_v4_Symbol_new()")
-dxfg_symbol_t *dxfg_Symbol_new(graal_isolatethread_t *thread, const char *symbol, dxfg_symbol_type_t symbolType);
-
-/**
- * Releases a symbol: frees the structure, its strings and the nested symbols and sources. Passing NULL does nothing.
- *
- * @deprecated Use dxfg_v4_Symbol_release().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] symbol The symbol created by dxfg_Symbol_new() or returned by the SDK.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_Symbol_release()")
-int32_t dxfg_Symbol_release(graal_isolatethread_t *thread, dxfg_symbol_t *symbol);
-
-/**
- * Creates an event of the given class for the given symbol.
- *
- * The event has the given `clazz` and event symbol (a copy of the string), all the other fields are zero (not NaN
- * and not the defaults of the Java event). Fill the fields, then pass the event to a function that needs it.
- *
- * @deprecated Use dxfg_v4_EventType_new().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] symbolName The event symbol: a UTF-8 null-terminated string. For #DXFG_EVENT_CANDLE and
- * #DXFG_EVENT_DAILY_CANDLE it is the string form of a candle symbol.
- * @param[in] clazz The class of the event to create.
- * @return The event (release it with dxfg_EventType_release()), or NULL on error. Use
- * dxfg_get_and_clear_thread_exception_t() to get the exception.
- */
-DXFG_DEPRECATED("use dxfg_v4_EventType_new()")
-dxfg_event_type_t *dxfg_EventType_new(graal_isolatethread_t *thread, const char *symbolName, dxfg_event_clazz_t clazz);
-
-/**
- * Releases an event: frees the structure together with all its strings. Passing NULL does nothing.
- *
- * Use it for the events created by dxfg_EventType_new() and for the events that the SDK returns to the caller as a
- * result. Do not release an event that the SDK passed to a listener: the SDK frees it after the listener returns.
- *
- * @deprecated Use dxfg_v4_EventType_release().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] eventType The event to release.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_EventType_release()")
-int32_t dxfg_EventType_release(graal_isolatethread_t *thread, dxfg_event_type_t *eventType);
-
-/**
- * Releases a list of events: frees the list, its array and every event of the list together with its strings.
- * Passing NULL does nothing.
- *
- * @deprecated Use dxfg_v4_event_type_list_release().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] eventTypes The list of events returned by the SDK.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_event_type_list_release()")
-int32_t dxfg_CList_EventType_release(
-    graal_isolatethread_t *thread,
-    dxfg_event_type_list *eventTypes);
-
-/**
- * Releases a list of event classes: frees the list, its array and every element. Passing NULL does nothing.
- *
- * @deprecated Use dxfg_v4_event_clazz_list_release().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] eventClazzes The list of event classes returned by the SDK.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_event_clazz_list_release()")
-int32_t dxfg_CList_EventClazz_release(graal_isolatethread_t *thread,
-                                      dxfg_event_clazz_list_t *eventClazzes);
-
-/**
- * Releases a list of symbols: frees the list, its array and every symbol of the list with its strings and the nested
- * symbols and sources.
- *
- * @deprecated Use dxfg_v4_symbol_list_release().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] symbols The list of symbols returned by the SDK.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_symbol_list_release()")
-int32_t dxfg_CList_symbol_release(
-    graal_isolatethread_t *thread,
-    dxfg_symbol_list *symbols);
-
-/**
- * Returns the source of an indexed event.
- *
- * It works for the events of #DXFG_EVENT_GREEKS, #DXFG_EVENT_CANDLE, #DXFG_EVENT_DAILY_CANDLE,
- * #DXFG_EVENT_TIME_AND_SALE, #DXFG_EVENT_UNDERLYING, #DXFG_EVENT_THEO_PRICE and #DXFG_EVENT_SERIES (the default
- * source) and of #DXFG_EVENT_ORDER_BASE, #DXFG_EVENT_ORDER, #DXFG_EVENT_ANALYTIC_ORDER and #DXFG_EVENT_SPREAD_ORDER
- * (the source stored in the index of the order). For the events of any other class the function fails.
- *
- * @deprecated Use dxfg_v4_IndexedEvent_getSource().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] eventType The event.
- * @return The source (release it with dxfg_IndexedEventSource_release()), or NULL on error. Use
- * dxfg_get_and_clear_thread_exception_t() to get the exception.
- *
- * Java: `IndexedEvent.getSource()`.
- */
-DXFG_DEPRECATED("use dxfg_v4_IndexedEvent_getSource()")
-dxfg_indexed_event_source_t *dxfg_IndexedEvent_getSource(graal_isolatethread_t *thread, dxfg_event_type_t *eventType);
-
-/**
- * Creates an event source by its name.
- *
- * @deprecated Use dxfg_v4_IndexedEventSource_new().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] source The name of the order source: a UTF-8 null-terminated string, either predefined or at most four
- * alphanumeric characters. If it is NULL, the default source (the identifier 0) is returned instead.
- * @return The source (release it with dxfg_IndexedEventSource_release()), or NULL on error (for example, for an invalid
- * name). Use dxfg_get_and_clear_thread_exception_t() to get the exception.
- *
- * Java: `OrderSource.valueOf(String)`.
- */
-DXFG_DEPRECATED("use dxfg_v4_IndexedEventSource_new()")
-dxfg_indexed_event_source_t *dxfg_IndexedEventSource_new(
-    graal_isolatethread_t *thread,
-    const char *source);
-
-/**
- * Creates an event source by its identifier.
- *
- * @deprecated Use dxfg_v4_IndexedEventSource_newWithId().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] sourceId The identifier of the source. If it is 0, the default source is returned, otherwise it is the
- * identifier of an order source (a negative identifier is an error).
- * @param[out] source The pointer to the source (release it with dxfg_IndexedEventSource_release()). It is not written
- * on error.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- *
- * Java: `OrderSource.valueOf(int)`.
- */
-DXFG_DEPRECATED("use dxfg_v4_IndexedEventSource_newWithId()")
-int32_t dxfg_IndexedEventSource_new2(
-    graal_isolatethread_t *thread,
-    int32_t sourceId, DXFG_OUT dxfg_indexed_event_source_t** source);
-
-/**
- * Releases an event source: frees the structure and its name. Passing NULL does nothing.
- *
- * @deprecated Use dxfg_v4_IndexedEventSource_release().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] source The source created by dxfg_IndexedEventSource_new(), dxfg_IndexedEventSource_new2() or returned by
- * the SDK.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_IndexedEventSource_release()")
-int32_t dxfg_IndexedEventSource_release(graal_isolatethread_t *thread, dxfg_indexed_event_source_t *source);
-
-/**
- * Releases a list of event sources: frees the list, its array and every source of the list with its name.
- * Passing NULL does nothing.
- *
- * @deprecated Use dxfg_v4_indexed_event_source_list_release().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] list The list of sources returned by the SDK.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_get_and_clear_thread_exception_t() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_indexed_event_source_list_release()")
-int32_t dxfg_CList_IndexedEventSource_release(graal_isolatethread_t *thread, dxfg_indexed_event_source_list* list);
-
-/**
  * @brief A handle of a Java ObservableSubscriptionChangeListener object; release it with
- * dxfg_JavaObjectHandler_release().
+ * dxfg_v4_JavaObjectHandler_release().
  *
  * <a href="https://docs.dxfeed.com/dxfeed/api/com/dxfeed/api/osub/ObservableSubscriptionChangeListener.html">
  * Javadoc</a>
@@ -1451,7 +1254,7 @@ typedef struct dxfg_observable_subscription_change_listener_t {
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] symbols The added symbols.
- * @param[in] user_data The user data passed to dxfg_ObservableSubscriptionChangeListener_new().
+ * @param[in] user_data The user data passed to dxfg_v4_ObservableSubscriptionChangeListener_new().
  */
 typedef void (*dxfg_ObservableSubscriptionChangeListener_function_symbolsAdded)(graal_isolatethread_t *thread, dxfg_symbol_list *symbols, void *user_data);
 
@@ -1466,7 +1269,7 @@ typedef void (*dxfg_ObservableSubscriptionChangeListener_function_symbolsAdded)(
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] symbols The removed symbols.
- * @param[in] user_data The user data passed to dxfg_ObservableSubscriptionChangeListener_new().
+ * @param[in] user_data The user data passed to dxfg_v4_ObservableSubscriptionChangeListener_new().
  */
 typedef void (*dxfg_ObservableSubscriptionChangeListener_function_symbolsRemoved)(graal_isolatethread_t *thread, dxfg_symbol_list *symbols, void *user_data);
 
@@ -1476,37 +1279,9 @@ typedef void (*dxfg_ObservableSubscriptionChangeListener_function_symbolsRemoved
  * It is called in the same way as dxfg_ObservableSubscriptionChangeListener_function_symbolsAdded.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] user_data The user data passed to dxfg_ObservableSubscriptionChangeListener_new().
+ * @param[in] user_data The user data passed to dxfg_v4_ObservableSubscriptionChangeListener_new().
  */
 typedef void (*dxfg_ObservableSubscriptionChangeListener_function_subscriptionClosed)(graal_isolatethread_t *thread, void *user_data);
-
-/**
- * Creates a listener of the changes of a subscription.
- *
- * Add the listener to a subscription (for example, with dxfg_DXFeedSubscription_addChangeListener()). The SDK calls
- * the functions without a check for NULL, so pass all three. Releasing the last handle of the listener with
- * dxfg_JavaObjectHandler_release() (or dxfg_NativeListener_deactivate()) stops the calls: after that none of the
- * functions is called or running, and the user data can be freed.
- *
- * @deprecated Use dxfg_v4_ObservableSubscriptionChangeListener_new().
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] function_symbolsAdded The function called when symbols are added to the subscription.
- * @param[in] function_symbolsRemoved The function called when symbols are removed from the subscription.
- * @param[in] function_subscriptionClosed The function called when the subscription is closed or the listener is
- * removed.
- * @param[in] user_data The user data passed to every function; the SDK does not use or free it.
- * @return The listener handle (release it with dxfg_JavaObjectHandler_release()), or NULL on error. Use
- * dxfg_get_and_clear_thread_exception_t() to get the exception.
- *
- * Java: `ObservableSubscriptionChangeListener` (symbolsAdded(Set), symbolsRemoved(Set), subscriptionClosed()).
- */
-DXFG_DEPRECATED("use dxfg_v4_ObservableSubscriptionChangeListener_new()")
-dxfg_observable_subscription_change_listener_t* dxfg_ObservableSubscriptionChangeListener_new(
-    graal_isolatethread_t *thread,
-    dxfg_ObservableSubscriptionChangeListener_function_symbolsAdded function_symbolsAdded,
-    dxfg_ObservableSubscriptionChangeListener_function_symbolsRemoved function_symbolsRemoved,
-    dxfg_ObservableSubscriptionChangeListener_function_subscriptionClosed function_subscriptionClosed, void *user_data);
 
 #ifdef __cplusplus
 }

@@ -47,9 +47,7 @@ extern "C" {
  *  writer rounds as QD does (dxfg_v4_qtp_writer_set_double()).
  *
  *  dxfg_v4_qtp_is_available() tells whether the library has the writer, without an isolate; the feature
- *  #DXFG_V4_FEATURE_TAPE_WRITER of dxfg_v4_system_is_feature_supported() tells the same. This group replaces the tape
- *  writer of `dxfg_v4_tape.h`, whose functions are deprecated: they call the same writer, and a tape written by either
- *  group has the same bytes.
+ *  #DXFG_V4_FEATURE_TAPE_WRITER of dxfg_v4_system_is_feature_supported() tells the same.
  *
  *  The order of the calls:
  *

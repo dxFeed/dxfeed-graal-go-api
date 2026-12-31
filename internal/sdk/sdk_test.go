@@ -11,28 +11,38 @@ import (
 	"testing"
 )
 
+// version returns the text of a version.
+func version(major, minor, patch int) string {
+	return fmt.Sprintf("%d.%d.%d", major, minor, patch)
+}
+
 func TestCheckVersion(t *testing.T) {
-	major, minor, _ := strings.Cut(Version, ".")
-	minor, _, _ = strings.Cut(minor, ".")
+	v, err := parseVersion(Version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	major, minor := v[0], v[1]
 	tests := []struct {
 		version string
 		ok      bool
 	}{
 		{Version, true},
 		{Version + "-SNAPSHOT", true},
-		{major + "." + minor + ".99", true},
-		{major + ".0.0", false},
-		{major + "." + minor + "0.0", false},
-		{"9" + major + "." + minor + ".0", false},
+		{version(major, minor, 99), true},
+		{version(major-1, minor, v[2]), false},
+		{version(major-1, 99, 99), false},
+		{version(major+1, minor, v[2]), false},
+		{version(major, minor+1, 0), false},
+		{version(major, minor+10, 0), false},
 		{"", false},
 		{"3.16", false},
-		{"3.17.0", false}, // the release before the pinned one: no I/O statistics of message connectors
+		{"3.17.0", false}, // no I/O statistics of message connectors
 		{"3.17.9", false},
 		{"3.18.0", false}, // no build information of the library
 		{"3.18.9", false},
 		{"a.b.c", false},
 		{"3.-16.0", false},
-		{"+" + major + ".+" + minor + ".+0", false},
+		{fmt.Sprintf("+%d.+%d.+%d", major, minor, v[2]), false},
 	}
 	for _, tt := range tests {
 		err := CheckVersion(tt.version)
@@ -45,17 +55,21 @@ func TestCheckVersion(t *testing.T) {
 	}
 }
 
-func TestCheckVersionOlderPatch(t *testing.T) {
+// TestCheckVersionOlder checks that an older minor and an older patch version are refused, when the pinned version has
+// them.
+func TestCheckVersionOlder(t *testing.T) {
 	v, err := parseVersion(Version)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v[2] == 0 {
-		t.Skip("the pinned version has patch 0")
+	if v[1] == 0 && v[2] == 0 {
+		t.Skip("the pinned version is the first one of its major version")
 	}
-	older := fmt.Sprintf("%d.%d.%d", v[0], v[1], v[2]-1)
-	if CheckVersion(older) == nil {
-		t.Errorf("CheckVersion(%q) accepted an older patch", older)
+	if older := version(v[0], v[1]-1, 99); v[1] > 0 && CheckVersion(older) == nil {
+		t.Errorf("CheckVersion(%q) accepted an older minor version", older)
+	}
+	if older := version(v[0], v[1], v[2]-1); v[2] > 0 && CheckVersion(older) == nil {
+		t.Errorf("CheckVersion(%q) accepted an older patch version", older)
 	}
 }
 

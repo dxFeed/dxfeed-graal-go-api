@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_logging.h and the v4 names of its types (see the group @ref V4_Logging).
+ * @brief The functions of the group @ref V4_Logging and the v4 names of the types of dxfg_logging.h.
  */
 
 #ifndef DXFG_V4_LOGGING_H
@@ -19,7 +19,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_Logging Logging (v4)
- *  @brief The v4 functions and type names of the group @ref Logging. Every function returns
+ *  @brief The functions of the group @ref Logging and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{
@@ -44,6 +44,31 @@ typedef dxfg_logging_listener_function_t dxfg_v4_logging_listener_function_t;
  * dxfg_v4_NativeListener_deactivate()) stops the calls of the function: after the release returns the function is not
  * running and is not called anymore, so the user data can be freed. An installed listener cannot be replaced or removed
  * (see dxfg_v4_logging_set_listener()), it can only be deactivated this way.
+ *
+ * Sample:
+ * ```c
+ * void onLog(graal_isolatethread_t *thread, dxfg_v4_logging_level_t level, int64_t timestamp, const char *thread_name,
+ *            int64_t thread_id, const char *logger_name, const char *message, dxfg_v4_exception_t *exception,
+ *            const char *formatted_message, void *user_data) {
+ *     printf("[%" PRId64 "]: %s", thread_id, formatted_message);
+ * }
+ *
+ * // ...
+ *
+ * // Before the first message is logged: the Java class of the logging, and the level (no messages yet).
+ * dxfg_v4_system_set_property(thread, "log.className", "com.devexperts.logging.InterceptableLogging");
+ * dxfg_v4_system_set_property(thread, "log.level", "OFF");
+ *
+ * dxfg_v4_logging_listener_t *listener = NULL;
+ *
+ * dxfg_v4_logging_listener_new(thread, &onLog, NULL, &listener);
+ * dxfg_v4_logging_set_listener(thread, listener);
+ * dxfg_v4_logging_set_log_level(thread, DXFG_LOGGING_LEVEL_INFO); // the messages reach the function from now on
+ *
+ * // ...
+ *
+ * dxfg_v4_JavaObjectHandler_release(thread, &listener->handler); // the function is not called anymore
+ * ```
  *
  * Java: `InterceptableLoggingListener.onLog(Level, long, String, long, String, String, Throwable, String)`.
  *

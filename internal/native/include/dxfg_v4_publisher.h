@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_publisher.h and the v4 names of its types (see the group @ref V4_Publisher).
+ * @brief The functions of the group @ref V4_Publisher and the v4 names of the types of dxfg_publisher.h.
  */
 
 #ifndef DXFG_V4_PUBLISHER_H
@@ -19,7 +19,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_Publisher Publisher (v4)
- *  @brief The v4 functions and type names of the group @ref Publisher. Every function returns
+ *  @brief The functions of the group @ref Publisher and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{
@@ -38,7 +38,7 @@ typedef dxfg_observable_subscription_t dxfg_v4_observable_subscription_t;
  * Returns the default application-wide singleton publisher
  * (<a href="https://docs.dxfeed.com/dxfeed/api/com/dxfeed/api/DXPublisher.html#getInstance--">
  * DXPublisher.getInstance()</a>): the publisher of the default endpoint with the publisher role. It is configured by
- * the system properties (see dxfg_system_set_property()) when it is first used.
+ * the system properties (see dxfg_v4_system_set_property()) when it is first used.
  *
  * All callers share this publisher and its endpoint: closing the endpoint closes it for everyone in the process.
  *

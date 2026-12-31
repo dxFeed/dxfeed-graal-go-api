@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_schedule.h and the v4 names of its types (see the group @ref V4_Schedule).
+ * @brief The functions of the group @ref V4_Schedule and the v4 names of the types of dxfg_schedule.h.
  */
 
 #ifndef DXFG_V4_SCHEDULE_H
@@ -18,7 +18,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_Schedule Schedule (v4)
- *  @brief The v4 functions and type names of the group @ref Schedule. Every function returns
+ *  @brief The functions of the group @ref Schedule and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{
@@ -478,6 +478,62 @@ int32_t dxfg_v4_Schedule_downloadDefaults(graal_isolatethread_t *thread, const c
  * Java: `Schedule.setDefaults(byte[])`.
  */
 int32_t dxfg_v4_Schedule_setDefaults(graal_isolatethread_t *thread, const char *data, int32_t size);
+
+/**
+ * @brief Checks a schedule definition against the current defaults without creating a schedule.
+ *
+ * The problems are the ones that dxfg_v4_Schedule_getInstanceByDefinition() only writes to the log: the schedule
+ * works, but a part of its definition is ignored or suspicious, e.g. it has an unknown key. The texts of the problems
+ * are for a person to read. They may change with the version of QD, so do not parse or compare them.
+ *
+ * The definition is exactly one schedule, `venue(properties)` with an optional venue. The function is stricter here
+ * than dxfg_v4_Schedule_getInstanceByDefinition(), which uses the first parenthesized part of the trading hours of a
+ * profile: it rejects several schedules and any other text around the schedule, also a `;` or a space at the end.
+ *
+ * Java: `Schedule.verifySchedule(String)` (`@Experimental` in QD).
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] scheduleDefinition The schedule definition, a null-terminated UTF-8 string; must not be NULL.
+ * @param[out] problems The pointer to the variable that receives the list of the problems, empty (size 0) if there are
+ * none (release it with dxfg_v4_string_list_release()); must not be NULL. It is written only on success.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution, also when the definition has problems, or
+ * #DXFG_EXECUTE_FAIL (-1) on error: a NULL pointer, a text that is not exactly one schedule or a definition that no
+ * schedule can be created from (`IllegalArgumentException`). Use dxfg_v4_get_and_clear_thread_exception() to determine
+ * if an exception was thrown.
+ * @experimental
+ * @since 4.0.0
+ */
+DXFG_EXPERIMENTAL
+int32_t dxfg_v4_Schedule_verifySchedule(graal_isolatethread_t *thread, const char *scheduleDefinition,
+                                        DXFG_OUT dxfg_v4_string_list **problems);
+
+/**
+ * @brief Checks the data of schedule defaults without setting them: the defaults in use stay the same.
+ *
+ * The problems are the ones of the data that dxfg_v4_Schedule_setDefaults() only writes to the log. The texts of the
+ * problems are for a person to read. They may change with the version of QD, so do not parse or compare them.
+ *
+ * The function does not check the schedules already created, which dxfg_v4_Schedule_setDefaults() updates: it does not
+ * report a schedule that cannot be updated with the data. It does not compare the date of the data with the one of the
+ * current defaults either: it reports no problem for older data, which dxfg_v4_Schedule_setDefaults() ignores.
+ *
+ * Java: `Schedule.verifyDefaults(byte[])` (`@Experimental` in QD).
+ *
+ * @param[in] thread The current GraalVM Isolate's thread.
+ * @param[in] data The content of the default data; must not be NULL. Compressed data is detected by its header.
+ * @param[in] size The size of `data` in bytes; must not be negative.
+ * @param[out] problems The pointer to the variable that receives the list of the problems, empty (size 0) if there are
+ * none (release it with dxfg_v4_string_list_release()); must not be NULL. It is written only on success.
+ * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution, also when the data has problems, or
+ * #DXFG_EXECUTE_FAIL (-1) on error: a NULL pointer, a negative size or data that dxfg_v4_Schedule_setDefaults() rejects
+ * (`IllegalArgumentException`), or data that cannot be decompressed (`IOException`). Use
+ * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
+ * @experimental
+ * @since 4.0.0
+ */
+DXFG_EXPERIMENTAL
+int32_t dxfg_v4_Schedule_verifyDefaults(graal_isolatethread_t *thread, const char *data, int32_t size,
+                                        DXFG_OUT dxfg_v4_string_list **problems);
 
 /**
  * Returns the session of a schedule that contains a time.

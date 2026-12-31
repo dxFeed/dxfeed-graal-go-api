@@ -4,7 +4,7 @@
 /**
  * @file
  * @brief The header to include for the v4 functions of the C API (see @ref V4_Conventions): it includes every
- * `dxfg_v4_<area>.h` header, and through them the older headers with the types. dxfg_api.h includes it.
+ * `dxfg_v4_<area>.h` header, and through them the `dxfg_<area>.h` headers with the types. dxfg_api.h includes it.
  */
 
 #ifndef DXFG_V4_API_H
@@ -35,6 +35,5 @@
 #include "dxfg_v4_subscription.h"
 #include "dxfg_v4_subscription_controller.h"
 #include "dxfg_v4_system.h"
-#include "dxfg_v4_tape.h"
 
 #endif // DXFG_V4_API_H
