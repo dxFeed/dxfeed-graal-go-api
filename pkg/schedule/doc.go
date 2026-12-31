@@ -13,4 +13,6 @@
 // schedule data that the definitions such as NewYorkETH() refer to are built in; DownloadDefaults and SetDefaults change
 // them. A schedule refers to its data by its definition, so the days and sessions taken before such a change may
 // not match the new data; take them anew after it.
+//
+// [VerifySchedule] and [VerifyDefaults] return the problems of a definition and of default data before they are used.
 package schedule

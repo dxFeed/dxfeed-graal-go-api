@@ -354,6 +354,45 @@ func ScheduleSetDefaults(data []byte) error {
 	})
 }
 
+// ScheduleVerify returns the problems of a schedule definition that ScheduleOfDefinition only writes to the log.
+func ScheduleVerify(definition string) ([]string, error) {
+	if err := checkDefinition(definition); err != nil {
+		return nil, err
+	}
+	return scheduleProblems(func(thread *isolateThread, problems **C.dxfg_v4_string_list) C.int32_t {
+		ptr, free := cString(definition)
+		defer free()
+		return C.dxfg_v4_Schedule_verifySchedule(thread.ptr, ptr, problems)
+	})
+}
+
+// ScheduleVerifyDefaults returns the problems of default schedule data that ScheduleSetDefaults only writes to the log.
+func ScheduleVerifyDefaults(data []byte) ([]string, error) {
+	if len(data) > 1<<31-1 {
+		return nil, errors.New("native: the schedule defaults are too large")
+	}
+	return scheduleProblems(func(thread *isolateThread, problems **C.dxfg_v4_string_list) C.int32_t {
+		ptr := C.CBytes(data)
+		defer C.free(ptr)
+		return C.dxfg_v4_Schedule_verifyDefaults(thread.ptr, (*C.char)(ptr), C.int32_t(len(data)), problems)
+	})
+}
+
+// scheduleProblems returns the problems that a verification found, nil if there are none.
+func scheduleProblems(verify func(*isolateThread, **C.dxfg_v4_string_list) C.int32_t) ([]string, error) {
+	var result []string
+	err := executeInIsolateThread(func(thread *isolateThread) error {
+		var problems *C.dxfg_v4_string_list
+		if err := checkStatus(thread, verify(thread, &problems)); err != nil {
+			return err
+		}
+		defer releaseStringList(thread, problems)
+		result = goStrings(problems)
+		return nil
+	})
+	return result, err
+}
+
 // ScheduleDayByID returns the day of a schedule by its id.
 func ScheduleDayByID(definition string, dayID int32) (DayFields, error) {
 	if err := checkDefinition(definition); err != nil {
