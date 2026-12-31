@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_glossary.h and the v4 names of its types (see the group @ref V4_Glossary).
+ * @brief The functions of the group @ref V4_Glossary and the v4 names of the types of dxfg_glossary.h.
  */
 
 #ifndef DXFG_V4_GLOSSARY_H
@@ -18,7 +18,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_Glossary Glossary (v4)
- *  @brief The v4 functions and type names of the group @ref Glossary. Every function returns
+ *  @brief The functions of the group @ref Glossary and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{
@@ -385,7 +385,7 @@ int32_t dxfg_v4_CFI_decipher(graal_isolatethread_t *thread, dxfg_v4_cfi_t *cfi,
 /**
  * Returns short textual description of this CFI code by listing names of all values for the characters in this CFI
  * code.
- * @see dxfg_CFI_decipher method.
+ * @see dxfg_v4_CFI_decipher()
  *
  * The code will be written to the passed pointer.
  *
@@ -621,8 +621,8 @@ int32_t dxfg_v4_PriceIncrements_getPriceIncrement(graal_isolatethread_t *thread,
  * Returns price increment which shall be applied to the specified price.
  * If price is Not-a-Number (NaN) then first price increment is returned.
  * If price is a breakpoint between two ranges then minimum of upward and downward increments is returned.
- * This method is equivalent to calling @ref dxfg_v4_PriceIncrements_getPriceIncrementForPriceAndDirection()
- * "dxfg_PriceIncrements_getPriceIncrement3(thread, price_increments, price, 0, &price_increment)".
+ * This method is equivalent to calling dxfg_v4_PriceIncrements_getPriceIncrementForPriceAndDirection() with the
+ * direction 0.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] priceIncrements The price increments handle.
@@ -695,8 +695,7 @@ int32_t dxfg_v4_PriceIncrements_getPricePrecisionForPrice(graal_isolatethread_t 
  * Returns specified price rounded to nearest valid value.
  * If price is Not-a-Number (NaN) then NaN is returned.
  * If appropriate price increment is 0 then specified price is returned as is.
- * This method is equivalent to calling @ref #dxfg_v4_PriceIncrements_roundPriceWithDirection()
- * "dxfg_PriceIncrements_roundPrice2(isolate_thread, price_increments, price, 0, &rounded_price)".
+ * This method is equivalent to calling dxfg_v4_PriceIncrements_roundPriceWithDirection() with the direction 0.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] priceIncrements The price increments handle.
@@ -754,8 +753,7 @@ int32_t dxfg_v4_PriceIncrements_roundPriceWithRoundingMode(graal_isolatethread_t
  * Returns specified price incremented in the specified direction by appropriate increment and then rounded to nearest
  * valid value. If price is Not-a-Number (NaN) then NaN is returned.
  * If appropriate price increment is 0 then specified price is returned as is.
- * This method is equivalent to calling @ref dxfg_v4_PriceIncrements_incrementPriceWithStep()
- * "dxfg_PriceIncrements_incrementPrice2(thread, priceIncrements, price, direction, 0, &incrementedPrice)".
+ * This method is equivalent to calling dxfg_v4_PriceIncrements_incrementPriceWithStep() with the step 0.
  *
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] priceIncrements The price increments handle.

@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_indexed_event_tx_model.h and the v4 names of its types (see the group @ref V4_IndexedEventTxModel).
+ * @brief The functions of the group @ref V4_IndexedEventTxModel and the v4 names of the types of dxfg_indexed_event_tx_model.h.
  */
 
 #ifndef DXFG_V4_INDEXED_EVENT_TX_MODEL_H
@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_IndexedEventTxModel IndexedEventTxModel (v4)
- *  @brief The v4 functions and type names of the group @ref IndexedEventTxModel. Every function returns
+ *  @brief The functions of the group @ref IndexedEventTxModel and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{

@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_endpoint.h and the v4 names of its types (see the group @ref V4_Endpoint).
+ * @brief The functions of the group @ref V4_Endpoint and the v4 names of the types of dxfg_endpoint.h.
  */
 
 #ifndef DXFG_V4_ENDPOINT_H
@@ -18,7 +18,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_Endpoint Endpoint (v4)
- *  @brief The v4 functions and type names of the group @ref Endpoint. Every function returns
+ *  @brief The functions of the group @ref Endpoint and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{
@@ -105,7 +105,7 @@ int32_t dxfg_v4_DXEndpoint_Builder_withName(graal_isolatethread_t *thread, dxfg_
  *
  * A property that the builder does not support is ignored: check it with dxfg_v4_DXEndpoint_Builder_supportsProperty().
  * A property that is set here takes precedence over the same property from the properties file and from the system
- * properties (see dxfg_system_set_property()).
+ * properties (see dxfg_v4_system_set_property()).
  *
  * Java: `DXEndpoint.Builder.withProperty(String, String)`.
  *
@@ -141,8 +141,6 @@ int32_t dxfg_v4_DXEndpoint_Builder_withProperties(graal_isolatethread_t *thread,
 /**
  * @brief Sets the executor of the notifications of the endpoints built by this builder: event processing, state
  * changes, etc.
- *
- * Use it instead of the deprecated dxfg_DXEndpoint_executor().
  *
  * By default, the endpoint uses a thread pool with the size equal to the number of available processors
  * (the `dxfeed.threadPoolSize` property for the feed roles and `dxpublisher.threadPoolSize` for the publisher).
@@ -191,7 +189,7 @@ int32_t dxfg_v4_DXEndpoint_Builder_supportsProperty(graal_isolatethread_t *threa
  * endpoints of the other roles do not.
  *
  * An endpoint of every role takes the properties that its builder does not set from the system properties (see
- * dxfg_system_set_property()); before 3.21.0 the endpoints of the roles #DXFG_ENDPOINT_ROLE_STREAM_FEED,
+ * dxfg_v4_system_set_property()); before 3.21.0 the endpoints of the roles #DXFG_ENDPOINT_ROLE_STREAM_FEED,
  * #DXFG_ENDPOINT_ROLE_STREAM_PUBLISHER and #DXFG_ENDPOINT_ROLE_LOCAL_HUB ignored the system properties.
  *
  * Java: `DXEndpoint.Builder.build()`.
@@ -212,7 +210,7 @@ int32_t dxfg_v4_DXEndpoint_Builder_build(graal_isolatethread_t *thread, dxfg_v4_
  * that dxfg_v4_DXFeed_getInstance() uses.
  *
  * The endpoint is created on the first call and is configured by the properties of the endpoint and the system
- * properties (see dxfg_system_set_property()) as of that moment.
+ * properties (see dxfg_v4_system_set_property()) as of that moment.
  *
  * All callers share this endpoint: closing it closes it for everyone in the process.
  *
@@ -225,32 +223,6 @@ int32_t dxfg_v4_DXEndpoint_Builder_build(graal_isolatethread_t *thread, dxfg_v4_
  * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
  */
 int32_t dxfg_v4_DXEndpoint_getInstance(graal_isolatethread_t *thread, DXFG_OUT dxfg_v4_endpoint_t **endpoint);
-
-/**
- * @brief Creates a <b>new</b> endpoint with the given role on every call, the same as
- * dxfg_v4_DXEndpoint_createWithRole().
- *
- * Unlike the Java `DXEndpoint.getInstance(Role)`, this function does not return a singleton: the SDK calls
- * `DXEndpoint.create(Role)`. Prefer dxfg_v4_DXEndpoint_newBuilder() (or dxfg_v4_DXEndpoint_createWithRole()) in the new
- * code.
- *
- * Java: `DXEndpoint.create(DXEndpoint.Role)`.
- *
- * @deprecated Use dxfg_v4_DXEndpoint_createWithRole(), which does the same: the name of this function promises the
- * singleton of the Java `DXEndpoint.getInstance(Role)`, which it does not return. Deprecated since 3.16.0, removed in
- * 4.0.0.
- *
- * @param[in] thread The current GraalVM Isolate's thread.
- * @param[in] role The role of the endpoint.
- * @param[out] endpoint The pointer to the variable that receives the new endpoint. The caller owns the endpoint: close
- * it with dxfg_v4_DXEndpoint_close() or dxfg_v4_DXEndpoint_closeAndAwaitTermination() and free its handle with
- * dxfg_v4_JavaObjectHandler_release(); must not be NULL.
- * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error. Use
- * dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
- */
-DXFG_DEPRECATED("use dxfg_v4_DXEndpoint_createWithRole()")
-int32_t dxfg_v4_DXEndpoint_getInstanceWithRole(graal_isolatethread_t *thread, dxfg_v4_endpoint_role_t role,
-                                               DXFG_OUT dxfg_v4_endpoint_t **endpoint);
 
 /**
  * @brief Creates a new endpoint with the #DXFG_ENDPOINT_ROLE_FEED role.

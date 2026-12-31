@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_javac.h and the v4 names of its types (see the group @ref V4_Javac).
+ * @brief The functions of the group @ref V4_Javac and the v4 names of the types of dxfg_javac.h.
  */
 
 #ifndef DXFG_V4_JAVAC_H
@@ -17,7 +17,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_Javac Javac (v4)
- *  @brief The v4 functions and type names of the group @ref Javac. Every function returns
+ *  @brief The functions of the group @ref Javac and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{
@@ -165,7 +165,7 @@ int32_t dxfg_v4_Object_finalizeWithListener(graal_isolatethread_t *thread, dxfg_
  * that. Passing NULL does nothing.
  *
  * If the handle is the last handle (see dxfg_v4_JavaObjectHandler_clone()) of a listener created by a
- * `dxfg_*Listener_new` function or dxfg_v4_PromiseHandler_new(), the listener is deactivated (see
+ * `dxfg_v4_*Listener_new` function or dxfg_v4_PromiseHandler_new(), the listener is deactivated (see
  * dxfg_v4_NativeListener_deactivate()): the function waits for the listener's callbacks that are in progress on other
  * threads and after it returns the listener's function is not called anymore, so its user data can be freed. Remove
  * the listener (e.g. dxfg_v4_DXFeedSubscription_removeEventListener()) before releasing it, otherwise it stays added
@@ -182,7 +182,7 @@ int32_t dxfg_v4_Object_finalizeWithListener(graal_isolatethread_t *thread, dxfg_
 int32_t dxfg_v4_JavaObjectHandler_release(graal_isolatethread_t *thread, dxfg_v4_java_object_handler *handler);
 
 /**
- * Deactivates a listener created by a `dxfg_*Listener_new` function (e.g. dxfg_v4_DXFeedEventListener_new(),
+ * Deactivates a listener created by a `dxfg_v4_*Listener_new` function (e.g. dxfg_v4_DXFeedEventListener_new(),
  * dxfg_v4_PropertyChangeListener_new(), dxfg_v4_FinalizeListener_new()) or by dxfg_v4_PromiseHandler_new() regardless
  * of the number of its handles: waits for the listener's callbacks that are in progress on other threads, after that
  * the listener's function is not called anymore, so its user data can be freed. The listener stays added where it was
@@ -195,13 +195,13 @@ int32_t dxfg_v4_JavaObjectHandler_release(graal_isolatethread_t *thread, dxfg_v4
  * @param[in] thread The current GraalVM Isolate's thread.
  * @param[in] listener The listener handle.
  * @return #DXFG_EXECUTE_SUCCESSFULLY (0) on successful function execution or #DXFG_EXECUTE_FAIL (-1) on error
- * (e.g. the object is not a listener created by a `dxfg_*Listener_new` function).
+ * (e.g. the object is not a listener created by a `dxfg_v4_*Listener_new` function).
  * Use dxfg_v4_get_and_clear_thread_exception() to determine if an exception was thrown.
  */
 int32_t dxfg_v4_NativeListener_deactivate(graal_isolatethread_t *thread, dxfg_v4_java_object_handler *listener);
 
 /**
- * Deactivates all the listeners of this isolate created by the `dxfg_*Listener_new` functions, as
+ * Deactivates all the listeners of this isolate created by the `dxfg_v4_*Listener_new` functions, as
  * dxfg_v4_NativeListener_deactivate() does for one: waits for the listeners' callbacks that are in progress on other
  * threads, after that no listener's function is called anymore, so the user data of the listeners can be freed. The
  * listeners created afterwards are inactive from the start. The deactivation cannot be undone for the isolate.

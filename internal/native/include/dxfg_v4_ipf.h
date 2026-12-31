@@ -3,7 +3,7 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_ipf.h and the v4 names of its types (see the group @ref V4_InstrumentProfile).
+ * @brief The functions of the group @ref V4_InstrumentProfile and the v4 names of the types of dxfg_ipf.h.
  */
 
 #ifndef DXFG_V4_IPF_H
@@ -19,7 +19,7 @@ extern "C" {
 #endif
 
 /** @defgroup V4_InstrumentProfile InstrumentProfile (v4)
- *  @brief The v4 functions and type names of the group @ref InstrumentProfile. Every function returns
+ *  @brief The functions of the group @ref InstrumentProfile and the v4 names of its types. Every function returns
  *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
  *  see @ref V4_Conventions.
  *  @{

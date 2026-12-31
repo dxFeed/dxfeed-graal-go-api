@@ -6,10 +6,7 @@
  * process: graal_create_isolate(), graal_attach_thread(), graal_tear_down_isolate(), etc.
  *
  * native-image generates this header for the library of the SDK; the build of the SDK fails if the declarations
- * here differ from the ones that its GraalVM generates, so only the comments are the SDK's. The x64 libraries (macOS
- * x64 and the x86_64 slice of the iOS Simulator) are built with an older GraalVM, which declares version 4 of
- * graal_create_isolate_params_t: the same fields, named _reserved_1, _reserved_2 and _reserved_3 instead of argc,
- * argv and ignore_unrecognized_args; these libraries take the parameters of this header too.
+ * here differ from the ones that its GraalVM generates, so only the comments are the SDK's.
  * graal_isolate_dynamic.h declares the same functions as pointer types, for loading the library at run time.
  *
  * An isolate has its own heap and its own Java state (the system properties, the endpoints, etc.): the handles of
@@ -88,8 +85,8 @@ enum { __graal_create_isolate_params_version = 5 };
  *
  * The isolate arguments (`argc`, `argv`) are parsed like the command line of a native executable, and `argv[0]` (the
  * program name) is skipped:
- * - `-D<name>=<value>` sets a system property, as dxfg_system_set_property() does after the creation (for example the
- *   properties that must be set before the first endpoint is created);
+ * - `-D<name>=<value>` sets a system property, as dxfg_v4_system_set_property() does after the creation (for example
+ *   the properties that must be set before the first endpoint is created);
  * - `-Xmx<size>`, `-Xms<size>`, `-Xmn<size>` set the maximum, the initial and the young generation sizes of the heap
  *   (`64m`, `1g`);
  * - `-Xss<size>` sets the stack size of the threads that the isolate starts (`1m`);

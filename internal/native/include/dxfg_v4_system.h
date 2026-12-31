@@ -3,13 +3,13 @@
 
 /**
  * @file
- * @brief The v4 functions of dxfg_system.h and the v4 names of its types (see the group @ref V4_System).
+ * @brief The v4 functions of the system properties, the shutdown and the version (see the group @ref V4_System).
  */
 
 #ifndef DXFG_V4_SYSTEM_H
 #define DXFG_V4_SYSTEM_H
 
-#include "dxfg_system.h"
+#include "dxfg_common.h"
 #include "dxfg_v4_common.h"
 
 #ifdef __cplusplus
@@ -17,9 +17,9 @@ extern "C" {
 #endif
 
 /** @defgroup V4_System System (v4)
- *  @brief The v4 functions and type names of the group @ref System. Every function returns
- *  #DXFG_EXECUTE_SUCCESSFULLY or #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter,
- *  see @ref V4_Conventions.
+ *  @brief The Java system properties of the isolate, the shutdown of what the SDK created in it, and the version, the
+ *  features and the statistics of the library. Every function returns #DXFG_EXECUTE_SUCCESSFULLY or
+ *  #DXFG_EXECUTE_FAIL and writes its result to a #DXFG_OUT parameter, see @ref V4_Conventions.
  *  @{
  */
 
@@ -116,8 +116,8 @@ int32_t dxfg_v4_system_close_all_and_await_termination(graal_isolatethread_t *th
  * the instrument profile connections created since the previous one and waits for those endpoints; with nothing to
  * close, it returns #DXFG_EXECUTE_SUCCESSFULLY at once.
  *
- * Only the listeners of the `dxfg_*Listener_new` functions and dxfg_v4_PromiseHandler_new() are stopped, including the
- * stoppable promise handlers, finalizers and filters of dxfg_v4_PromiseHandler_new(), dxfg_v4_FinalizeListener_new(),
+ * Only the listeners of the `dxfg_v4_*Listener_new` functions and dxfg_v4_PromiseHandler_new() are stopped, including
+ * the stoppable promise handlers, finalizers and filters of dxfg_v4_PromiseHandler_new(), dxfg_v4_FinalizeListener_new(),
  * dxfg_v4_DayFilterListener_new() and dxfg_v4_SessionFilterListener_new(). These callbacks are not listeners and are
  * still called after the function returns: the handlers of dxfg_v4_Promise_whenDone() and
  * dxfg_v4_Promise_whenDoneAsync() when a promise completes, the functions of dxfg_v4_Object_finalize() when an object
@@ -167,7 +167,7 @@ int32_t dxfg_v4_system_shutdown(graal_isolatethread_t *thread);
  * experimental ones only when the revisions are equal.
  * @since 3.13.0
  */
-#define DXFG_V4_ADVANCED_REVISION ((int32_t)1)
+#define DXFG_V4_ADVANCED_REVISION ((int32_t)2)
 
 /**
  * @brief The name of the feature "event queue" (dxfg_v4_event_queue.h: dxfg_v4_EventQueue_new(),
@@ -253,8 +253,8 @@ int32_t dxfg_v4_system_shutdown(graal_isolatethread_t *thread);
 
 /**
  * @brief The name of the feature "tape writer" (dxfg_v4_qtp_writer.h: dxfg_v4_qtp_writer_open(),
- * dxfg_v4_qtp_writer_write_batch() and the other functions of the group @ref V4_Qtp, and the deprecated group
- * @ref V4_Tape) for dxfg_v4_system_is_feature_supported().
+ * dxfg_v4_qtp_writer_write_batch() and the other functions of the group @ref V4_Qtp) for
+ * dxfg_v4_system_is_feature_supported().
  *
  * The writer needs no isolate: dxfg_v4_qtp_is_available() gives the same answer without one. Every build of the
  * library has the writer, the iOS ones included.
@@ -299,6 +299,14 @@ int32_t dxfg_v4_system_shutdown(graal_isolatethread_t *thread);
  * @since 3.21.0
  */
 #define DXFG_V4_FEATURE_IPF_READ_PROMISE "ipf_read_promise"
+
+/**
+ * @brief The name of the feature "schedule verification" (dxfg_v4_schedule.h: dxfg_v4_Schedule_verifySchedule(),
+ * dxfg_v4_Schedule_verifyDefaults()) for dxfg_v4_system_is_feature_supported().
+ * @experimental
+ * @since 4.0.0
+ */
+#define DXFG_V4_FEATURE_SCHEDULE_VERIFICATION "schedule_verification"
 
 /**
  * @brief The key of dxfg_v4_system_get_build_info() for the version of QDS that the library is built with, e.g.
