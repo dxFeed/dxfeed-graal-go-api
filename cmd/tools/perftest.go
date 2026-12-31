@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/toolargs"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/toolargs"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
 )
 
 // perfTestInterval is the measurement interval of PerfTest, as in the C++ tool.

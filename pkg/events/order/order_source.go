@@ -6,7 +6,7 @@ package order
 import (
 	"bytes"
 	"fmt"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 	"regexp"
 	"sync"
 )

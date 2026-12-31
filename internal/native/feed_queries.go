@@ -14,9 +14,9 @@ import (
 	"reflect"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native/mappers"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
-	goevents "github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native/mappers"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
+	goevents "github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // checkEvents checks that every value is a non-nil event of a type with a Go mapper and with an event symbol; verb

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
 )
 
 // TestIsolateLines checks the heap and GC lines of the PerfTest report against the format of the other APIs.

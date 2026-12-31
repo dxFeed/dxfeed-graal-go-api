@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/ipf"
 )
 
 func readProfiles(t *testing.T) []*events.InstrumentProfile {

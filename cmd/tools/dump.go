@@ -9,8 +9,8 @@ import (
 	"os"
 	"sync/atomic"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/toolargs"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/toolargs"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
 )
 
 type Dump struct{}

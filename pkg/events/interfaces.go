@@ -3,7 +3,7 @@
 
 package events
 
-import "github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 
 // StringConverter is implemented by values that can be rendered as a string.
 type StringConverter interface {

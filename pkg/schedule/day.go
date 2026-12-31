@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // Day is a day of a schedule: a continuous period of time, usually a calendar day, that may start and end at other

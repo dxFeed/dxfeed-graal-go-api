@@ -6,9 +6,9 @@ package model
 import (
 	"math"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // TimeSeriesTxModelListener receives the events of one or more complete transactions of a TimeSeriesTxModel. When

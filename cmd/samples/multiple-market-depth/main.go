@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/model"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/model"
 )
 
 // book is the last state of the order book of a symbol, as the listener of its model got it.

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // State is the state of an InstrumentProfileConnection.

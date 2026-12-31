@@ -76,7 +76,7 @@ This changes the program as a whole:
 ## Logging
 
 By default the SDK writes its log to the standard output. Package
-[logging](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/pkg/logging) sets the levels and the log files
+[logging](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/logging) sets the levels and the log files
 (`logging.Init`, `logging.InitFile`, `logging.InitFiles`), changes the levels at run time (`logging.SetLevel`,
 `logging.SetErrLevel`) and gives the records to a Go function (`logging.SetListener`), for example to pass them to
 `log/slog`.

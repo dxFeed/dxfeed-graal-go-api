@@ -6,7 +6,7 @@ package glossary
 import (
 	"fmt"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // RoundingMode is the way of rounding a price that is between two valid prices.

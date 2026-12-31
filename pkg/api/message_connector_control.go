@@ -9,7 +9,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // ErrMessageConnectorClosed is returned by the methods of a MessageConnector after its Close. Check it with errors.Is.

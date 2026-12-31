@@ -15,7 +15,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"github.com/dxfeed/dxfeed-graal-go-api/cmd/samples/ui/internal/chart"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
 )
 
 var (

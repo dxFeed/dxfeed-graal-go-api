@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // InstrumentProfileField is a standard field of an instrument profile. The fields read and write profiles by field

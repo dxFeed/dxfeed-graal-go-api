@@ -8,10 +8,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/apibridge"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/apibridge"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 var errClosed = errors.New("model: the model is closed")

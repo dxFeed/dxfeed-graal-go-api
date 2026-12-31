@@ -17,7 +17,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/sdk"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/sdk"
 )
 
 const (

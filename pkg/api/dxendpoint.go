@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 )
 
 // Roles of an endpoint, as in the dxFeed Java API DXEndpoint.Role.

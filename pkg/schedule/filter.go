@@ -6,7 +6,7 @@ package schedule
 import (
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // Cond is a condition of a filter on a yes-or-no property. Its zero value, Any, does not check the property.

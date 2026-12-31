@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/formatutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/formatutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 )
 
 // The Nuam flags hold the order type in bits 0 to 3 and the time-in-force type in bits 4 to 7.

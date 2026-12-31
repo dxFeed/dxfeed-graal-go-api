@@ -2,13 +2,13 @@ module github.com/dxfeed/dxfeed-graal-go-api/cmd/samples/ui
 
 go 1.26.0
 
-replace github.com/dxfeed/dxfeed-graal-go-api => ../../..
+replace github.com/dxfeed/dxfeed-graal-go-api/v2 => ../../..
 
 require (
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.2.0
 	charm.land/lipgloss/v2 v2.1.1
-	github.com/dxfeed/dxfeed-graal-go-api v0.0.0-00010101000000-000000000000
+	github.com/dxfeed/dxfeed-graal-go-api/v2 v2.0.0-00010101000000-000000000000
 )
 
 require (

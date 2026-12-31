@@ -3,7 +3,7 @@
 
 package api
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 
 // ErrShutdown is returned after [Shutdown] by the calls that would give the SDK a new Go callback: creating an
 // endpoint (it has a connection state listener), adding an event, subscription change or message connector listener,

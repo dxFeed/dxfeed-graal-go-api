@@ -4,7 +4,7 @@
 package events
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/formatutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/formatutil"
 )
 
 // InstrumentProfile is the description of a financial instrument, including its identifiers, classification and trading data.

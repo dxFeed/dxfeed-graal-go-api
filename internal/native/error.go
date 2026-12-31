@@ -12,7 +12,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
 )
 
 // checkStatus turns the status of a dxfg_v4 call into an error. A failed call leaves a Java exception on the isolate

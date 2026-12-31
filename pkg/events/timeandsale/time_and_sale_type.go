@@ -3,7 +3,7 @@
 
 package timeandsale
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 
 // Type is the time and sale type: new, correction or cancel.
 type Type int64

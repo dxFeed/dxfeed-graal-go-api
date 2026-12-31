@@ -3,7 +3,7 @@
 
 package osub
 
-import "github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
 
 // CandleSymbol is a candle symbol as a subscription symbol: it subscribes to the candles of the period, type and other
 // attributes of the candle symbol, such as "AAPL{=5m}".

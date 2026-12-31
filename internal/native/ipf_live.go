@@ -18,7 +18,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // InstrumentProfileCollectorHandle holds a native instrument profile collector.

@@ -6,10 +6,10 @@ package greeks
 
 import (
 	"fmt"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/formatutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/timeutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/formatutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/timeutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 	"math"
 	"strconv"
 )

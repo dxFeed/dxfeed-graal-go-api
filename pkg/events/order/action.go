@@ -3,7 +3,7 @@
 
 package order
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 
 // Action is the kind of change an order event describes, as in the dxFeed OrderAction enum.
 type Action int32

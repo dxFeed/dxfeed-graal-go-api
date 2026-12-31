@@ -14,8 +14,8 @@ import (
 	"sort"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/candle"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/candle"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
 )
 
 // PriceLevelServiceHandle holds a native client of the ORCS price level service.

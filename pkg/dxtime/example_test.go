@@ -8,7 +8,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/dxtime"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/dxtime"
 )
 
 // The time format of the SDK, here in GMT: plain, with the time zone, with milliseconds and in full ISO form.

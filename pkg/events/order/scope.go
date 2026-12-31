@@ -5,7 +5,7 @@ package order
 
 import (
 	"fmt"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 )
 
 // Scope is the scope of an order: composite, regional, aggregate or individual order.

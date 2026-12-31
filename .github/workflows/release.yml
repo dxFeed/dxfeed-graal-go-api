@@ -112,6 +112,9 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -120,10 +123,12 @@ jobs:
 
       # The proxy fetches a version on its first request; asking for it makes the version visible to go get at once.
       - name: Announce the version to the Go module proxy
-        working-directory: ${{ runner.temp }}
         env:
           GOPROXY: https://proxy.golang.org
-        run: go list -m "github.com/${GITHUB_REPOSITORY,,}@$VERSION"
+        run: |
+          module=$(go list -m)
+          cd "$RUNNER_TEMP"
+          go list -m "$module@$VERSION"
 
   # An application module gets the published version through the proxy, installs the SDK and runs.
   consumer:

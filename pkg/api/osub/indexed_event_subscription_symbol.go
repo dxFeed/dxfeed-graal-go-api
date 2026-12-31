@@ -4,7 +4,7 @@
 package osub
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // IndexedEventSubscriptionSymbol subscribes to indexed events, such as orders, of a symbol from one source.

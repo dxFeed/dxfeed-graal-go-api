@@ -3,7 +3,7 @@
 
 package timeutil
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 
 const (
 	NanosInMillis = 1_000_000

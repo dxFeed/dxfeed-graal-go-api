@@ -12,15 +12,18 @@ nothing is written into the Go module cache.
 1. Add the module to your project:
 
    ```bash
-   go get github.com/dxfeed/dxfeed-graal-go-api@latest
+   go get github.com/dxfeed/dxfeed-graal-go-api/v2@latest
    ```
+
+   To move from v1, also add `/v2` after `dxfeed-graal-go-api` in the imports and run `go mod tidy`; `go get -u` alone
+   stays on v1.
 
 2. Install the SDK version that this version of the API needs. The command downloads the release archive from
    [dxfeed-graal-native-sdk releases](https://github.com/dxFeed/dxfeed-graal-native-sdk/releases), checks its SHA-256
    checksum and prints the settings for your system:
 
    ```bash
-   go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk
+   go run github.com/dxfeed/dxfeed-graal-go-api/v2/cmd/install-sdk
    ```
 
    Run it again after upgrading the module: each SDK version goes into its own directory. `-dir` chooses another
@@ -79,5 +82,5 @@ with `go run .`.
 ## Next steps
 
 - [configuration.md](configuration.md): addresses, tokens, endpoint and system properties, logging.
-- The package overviews and examples on [pkg.go.dev](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/pkg/api).
+- The package overviews and examples on [pkg.go.dev](https://pkg.go.dev/github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api).
 - More programs in [cmd/samples](../cmd/samples).

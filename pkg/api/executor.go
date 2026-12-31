@@ -6,7 +6,7 @@ package api
 import (
 	"io"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // Executor runs the notifications of an endpoint: event listeners, state changes and the like; see

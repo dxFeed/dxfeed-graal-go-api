@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // ConnectionErrorCategory tells what kind of failure a ConnectionError is.

@@ -3,7 +3,7 @@
 
 package trade
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 
 // Direction is the tick direction of a trade relative to the previous trade price.
 type Direction int32

@@ -4,8 +4,8 @@
 package api
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/apibridge"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/apibridge"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // init gives the other packages of the module the native handles behind DXFeed and Executor.

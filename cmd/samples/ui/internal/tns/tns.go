@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/timeandsale"
 )
 
 // Columns are the headers of the table, in the order of Row.Cells.

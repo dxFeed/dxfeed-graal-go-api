@@ -3,7 +3,7 @@
 ## Build
 
 - **`cannot find -lDxFeedGraalNativeSdk`**, or undefined references to `dxfg_` functions: cgo does not find the
-  library of the SDK. Install it with `go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk` and set
+  library of the SDK. Install it with `go run github.com/dxfeed/dxfeed-graal-go-api/v2/cmd/install-sdk` and set
   `CGO_LDFLAGS` to the value it prints ([quick-start.md](quick-start.md#install)). A path with a space goes in single
   quotes as a whole, as the installer prints it.
 - **`64-bit mode not compiled in`** (Windows): a 32-bit GCC is found first. Use the 64-bit GCC of MSYS2 and put

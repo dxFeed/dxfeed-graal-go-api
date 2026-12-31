@@ -178,6 +178,7 @@ func gitRepo(t *testing.T) string {
 	t.Setenv("GIT_COMMITTER_EMAIL", "test@example.com")
 	root := t.TempDir()
 	writeFiles(t, root, map[string]string{
+		"go.mod":                     "module example.com/m\n\ngo 1.21\n",
 		notesFile:                    testNotes,
 		fragmentsDir + "/README.md":  "Docs.\n",
 		fragmentsDir + "/MDAPI-2.md": "* **\\[MDAPI-2]\\[GO]** Two.\n",
@@ -204,6 +205,46 @@ func TestPrepareDryRunChangesNothing(t *testing.T) {
 	}
 	if tags, _ := git(root, "tag"); tags != "" {
 		t.Fatalf("dry run created tags: %s", tags)
+	}
+}
+
+func TestCheckModulePath(t *testing.T) {
+	tests := []struct {
+		path, version string
+		ok            bool
+	}{
+		{"example.com/m", "v0.5.0", true},
+		{"example.com/m", "v1.5.0", true},
+		{"example.com/m", "v2.0.0", false},
+		{"example.com/m/v2", "v2.0.0", true},
+		{"example.com/m/v2", "v2.1.3", true},
+		{"example.com/m/v2", "v1.5.0", false},
+		{"example.com/m/v2", "v3.0.0", false},
+		{"example.com/m/v2", "2", false},
+	}
+	for _, test := range tests {
+		for _, eol := range []string{"\n", "\r\n"} {
+			root := t.TempDir()
+			writeFiles(t, root, map[string]string{"go.mod": "module " + test.path + eol + eol + "go 1.21" + eol})
+			if err := checkModulePath(root, test.version); (err == nil) != test.ok {
+				t.Errorf("%s with %q: err = %v, want ok = %v", test.path, test.version, err, test.ok)
+			}
+		}
+	}
+	if err := checkModulePath(t.TempDir(), "v1.0.0"); err == nil {
+		t.Error("a missing go.mod must be an error")
+	}
+}
+
+func TestReleaseRefusesOtherModulePath(t *testing.T) {
+	root := gitRepo(t)
+	for _, args := range [][]string{{"prepare", "v2.0.0"}, {"prepare", "v2.0.0", "--dry-run"}, {"api", "v2.0.0"}} {
+		if err := run(root, args, &bytes.Buffer{}); err == nil || !strings.Contains(err.Error(), "example.com/m/v2") {
+			t.Errorf("%q with a module path of v1: %v", args, err)
+		}
+	}
+	if tags, _ := git(root, "tag"); tags != "" {
+		t.Errorf("a refused release created tags: %s", tags)
 	}
 }
 

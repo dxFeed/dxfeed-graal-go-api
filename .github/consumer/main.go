@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api"
 )
 
 func main() {

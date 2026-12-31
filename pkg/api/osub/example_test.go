@@ -6,7 +6,7 @@ package osub_test
 import (
 	"fmt"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
 )
 
 // Strings turns plain strings into symbols for one AddSymbols call; a symbol of another kind goes into the same list.

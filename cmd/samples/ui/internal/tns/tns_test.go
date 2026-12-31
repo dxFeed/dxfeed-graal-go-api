@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/timeandsale"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/timeandsale"
 )
 
 func trade(at int64, price float64) *timeandsale.TimeAndSale {

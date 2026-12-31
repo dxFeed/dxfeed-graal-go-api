@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 )
 
 // A schedule is kept in Go as its definition; every call gets the native schedule of the definition (the SDK caches

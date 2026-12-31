@@ -10,7 +10,7 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
 )
 
 // Symbols returns a copy of the symbols of the subscription, without the decoration of a time series subscription.

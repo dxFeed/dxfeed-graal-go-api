@@ -11,7 +11,7 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/misc"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/misc"
 )
 
 // MessageMapper maps the Message event; the native attachment is a C string, NULL for no attachment.

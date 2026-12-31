@@ -4,7 +4,7 @@
 package api
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // SetSystemProperty sets a Java system property of the SDK, for example "dxfeed.address".

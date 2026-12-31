@@ -4,7 +4,7 @@
 package trade
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 )
 
 // Trade is a trade event: the price and size of the latest regular trading hours trade and daily statistics.

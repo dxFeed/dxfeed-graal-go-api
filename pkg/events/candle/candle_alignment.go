@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 )
 
 // CandleAlignmentAttributeKey is the key of the alignment in a candle symbol string: "a".

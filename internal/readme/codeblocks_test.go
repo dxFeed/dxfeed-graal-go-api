@@ -221,7 +221,7 @@ func modulePackages(t *testing.T) map[string]string {
 			return err
 		}
 		if goFiles, _ := filepath.Glob(filepath.Join(path, "*.go")); len(goFiles) > 0 {
-			packages[filepath.Base(path)] = "github.com/dxfeed/dxfeed-graal-go-api/" + relative(path)
+			packages[filepath.Base(path)] = "github.com/dxfeed/dxfeed-graal-go-api/v2/" + relative(path)
 		}
 		return nil
 	})

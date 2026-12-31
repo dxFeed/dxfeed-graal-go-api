@@ -17,7 +17,7 @@ var targets = []string{"windows/amd64", "linux/amd64", "linux/arm64", "darwin/ar
 
 // own are the modules of this repository, under its own license.
 var own = map[string]bool{
-	"github.com/dxfeed/dxfeed-graal-go-api":                true,
+	"github.com/dxfeed/dxfeed-graal-go-api/v2":             true,
 	"github.com/dxfeed/dxfeed-graal-go-api/cmd/samples/ui": true,
 }
 

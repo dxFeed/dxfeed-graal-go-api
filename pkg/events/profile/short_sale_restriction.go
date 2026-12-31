@@ -3,7 +3,7 @@
 
 package profile
 
-import "github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 
 // ShortSaleRestriction is the short sale restriction status of a security instrument.
 type ShortSaleRestriction int64

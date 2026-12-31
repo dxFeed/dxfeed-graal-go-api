@@ -6,7 +6,7 @@ package api
 import (
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 )
 
 type unsupportedEvent struct{}

@@ -26,8 +26,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/ipf"
 )
 
 // seriesKey are the attributes that tell the series apart; it is comparable, so it keys the series of a chain.

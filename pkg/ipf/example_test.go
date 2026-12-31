@@ -10,8 +10,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/common"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/ipf"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/ipf"
 )
 
 // A Java exception inside the SDK, here for a missing file, is returned as common.JavaError.

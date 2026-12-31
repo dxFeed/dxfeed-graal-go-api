@@ -6,8 +6,8 @@ package candle
 import (
 	"fmt"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/javautil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/javautil"
 )
 
 // CandlePeriodAttributeKey is the key of the period in a candle symbol string: an empty string, which is a valid key.

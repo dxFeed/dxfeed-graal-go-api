@@ -4,7 +4,7 @@
 package timeutil
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
 	"math"
 )
 

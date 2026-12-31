@@ -16,7 +16,7 @@ import (
 	"log"
 	"unsafe"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/api/osub"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api/osub"
 )
 
 //export OnSymbolsAdded

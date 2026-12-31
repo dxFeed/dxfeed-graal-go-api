@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // The names of the properties of OnDemandService that OnDemandPropertyChangeListener is told about.

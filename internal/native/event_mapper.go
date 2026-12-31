@@ -9,7 +9,7 @@ package native
 */
 import "C"
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native/mappers"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native/mappers"
 	"unsafe"
 )
 

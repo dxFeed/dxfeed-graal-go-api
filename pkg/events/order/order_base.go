@@ -5,10 +5,10 @@ package order
 
 import (
 	"fmt"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/formatutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/mathutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/timeutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/side"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/formatutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/mathutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/timeutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/side"
 	"math"
 	"strconv"
 )

@@ -4,8 +4,8 @@
 package timeandsale
 
 import (
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/formatutil"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/formatutil"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 )
 
 // NuamTimeAndSale is a TimeAndSale of the Nuam Exchange with the match ID of the trade.

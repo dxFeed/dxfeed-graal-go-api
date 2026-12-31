@@ -6,8 +6,8 @@ package events_test
 import (
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
 )
 
 func TestEventFlagValues(t *testing.T) {

@@ -17,7 +17,7 @@ package auth
 import (
 	"log/slog"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // The schemes of the tokens that the SDK creates.

@@ -15,14 +15,14 @@
 //   - [SetLevel] and [SetErrLevel] change the levels at any time.
 //
 // A Java system property can also be set with the isolate arguments ("-Dlog.level=OFF", see
-// [github.com/dxfeed/dxfeed-graal-go-api/pkg/api.SetIsolateArguments]) or in the dxfeed.system.properties file.
+// [github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/api.SetIsolateArguments]) or in the dxfeed.system.properties file.
 package logging
 
 import (
 	"fmt"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // Level is a level of the log records, from the most verbose to the least. The SDK uses the levels of
@@ -80,8 +80,8 @@ type Record struct {
 	LoggerName string
 	// Message is the text of the record without the time, the level and the other parts of the layout.
 	Message string
-	// Err is the Java exception logged with the record (a [github.com/dxfeed/dxfeed-graal-go-api/pkg/common.JavaError]),
-	// nil if there is none.
+	// Err is the Java exception logged with the record
+	// (a [github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/common.JavaError]), nil if there is none.
 	Err error
 	// Formatted is the whole line that the SDK would write: the message with the time, the level, the thread and the
 	// exception.

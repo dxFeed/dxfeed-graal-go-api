@@ -3,7 +3,7 @@
 
 package osub
 
-import "github.com/dxfeed/dxfeed-graal-go-api/pkg/events"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events"
 
 // TimeSeriesSubscriptionSymbol subscribes to time series events, such as candles, of a symbol from a time.
 type TimeSeriesSubscriptionSymbol struct {

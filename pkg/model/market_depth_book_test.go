@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/order"
-	"github.com/dxfeed/dxfeed-graal-go-api/pkg/events/side"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/order"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/side"
 )
 
 func bookOrder(t *testing.T, index int64, price float64, source int64) *bookEntry[*order.Order] {

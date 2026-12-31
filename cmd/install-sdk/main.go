@@ -6,7 +6,7 @@
 //
 // Run it from a module that requires the API:
 //
-//	go run github.com/dxfeed/dxfeed-graal-go-api/cmd/install-sdk
+//	go run github.com/dxfeed/dxfeed-graal-go-api/v2/cmd/install-sdk
 //
 // The archive is downloaded from the SDK releases on GitHub and checked against the SHA-256 checksum pinned in the
 // API. Nothing is written into the Go module cache and no administrator rights are needed.
@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/sdk"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/sdk"
 )
 
 func main() {

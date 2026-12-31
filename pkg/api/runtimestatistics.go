@@ -6,7 +6,7 @@ package api
 import (
 	"fmt"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/native"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/native"
 )
 
 // RuntimeStatistics holds the runtime statistics of the Graal isolate of the SDK and of its process: the heap, the

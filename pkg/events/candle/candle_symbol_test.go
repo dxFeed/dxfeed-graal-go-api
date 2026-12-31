@@ -8,7 +8,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/dxfeed/dxfeed-graal-go-api/internal/eventsymbols"
+	"github.com/dxfeed/dxfeed-graal-go-api/v2/internal/eventsymbols"
 )
 
 func mustPeriod(t *testing.T, s string) CandlePeriod {

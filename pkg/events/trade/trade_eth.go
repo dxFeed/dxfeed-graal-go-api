@@ -3,7 +3,7 @@
 
 package trade
 
-import "github.com/dxfeed/dxfeed-graal-go-api/pkg/events/eventcodes"
+import "github.com/dxfeed/dxfeed-graal-go-api/v2/pkg/events/eventcodes"
 
 // TradeETH is a trade event for the extended trading hours: the latest trade including extended hours and daily statistics.
 type TradeETH struct {
