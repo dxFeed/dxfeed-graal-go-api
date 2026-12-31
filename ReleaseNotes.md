@@ -5,6 +5,17 @@ Each version lists one item per Jira ticket. Changes merged since the last relea
 
 Versions before v0.4.0 were tagged without the `v` prefix, so Go tools see them only as pseudo-versions.
 
+## v2.0.0
+
+* **\[MDAPI-860]\[GO]\[BREAKING]** The API is built against the dxFeed Graal Native SDK 4.0.0; install the library with
+  `go run github.com/dxfeed/dxfeed-graal-go-api/v2/cmd/install-sdk`. A library of SDK 3.21 is refused at start-up. The
+  exported Go API is unchanged.
+  * **\[BREAKING]** The module path is `github.com/dxfeed/dxfeed-graal-go-api/v2`. Run
+    `go get github.com/dxfeed/dxfeed-graal-go-api/v2@latest`, add `/v2` after `dxfeed-graal-go-api` in the imports and
+    run `go mod tidy`.
+  * **\[BREAKING]** Intel Macs (`darwin/amd64`) are no longer supported: the SDK has no library for them, and
+    `install-sdk` reports that. A program for Intel Macs stays on v1.4.0.
+
 ## v1.4.0
 
 * **\[MDAPI-823]\[GO]** The API is built against the dxFeed Graal Native SDK 3.21.2 with QDS 3.360; install the library
