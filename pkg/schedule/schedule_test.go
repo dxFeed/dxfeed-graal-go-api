@@ -4,6 +4,10 @@
 package schedule_test
 
 import (
+	"bytes"
+	"compress/gzip"
+	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -226,6 +230,60 @@ func TestInvalid(t *testing.T) {
 			t.Error("DayByYearMonthDay out of range did not fail")
 		}
 	}
+}
+
+func TestVerifySchedule(t *testing.T) {
+	const valid = "(tz=America/New_York;0=p04000930r09301600a16002000)"
+	for _, def := range []string{valid, "XNAS()"} {
+		if problems := ok[[]string](t)(schedule.VerifySchedule(def)); len(problems) != 0 {
+			t.Errorf("VerifySchedule(%q) = %q", def, problems)
+		}
+	}
+	def := "(tz=America/New_York;0=p04000930r09301600a16002000;verifiedKey=1)"
+	problems := ok[[]string](t)(schedule.VerifySchedule(def))
+	if len(problems) != 1 || !strings.Contains(problems[0], "verifiedKey") {
+		t.Errorf("VerifySchedule with an unknown key = %q", problems)
+	}
+	for _, def := range []string{"", "a\x00b", "no parentheses", "(0=09301600)", "XNAS();", valid + ";" + valid} {
+		if problems, err := schedule.VerifySchedule(def); err == nil || problems != nil {
+			t.Errorf("VerifySchedule(%q) = %q, %v, want an error", def, problems, err)
+		}
+	}
+}
+
+func TestVerifyDefaults(t *testing.T) {
+	// Newer than the built-in defaults, so SetDefaults would apply the data.
+	const valid = "date=20990101-000000+0000\n" +
+		"hd.VerifiedDays=20300101\n" +
+		"tv.VerifiedVenue=tz=America/New_York;hd=VerifiedDays;0=p04000930r09301600a16002000\n"
+	var compressed bytes.Buffer
+	w := gzip.NewWriter(&compressed)
+	_, err := w.Write([]byte(valid))
+	if err := errors.Join(err, w.Close()); err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range map[string][]byte{"plain": []byte(valid), "gzip": compressed.Bytes(), "nil": nil} {
+		if problems := ok[[]string](t)(schedule.VerifyDefaults(data)); len(problems) != 0 {
+			t.Errorf("VerifyDefaults of %s data = %q", name, problems)
+		}
+	}
+	problems := ok[[]string](t)(schedule.VerifyDefaults([]byte(valid + "tv.Other=tz=GMT;0=09301600;verifiedKey=1\n")))
+	if len(problems) == 0 || !strings.Contains(problems[0], "verifiedKey") {
+		t.Errorf("VerifyDefaults with an unknown key = %q", problems)
+	}
+	for name, data := range map[string][]byte{
+		"duplicate holidays": []byte(valid + "hd.VerifiedDays=20300102\n"),
+		"truncated gzip":     compressed.Bytes()[:compressed.Len()/2],
+	} {
+		if problems, err := schedule.VerifyDefaults(data); err == nil || problems != nil {
+			t.Errorf("VerifyDefaults with %s = %q, %v, want an error", name, problems, err)
+		}
+	}
+	// The built-in defaults are still in use: they have XNAS and do not have the venue of the data.
+	if _, err := schedule.FromDefinition("VerifiedVenue()"); err == nil {
+		t.Error("VerifyDefaults set the defaults")
+	}
+	ok[schedule.Schedule](t)(schedule.FromDefinition("XNAS(name=afterVerification)"))
 }
 
 func TestSessionTypeString(t *testing.T) {

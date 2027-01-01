@@ -65,6 +65,40 @@ func SetDefaults(data []byte) error {
 	return native.ScheduleSetDefaults(data)
 }
 
+// VerifySchedule checks a schedule definition against the current defaults without creating a schedule. It returns the
+// problems that [FromDefinition] only writes to the log, such as an unknown property, which is ignored; the result is
+// empty if there are none. The error means that no schedule can be created from the definition.
+//
+// The definition is exactly one schedule. VerifySchedule is stricter here than FromDefinition: it rejects several
+// schedules and any other text around the schedule, also a semicolon or a space at the end.
+//
+// The texts of the problems are for a person to read. They may change with the version of the SDK, so do not parse or
+// compare them.
+//
+// # Experimental
+//
+// This function wraps an experimental function of the SDK: it may change or be removed in a minor release.
+func VerifySchedule(definition string) ([]string, error) {
+	return native.ScheduleVerify(definition)
+}
+
+// VerifyDefaults checks default schedule data, plain or compressed, without setting them: the defaults in use stay the
+// same. It returns the problems that [SetDefaults] only writes to the log; the result is empty if there are none. The
+// error means that SetDefaults would reject the data or that they cannot be decompressed.
+//
+// VerifyDefaults does not check whether the schedules already created can be updated with the data. It reports no
+// problem for data older than the current defaults either, which SetDefaults ignores.
+//
+// The texts of the problems are for a person to read. They may change with the version of the SDK, so do not parse or
+// compare them.
+//
+// # Experimental
+//
+// This function wraps an experimental function of the SDK: it may change or be removed in a minor release.
+func VerifyDefaults(data []byte) ([]string, error) {
+	return native.ScheduleVerifyDefaults(data)
+}
+
 // Definition returns the definition of the schedule, such as "NewYorkETH()".
 func (s Schedule) Definition() string { return s.f.Definition }
 

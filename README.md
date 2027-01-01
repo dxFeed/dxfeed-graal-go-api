@@ -731,7 +731,8 @@ The C++ samples and their Go ports:
   accepts the symbols of an instrument profile file or URL, also with attributes, and updates them from the source
 
 - [x] [Schedule](https://docs.dxfeed.com/dxfeed/api/com/dxfeed/schedule/Schedule.html)
-  provides API to retrieve and explore various exchanges’ trading schedules and different financial instrument classes
+  provides API to retrieve and explore various exchanges’ trading schedules and different financial instrument classes,
+  and to check schedule definitions and default schedule data for problems (experimental)
   ([Java API sample](https://github.com/devexperts/QD/blob/master/dxfeed-samples/src/main/java/com/dxfeed/sample/schedule/ScheduleSample.java))
 
 - [x] [Option Series](https://github.com/devexperts/QD/blob/master/dxfeed-api/src/main/java/com/dxfeed/ipf/option/OptionSeries.java)
